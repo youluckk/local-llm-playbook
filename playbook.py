@@ -3,7 +3,10 @@
 Local LLM Playbook — Unified Web Dashboard & Headless CLI (zero external dependencies).
 
 Usage:
-  python3 playbook.py                         # Start interactive Web Dashboard on http://127.0.0.1:8090
+  python3 playbook.py                         # Start Dashboard (auto-binds 0.0.0.0 in SSH, 127.0.0.1 locally)
+  python3 playbook.py dashboard --lan         # Explicitly bind 0.0.0.0 (LAN / Tailscale reachable)
+  python3 playbook.py dashboard --bg          # Run detached in background (survives SSH disconnect)
+  python3 playbook.py stop                    # Stop a running dashboard cleanly & release GPU VRAM
   python3 playbook.py doctor                  # Detect hardware, tier, engine & recommended models
   python3 playbook.py setup                   # Auto-install official llama.cpp for your OS & GPU
   python3 playbook.py models [--all]          # List 100%-verified official GGUF models for your PC
@@ -16,10 +19,19 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import os
+import platform
+import select
+import shutil
 import signal
+import socket
+import subprocess
 import sys
+import tempfile
+import threading
+import time
 import webbrowser
 from pathlib import Path
 from typing import Any
@@ -43,43 +55,289 @@ from core.runner import EngineRunner
 from core.server import create_http_server
 
 
+def is_ssh_session() -> bool:
+    return bool(os.environ.get("SSH_CONNECTION") or os.environ.get("SSH_CLIENT") or os.environ.get("SSH_TTY"))
+
+
+def has_local_gui() -> bool:
+    if is_ssh_session():
+        return False
+    if platform.system().lower() == "darwin":
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
+def detect_network_ips() -> dict[str, str | None]:
+    """Best-effort detection of LAN and Tailscale IPv4 addresses for remote SSH access."""
+    lan_ip: str | None = None
+    ts_ip: str | None = None
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(0.5)
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith("127."):
+                lan_ip = ip
+    except Exception:
+        pass
+
+    if not lan_ip and shutil.which("hostname"):
+        try:
+            out = subprocess.check_output(["hostname", "-I"], stderr=subprocess.DEVNULL, text=True, timeout=1.5).strip()
+            for tok in out.split():
+                if "." in tok and not tok.startswith("127.") and not tok.startswith("100."):
+                    lan_ip = tok
+                    break
+        except Exception:
+            pass
+
+    if shutil.which("tailscale"):
+        try:
+            out = subprocess.check_output(["tailscale", "ip", "-4"], stderr=subprocess.DEVNULL, text=True, timeout=1.5).strip()
+            if out:
+                ts_ip = out.splitlines()[0].strip()
+        except Exception:
+            pass
+
+    if lan_ip == ts_ip:
+        lan_ip = None
+    return {"tailscale": ts_ip, "lan": lan_ip}
+
+
+def pid_file_for_port(port: int) -> Path:
+    return Path(tempfile.gettempdir()) / f"local_llm_playbook_{port}.pid"
+
+
+def log_file_for_port(port: int) -> Path:
+    return Path(tempfile.gettempdir()) / f"local_llm_playbook_{port}.log"
+
+
+def resolve_dashboard_host(args: argparse.Namespace) -> tuple[str, bool]:
+    """Pick bind host: auto-bind 0.0.0.0 over SSH unless --local-only or explicit --host is given."""
+    ssh = is_ssh_session()
+    if getattr(args, "local_only", False):
+        return "127.0.0.1", ssh
+    if getattr(args, "lan", False):
+        return "0.0.0.0", ssh
+    if getattr(args, "host", None):
+        return str(args.host), ssh
+    return ("0.0.0.0" if ssh else "127.0.0.1"), ssh
+
+
+def _spawn_background_dashboard(args: argparse.Namespace, bind_host: str) -> int:
+    log_path = log_file_for_port(args.port)
+    cmd = [
+        sys.executable,
+        str(ROOT / "playbook.py"),
+        "dashboard",
+        "--host",
+        bind_host,
+        "--port",
+        str(args.port),
+        "--llama-port",
+        str(args.llama_port),
+        "--idle-unload",
+        str(args.idle_unload),
+        "--no-stdin",
+    ]
+    with open(log_path, "wb") as lf:
+        proc = subprocess.Popen(
+            cmd,
+            stdout=lf,
+            stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    # Wait briefly to confirm it stayed up and bound cleanly
+    time.sleep(0.9)
+    if proc.poll() is not None:
+        tail = log_path.read_text(encoding="utf-8", errors="replace")[-800:]
+        print(f"[playbook] Failed to start background server (code {proc.returncode}):\n{tail}", file=sys.stderr)
+        return 1
+
+    ips = detect_network_ips()
+    print("============================================================")
+    print(f"  Local LLM Playbook running in background (PID {proc.pid})")
+    print("============================================================")
+    print(f"  Local     : http://127.0.0.1:{args.port}/")
+    if bind_host == "0.0.0.0":
+        if ips["tailscale"]:
+            print(f"  Tailscale : http://{ips['tailscale']}:{args.port}/")
+        if ips["lan"]:
+            print(f"  LAN       : http://{ips['lan']}:{args.port}/")
+    print(f"  Logs      : {log_path}")
+    print(f"  Stop      : ./start.sh stop  (or: python3 playbook.py stop --port {args.port})")
+    print("============================================================")
+    return 0
+
+
 def cmd_dashboard(args: argparse.Namespace) -> int:
+    bind_host, ssh = resolve_dashboard_host(args)
+    if getattr(args, "bg", False):
+        return _spawn_background_dashboard(args, bind_host)
+
     srv, state = create_http_server(
         ROOT,
-        host=args.host,
+        host=bind_host,
         port=args.port,
         llama_port=args.llama_port,
         idle_unload_s=args.idle_unload,
     )
-    url = f"http://{args.host}:{args.port}/"
+    actual_port = srv.server_address[1]
+    pf = pid_file_for_port(actual_port)
+    try:
+        pf.write_text(str(os.getpid()), encoding="utf-8")
+    except OSError:
+        pass
+
     hw = state.hw
+    ips = detect_network_ips()
+    user = getpass.getuser()
+    ssh_host = ips["tailscale"] or ips["lan"] or "<server-ip>"
+
     print("============================================================")
     print("  Local LLM Playbook — Interactive Web Dashboard")
     print("============================================================")
-    print(f"  URL      : {url}")
-    print(f"  Hardware : {hw['gpu']['name']} ({hw['gpu']['backend'].upper()}) | RAM {hw['ram']['total_mib']/1024:.1f} GiB")
-    print(f"  Tier     : {hw['tier']['label_en']}")
-    print("  Press Ctrl+C to stop cleanly (auto-unloads GPU VRAM).")
+    print(f"  Local      : http://127.0.0.1:{actual_port}/")
+    if bind_host == "0.0.0.0":
+        if ips["tailscale"]:
+            print(f"  Tailscale  : http://{ips['tailscale']}:{actual_port}/")
+        if ips["lan"]:
+            print(f"  LAN        : http://{ips['lan']}:{actual_port}/")
+        if not ips["tailscale"] and not ips["lan"]:
+            print(f"  Network    : http://<this-machine-ip>:{actual_port}/")
+    elif bind_host != "127.0.0.1":
+        print(f"  URL        : http://{bind_host}:{actual_port}/")
+    if ssh:
+        print("  SSH mode   : Auto-detected (browser launch skipped; bound to 0.0.0.0 unless --local-only)")
+        print(f"  SSH tunnel : ssh -L {actual_port}:127.0.0.1:{actual_port} {user}@{ssh_host}")
+    print(f"  Hardware   : {hw['gpu']['name']} ({hw['gpu']['backend'].upper()}) | RAM {hw['ram']['total_mib']/1024:.1f} GiB")
+    print(f"  Tier       : {hw['tier']['label_en']}")
+    print("  Quit       : Ctrl+C, Ctrl+D, or type 'q' + Enter (auto-unloads GPU VRAM)")
     print("============================================================", flush=True)
 
-    if args.open:
+    # Only attempt to launch a desktop browser when a real local GUI is present (never over SSH!)
+    if args.open and has_local_gui():
         try:
-            webbrowser.open(url)
+            webbrowser.open(f"http://127.0.0.1:{actual_port}/")
         except Exception:
             pass
 
-    def _handle_sig(_signum: int, _frame: Any) -> None:
-        print("\n[playbook] Shutting down and releasing GPU memory...", flush=True)
-        state.runner.shutdown()
-        raise SystemExit(0)
+    stop_event = threading.Event()
 
-    signal.signal(signal.SIGINT, _handle_sig)
-    signal.signal(signal.SIGTERM, _handle_sig)
+    def _request_stop(_signum: int | None = None, _frame: Any = None) -> None:
+        stop_event.set()
+
+    signal.signal(signal.SIGINT, _request_stop)
+    signal.signal(signal.SIGTERM, _request_stop)
+    if hasattr(signal, "SIGHUP"):
+        signal.signal(signal.SIGHUP, _request_stop)
+
+    # Run HTTP server on a daemon thread so main thread handles SIGINT/SIGTERM/Ctrl+D cleanly with zero deadlock
+    srv_thread = threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True)
+    srv_thread.start()
+
+    # Watch stdin for Ctrl+D (EOF) or 'q' + Enter (works reliably in SSH sessions where Ctrl+C can be intercepted)
+    def _watch_stdin() -> None:
+        if getattr(args, "no_stdin", False):
+            return
+        try:
+            fd = sys.stdin.fileno()
+        except Exception:
+            return
+        while not stop_event.is_set():
+            try:
+                ready, _, _ = select.select([fd], [], [], 0.4)
+            except Exception:
+                return
+            if not ready:
+                continue
+            try:
+                chunk = os.read(fd, 256)
+            except OSError:
+                return
+            if not chunk:
+                # EOF (Ctrl+D)
+                stop_event.set()
+                return
+            text = chunk.decode("utf-8", errors="ignore").strip().lower()
+            if text in ("q", "quit", "exit", "\x03", "\x04"):
+                stop_event.set()
+                return
+
+    if sys.stdin is not None and not getattr(args, "no_stdin", False):
+        # Only watch stdin if it's a TTY OR a pipe (not /dev/null in background mode)
+        try:
+            st_mode = os.fstat(sys.stdin.fileno()).st_mode
+            import stat as _stat
+            if sys.stdin.isatty() or _stat.S_ISFIFO(st_mode):
+                threading.Thread(target=_watch_stdin, daemon=True).start()
+        except Exception:
+            pass
+
     try:
-        srv.serve_forever()
+        while not stop_event.is_set() and srv_thread.is_alive():
+            stop_event.wait(0.25)
+    except KeyboardInterrupt:
+        stop_event.set()
     finally:
+        print("\n[playbook] Stopping server and releasing GPU VRAM...", flush=True)
+        state.shutdown_requested.set()
+        try:
+            srv.shutdown()
+            srv.server_close()
+        except Exception:
+            pass
         state.runner.shutdown()
-        srv.server_close()
+        try:
+            if pf.is_file() and pf.read_text(encoding="utf-8").strip() == str(os.getpid()):
+                pf.unlink()
+        except OSError:
+            pass
+        print("[playbook] Stopped cleanly.", flush=True)
+    return 0
+
+
+def cmd_stop(args: argparse.Namespace) -> int:
+    pf = pid_file_for_port(args.port)
+    if not pf.is_file():
+        print(f"[playbook] No running dashboard PID file found for port {args.port}.")
+        return 0
+    try:
+        pid = int(pf.read_text(encoding="utf-8").strip())
+    except Exception:
+        pf.unlink(missing_ok=True)
+        return 0
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pf.unlink(missing_ok=True)
+        print(f"[playbook] Stale PID {pid} cleaned up.")
+        return 0
+    for _ in range(30):
+        # Check if PID exited, became a zombie, or removed its own PID file on clean exit
+        if not pf.is_file():
+            print(f"[playbook] Dashboard (PID {pid}) stopped cleanly and GPU VRAM released.")
+            return 0
+        try:
+            os.kill(pid, 0)
+            stat_p = Path(f"/proc/{pid}/stat")
+            if stat_p.is_file() and ") Z " in stat_p.read_text(encoding="utf-8", errors="ignore"):
+                pf.unlink(missing_ok=True)
+                print(f"[playbook] Dashboard (PID {pid}) stopped cleanly and GPU VRAM released.")
+                return 0
+            time.sleep(0.15)
+        except ProcessLookupError:
+            pf.unlink(missing_ok=True)
+            print(f"[playbook] Dashboard (PID {pid}) stopped cleanly and GPU VRAM released.")
+            return 0
+    try:
+        os.kill(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    pf.unlink(missing_ok=True)
+    print(f"[playbook] Dashboard (PID {pid}) force-stopped.")
     return 0
 
 
@@ -275,12 +533,20 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd")
 
     p_dash = sub.add_parser("dashboard", help="Launch the interactive local Web Dashboard (default)")
-    p_dash.add_argument("--host", default="127.0.0.1")
+    p_dash.add_argument("--host", default=None, help="Bind host (default: 0.0.0.0 in SSH, 127.0.0.1 locally)")
+    p_dash.add_argument("--lan", action="store_true", help="Bind to 0.0.0.0 (LAN / Tailscale reachable)")
+    p_dash.add_argument("--local-only", action="store_true", help="Force bind to 127.0.0.1 even in SSH")
     p_dash.add_argument("--port", type=int, default=8090)
     p_dash.add_argument("--llama-port", type=int, default=8091)
     p_dash.add_argument("--idle-unload", type=int, default=600)
-    p_dash.add_argument("--open", action="store_true", help="Open browser automatically")
+    p_dash.add_argument("--bg", action="store_true", help="Run detached in background (survives SSH disconnect)")
+    p_dash.add_argument("--open", action="store_true", help="Open local desktop browser (skipped automatically in SSH)")
+    p_dash.add_argument("--no-stdin", action="store_true", help="Disable stdin Ctrl+D / 'q' quit watcher")
     p_dash.set_defaults(func=cmd_dashboard)
+
+    p_stop = sub.add_parser("stop", help="Stop a running dashboard cleanly and release GPU VRAM")
+    p_stop.add_argument("--port", type=int, default=8090)
+    p_stop.set_defaults(func=cmd_stop)
 
     p_doc = sub.add_parser("doctor", help="Inspect hardware, detected tier, engine, and model recommendations")
     p_doc.set_defaults(func=cmd_doctor)
@@ -327,6 +593,9 @@ def main() -> int:
     parser = build_parser()
     if len(sys.argv) == 1:
         args = parser.parse_args(["dashboard"])
+    elif sys.argv[1].startswith("-"):
+        # Allow `./start.sh --lan`, `./start.sh --bg`, `./start.sh --port 9000` directly!
+        args = parser.parse_args(["dashboard", *sys.argv[1:]])
     else:
         args = parser.parse_args()
     if not hasattr(args, "func"):

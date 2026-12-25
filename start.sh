@@ -9,7 +9,12 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 if [[ $# -eq 0 ]]; then
-  exec python3 "$ROOT/playbook.py" dashboard --open
+  # Over SSH (or headless Linux), skip --open and let playbook.py auto-bind 0.0.0.0 for LAN/Tailscale access
+  if [[ -n "${SSH_CONNECTION:-}${SSH_CLIENT:-}${SSH_TTY:-}" ]]; then
+    exec python3 "$ROOT/playbook.py" dashboard
+  else
+    exec python3 "$ROOT/playbook.py" dashboard --open
+  fi
 else
   exec python3 "$ROOT/playbook.py" "$@"
 fi

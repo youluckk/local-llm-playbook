@@ -16,7 +16,17 @@ cd local-llm-playbook
 ./start.sh
 ```
 
-Ouvrez **`http://127.0.0.1:8090`** (ouvert automatiquement par `./start.sh`) et suivez les 4 étapes :
+Ouvrez **`http://127.0.0.1:8090`** (ou, en **SSH**, l'**URL LAN / Tailscale** affichée au démarrage — `./start.sh` détecte automatiquement SSH, évite d'ouvrir un navigateur terminal, écoute sur `0.0.0.0` et affiche aussi la commande de tunnel `ssh -L 8090:127.0.0.1:8090 ...`).
+
+> **Options SSH & accès distant :**
+> ```bash
+> ./start.sh                    # Détecte SSH -> écoute sur 0.0.0.0 (quitter avec Ctrl+C, Ctrl+D ou 'q' + Entrée)
+> ./start.sh --bg               # Démarre en arrière-plan (survit à la coupure SSH)
+> ./start.sh stop               # Arrête proprement le dashboard et libère la VRAM GPU
+> ./start.sh --local-only       # Force 127.0.0.1 même en SSH (avec ssh -L 8090:127.0.0.1:8090)
+> ```
+
+Suivez les 4 étapes dans le Dashboard :
 
 1. **Matériel & Moteur** — Détecte automatiquement votre GPU/Metal/CPU, calcule votre palier matériel et installe en un clic la release officielle `ggml-org/llama.cpp` adaptée à votre machine.
 2. **Modèles Vérifiés** — Affiche un catalogue **100 % vérifié d'éditeurs officiels** filtré pour votre mémoire. Téléchargement 1-clic avec audit de sécurité `verify_gguf.py` automatique.

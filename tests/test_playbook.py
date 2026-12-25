@@ -332,6 +332,74 @@ class TestHTTPServerIntegration(unittest.TestCase):
             srv.server_close()
             st.runner.shutdown()
 
+    def test_ssh_auto_bind_and_clean_sigint_and_eof_exit(self) -> None:
+        import os
+        import signal
+        import subprocess
+        import time
+
+        # 1. Verify SIGINT (Ctrl+C) exits cleanly in < 3s even in SSH mode
+        env = dict(os.environ)
+        env["SSH_CONNECTION"] = "192.0.2.10 54321 192.0.2.20 22"
+        proc = subprocess.Popen(
+            [sys.executable, str(ROOT / "playbook.py"), "dashboard", "--port", "0"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            env=env,
+        )
+        try:
+            banner = ""
+            deadline = time.time() + 5
+            while time.time() < deadline and "Quit" not in banner:
+                line = proc.stdout.readline()
+                if not line:
+                    break
+                banner += line
+            self.assertIn("SSH mode", banner)
+            self.assertIn("SSH tunnel", banner)
+            proc.send_signal(signal.SIGINT)
+            rc = proc.wait(timeout=4)
+            self.assertEqual(rc, 0)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+            if proc.stdin:
+                proc.stdin.close()
+            if proc.stdout:
+                proc.stdout.close()
+
+        # 2. Verify Ctrl+D (EOF on stdin) exits cleanly in < 3s
+        proc2 = subprocess.Popen(
+            [sys.executable, str(ROOT / "playbook.py"), "dashboard", "--port", "0", "--local-only"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        try:
+            deadline = time.time() + 5
+            banner2 = ""
+            while time.time() < deadline and "Quit" not in banner2:
+                line = proc2.stdout.readline()
+                if not line:
+                    break
+                banner2 += line
+            assert proc2.stdin is not None
+            proc2.stdin.close()  # simulates Ctrl+D (EOF)
+            rc2 = proc2.wait(timeout=4)
+            self.assertEqual(rc2, 0)
+        finally:
+            if proc2.poll() is None:
+                proc2.kill()
+                proc2.wait()
+            if proc2.stdin:
+                proc2.stdin.close()
+            if proc2.stdout:
+                proc2.stdout.close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

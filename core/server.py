@@ -93,6 +93,7 @@ class PlaybookState:
         self.runner = EngineRunner(self.root_dir, port=llama_port, idle_unload_s=idle_unload_s)
         self.jobs: dict[str, JobState] = {}
         self._jobs_lock = threading.Lock()
+        self.shutdown_requested = threading.Event()
 
     def refresh_hardware(self) -> dict[str, Any]:
         self.hw = detect_hardware()
@@ -142,18 +143,22 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(body)
+            self.close_connection = True
 
         def _send_bytes(self, code: int, body: bytes, ctype: str, disposition: str | None = None) -> None:
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "close")
             if disposition:
                 self.send_header("Content-Disposition", disposition)
             self.end_headers()
             self.wfile.write(body)
+            self.close_connection = True
 
         def _read_json(self) -> dict[str, Any]:
             n = int(self.headers.get("Content-Length", "0") or "0")
@@ -168,6 +173,7 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
             self.send_header("Cache-Control", "no-cache")
             self.send_header("Connection", "close")
             self.end_headers()
+            self.close_connection = True
 
         def _send_sse(self, event_name: str, payload: dict[str, Any]) -> bool:
             try:
@@ -296,12 +302,15 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                                 return
                         if q is None:
                             return
-                        while True:
+                        last_ping = time.monotonic()
+                        while not state.shutdown_requested.is_set():
                             try:
-                                ev = q.get(timeout=15)
+                                ev = q.get(timeout=1.0)
                             except queue.Empty:
-                                if not self._send_sse("ping", {"ts": time.time()}):
-                                    return
+                                if time.monotonic() - last_ping >= 12.0:
+                                    if not self._send_sse("ping", {"ts": time.time()}):
+                                        return
+                                    last_ping = time.monotonic()
                                 continue
                             if ev is None:
                                 break
@@ -546,14 +555,19 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
     return PlaybookHandler
 
 
+class PlaybookHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
 def create_http_server(
     root_dir: Path,
     host: str = "127.0.0.1",
     port: int = 8090,
     llama_port: int = 8091,
     idle_unload_s: int = 600,
-) -> tuple[ThreadingHTTPServer, PlaybookState]:
+) -> tuple[PlaybookHTTPServer, PlaybookState]:
     state = PlaybookState(root_dir, llama_port=llama_port, idle_unload_s=idle_unload_s)
     handler = make_handler(state)
-    srv = ThreadingHTTPServer((host, port), handler)
+    srv = PlaybookHTTPServer((host, port), handler)
     return srv, state
