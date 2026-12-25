@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Local LLM Playbook — Test &amp; Benchmark Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316181d'/%3E%3Cpath d='M7 22V10h4.5l4.5 7 4.5-7H25v12h-3.2v-6.5L17.4 22h-2.8l-4.4-6.5V22H7z' fill='%23e07a3f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M7 16V9M12 16V6M17 16v-4" stroke="#e07a3f" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Local LLM Playbook</div>
+          <div class="brand-sub" data-i18n="brand_sub">Hardware-aware local model testing &amp; benchmarking</div>
+        </div>
+      </div>
+
+      <div class="topbar-telemetry" id="topbar-telemetry">
+        <div class="tel-pill">
+          <span class="tel-dot" id="tel-dot"></span>
+          <span id="tel-gpu-label">Detecting...</span>
+        </div>
+        <div class="tel-meter" title="VRAM / RAM">
+          <div class="tel-meter-bar"><div class="tel-meter-fill" id="tel-mem-fill"></div></div>
+          <span class="mono" id="tel-mem-text">—</span>
+        </div>
+        <span class="mono tel-extra" id="tel-extra">—</span>
+        <button class="btn btn-ghost btn-sm hidden" id="btn-top-unload" data-i18n="btn_unload">Unload GPU</button>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="seg-toggle" role="group" aria-label="Language">
+          <button class="seg-btn active" data-lang="en">EN</button>
+          <button class="seg-btn" data-lang="fr">FR</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-theme" title="Toggle theme" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="stepper-wrap" aria-label="Playbook Steps">
+    <div class="stepper">
+      <button class="step-tab active" data-step="setup">
+        <span class="step-num" id="step-badge-setup">1</span>
+        <span class="step-label" data-i18n="step_1">Hardware &amp; Engine</span>
+      </button>
+      <button class="step-tab" data-step="models">
+        <span class="step-num" id="step-badge-models">2</span>
+        <span class="step-label" data-i18n="step_2">Verified Models</span>
+      </button>
+      <button class="step-tab" data-step="lab">
+        <span class="step-num" id="step-badge-lab">3</span>
+        <span class="step-label" data-i18n="step_3">Test &amp; Benchmark</span>
+      </button>
+      <button class="step-tab" data-step="results">
+        <span class="step-num" id="step-badge-results">4</span>
+        <span class="step-label" data-i18n="step_4">Results &amp; Verdict</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="toast-area" class="toast-area" aria-live="polite"></div>
+
+    <!-- ==================== STEP 1: HARDWARE & ENGINE ==================== -->
+    <section class="panel active" id="panel-setup">
+      <div class="panel-head">
+        <div>
+          <h1 data-i18n="setup_title">Step 1 — Your Machine &amp; Inference Engine</h1>
+          <p class="muted" data-i18n="setup_desc">We detect your GPU, memory, and CPU to recommend safe models and zero-OOM settings automatically.</p>
+        </div>
+        <button class="btn btn-secondary" id="btn-refresh-hw" data-i18n="btn_rescan">Rescan Hardware</button>
+      </div>
+
+      <div id="hw-advisories"></div>
+
+      <div class="grid-4" id="hw-cards">
+        <div class="card stat-card"><div class="stat-k" data-i18n="hw_gpu">GPU / Accelerator</div><div class="stat-v" id="hw-gpu-name">—</div><div class="stat-s mono" id="hw-gpu-sub">—</div></div>
+        <div class="card stat-card"><div class="stat-k" data-i18n="hw_memory">Accelerator Memory</div><div class="stat-v mono" id="hw-vram">—</div><div class="stat-s mono" id="hw-ram">—</div></div>
+        <div class="card stat-card"><div class="stat-k" data-i18n="hw_cpu">Processor</div><div class="stat-v" id="hw-cpu-name">—</div><div class="stat-s mono" id="hw-cpu-sub">—</div></div>
+        <div class="card stat-card accent-card"><div class="stat-k" data-i18n="hw_tier">Detected Tier</div><div class="stat-v" id="hw-tier-label">—</div><div class="stat-s mono" id="hw-os-sub">—</div></div>
+      </div>
+
+      <div class="card engine-card">
+        <div class="engine-row">
+          <div>
+            <div class="kicker" data-i18n="engine_kicker">INFERENCE ENGINE (LLAMA.CPP)</div>
+            <h2 id="engine-status-title">Checking llama-server...</h2>
+            <p class="muted mono" id="engine-status-detail">—</p>
+          </div>
+          <div class="engine-actions">
+            <button class="btn btn-primary" id="btn-install-engine" data-i18n="btn_install_engine">Install Official llama.cpp</button>
+            <button class="btn btn-secondary" id="btn-goto-models" data-i18n="btn_next_models">Next: Choose Models →</button>
+          </div>
+        </div>
+        <div class="progress-box hidden" id="engine-progress">
+          <div class="progress-meta">
+            <span id="engine-progress-msg">Preparing...</span>
+            <span class="mono" id="engine-progress-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="engine-progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="card security-note">
+        <div class="kicker" data-i18n="sec_kicker">100% VERIFIED SUPPLY CHAIN</div>
+        <h3 data-i18n="sec_title">Every catalog model is pinned &amp; audited by verify_gguf.py</h3>
+        <p class="muted" data-i18n="sec_desc">All pre-configured models come strictly from official publishers (Qwen, Mistral AI, Google via ggml-org, NVIDIA), pinned to an exact Hugging Face commit and SHA-256 hash. Downloads are automatically verified for exact SHA-256 match, clean Jinja2 chat templates (anti-SSTI), and zero hidden trailing bytes — and blocked immediately if anything changed upstream.</p>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: VERIFIED MODELS ==================== -->
+    <section class="panel" id="panel-models">
+      <div class="panel-head">
+        <div>
+          <h1 data-i18n="models_title">Step 2 — 100% Verified Official Models</h1>
+          <p class="muted" data-i18n="models_desc">Filtered for your machine's memory budget. Download in one click with automatic SHA-256 &amp; GGUF security verification.</p>
+        </div>
+        <div class="filter-pills" id="model-filters">
+          <button class="pill active" data-filter="recommended" data-i18n="filter_recommended">Recommended for my PC</button>
+          <button class="pill" data-filter="installed" data-i18n="filter_installed">Installed</button>
+          <button class="pill" data-filter="all" data-i18n="filter_all">All Verified (14)</button>
+        </div>
+      </div>
+
+      <div class="progress-box hidden" id="model-dl-progress">
+        <div class="progress-meta">
+          <span id="model-dl-msg">Downloading...</span>
+          <div class="row-gap">
+            <span class="mono" id="model-dl-stats">—</span>
+            <button class="btn btn-danger btn-sm" id="btn-cancel-dl" data-i18n="btn_cancel">Cancel</button>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="model-dl-fill"></div></div>
+      </div>
+
+      <div class="model-grid" id="model-grid"></div>
+
+      <details class="card advanced-drawer" id="advanced-local-drawer">
+        <summary>
+          <span data-i18n="adv_local_title">Advanced — Bring your own local .gguf file</span>
+          <span class="badge badge-muted mono" id="local-count-badge">0</span>
+        </summary>
+        <div class="advanced-body">
+          <p class="muted" data-i18n="adv_local_desc">Drop any local .gguf file into the models/ folder and click Rescan. Playbook automatically audits it with verify_gguf.py (header, Jinja2 SSTI, trailing bytes) before allowing execution.</p>
+          <div class="row-gap" style="margin-bottom:12px;">
+            <button class="btn btn-secondary btn-sm" id="btn-rescan-local" data-i18n="btn_rescan_local">Rescan models/</button>
+          </div>
+          <div id="local-custom-list" class="model-grid"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== STEP 3: TEST & BENCHMARK ==================== -->
+    <section class="panel" id="panel-lab">
+      <div class="panel-head">
+        <div>
+          <h1 data-i18n="lab_title">Step 3 — Interactive Test &amp; Benchmarks</h1>
+          <p class="muted" data-i18n="lab_desc">Evaluate speed, long-context recall, and practical quality, or chat side-by-side with live tok/s telemetry.</p>
+        </div>
+        <div class="seg-toggle" id="lab-mode-tabs">
+          <button class="seg-btn active" data-labtab="bench" data-i18n="tab_bench">Benchmark Runner</button>
+          <button class="seg-btn" data-labtab="chat" data-i18n="tab_chat">Chat Sandbox</button>
+          <button class="seg-btn" data-labtab="compare" data-i18n="tab_compare">A/B Comparator</button>
+        </div>
+      </div>
+
+      <div class="card empty-state hidden" id="lab-no-models">
+        <h3 data-i18n="no_models_title">No verified model installed yet</h3>
+        <p class="muted" data-i18n="no_models_desc">Download at least one verified model in Step 2 (for a quick start, Qwen3 1.7B or Qwen3 4B downloads in under a minute).</p>
+        <button class="btn btn-primary" id="btn-go-step2" data-i18n="btn_go_models">Go to Verified Models</button>
+      </div>
+
+      <!-- SUBTAB A: BENCHMARK RUNNER -->
+      <div class="lab-subpanel active" id="subpanel-bench">
+        <div class="grid-2-asym">
+          <div class="card">
+            <h2 data-i18n="bench_config">Benchmark Configuration</h2>
+
+            <label class="field-label" for="bench-model-select" data-i18n="lbl_model">Model to benchmark</label>
+            <select class="input" id="bench-model-select"></select>
+
+            <label class="field-label" data-i18n="lbl_preset">Duration Preset</label>
+            <div class="preset-grid" id="preset-grid">
+              <button class="preset-card" data-preset="quick">
+                <strong data-i18n="preset_quick">Quick (~2 min)</strong>
+                <span class="muted" data-i18n="preset_quick_desc">2 speed prompts · 2 context steps · 2 quality checks</span>
+              </button>
+              <button class="preset-card active" data-preset="standard">
+                <strong data-i18n="preset_standard">Standard (~5 min)</strong>
+                <span class="muted" data-i18n="preset_standard_desc">3 speed · up to 4 context steps · 3 quality checks</span>
+              </button>
+              <button class="preset-card" data-preset="full">
+                <strong data-i18n="preset_full">Full (~12-15 min)</strong>
+                <span class="muted" data-i18n="preset_full_desc">4 speed · full context sweep · all 4 quality tests</span>
+              </button>
+            </div>
+
+            <label class="field-label" data-i18n="lbl_suites">Test Suites</label>
+            <div class="check-group">
+              <label class="check-row"><input type="checkbox" id="suite-speed" checked /> <span data-i18n="suite_speed">Speed, Memory &amp; Thermals (load, prefill, tok/s, VRAM, °C, W)</span></label>
+              <label class="check-row"><input type="checkbox" id="suite-context" checked /> <span data-i18n="suite_context">Long-Context &amp; Needle-in-a-Haystack (OOM-safe sweep)</span></label>
+              <label class="check-row"><input type="checkbox" id="suite-quality" checked /> <span data-i18n="suite_quality">Practical Quality (auto-executed Python, logic, anti-hallucination)</span></label>
+            </div>
+
+            <div class="custom-prompts-box">
+              <div class="row-between">
+                <label class="field-label" style="margin:0;" data-i18n="lbl_custom">Custom Prompts (optional)</label>
+                <button class="btn btn-ghost btn-sm" id="btn-add-custom" data-i18n="btn_add_custom">+ Add prompt</button>
+              </div>
+              <div id="custom-prompts-list"></div>
+            </div>
+
+            <div class="row-between" style="margin-top:16px;">
+              <label class="check-row"><input type="checkbox" id="bench-auto-unload" checked /> <span data-i18n="lbl_auto_unload">Auto-unload GPU VRAM when finished</span></label>
+              <div class="row-gap">
+                <button class="btn btn-danger hidden" id="btn-cancel-bench" data-i18n="btn_cancel">Cancel</button>
+                <button class="btn btn-primary" id="btn-start-bench" data-i18n="btn_run_bench">Run Benchmark</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card live-console-card">
+            <div class="row-between">
+              <h2 data-i18n="bench_live">Live Telemetry &amp; Progress</h2>
+              <span class="badge badge-muted mono" id="bench-status-badge">IDLE</span>
+            </div>
+            <div class="progress-box" id="bench-progress-box">
+              <div class="progress-meta">
+                <span id="bench-progress-msg" data-i18n="bench_ready_msg">Select a model and click Run Benchmark.</span>
+                <span class="mono" id="bench-progress-pct">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="bench-progress-fill"></div></div>
+            </div>
+            <div class="live-kpis">
+              <div class="mini-kpi"><span class="muted" data-i18n="kpi_live_vram">VRAM / RAM</span><strong class="mono" id="live-kpi-mem">—</strong></div>
+              <div class="mini-kpi"><span class="muted" data-i18n="kpi_live_temp">Temp / Power</span><strong class="mono" id="live-kpi-tp">—</strong></div>
+              <div class="mini-kpi"><span class="muted" data-i18n="kpi_last_toks">Last Speed</span><strong class="mono" id="live-kpi-speed">—</strong></div>
+            </div>
+            <div class="log-feed mono" id="bench-log-feed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB B: CHAT SANDBOX -->
+      <div class="lab-subpanel" id="subpanel-chat">
+        <div class="card">
+          <div class="toolbar-row">
+            <div class="toolbar-item grow">
+              <label class="field-label-inline" for="chat-model-select" data-i18n="lbl_model">Model</label>
+              <select class="input" id="chat-model-select"></select>
+            </div>
+            <div class="toolbar-item">
+              <label class="field-label-inline" for="chat-temp">Temp</label>
+              <input type="number" class="input input-sm mono" id="chat-temp" min="0" max="2" step="0.1" value="0.6" />
+            </div>
+            <div class="toolbar-item">
+              <label class="check-row"><input type="checkbox" id="chat-thinking" checked /> <span data-i18n="lbl_thinking">Thinking</span></label>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-chat-clear" data-i18n="btn_clear">Clear</button>
+          </div>
+
+          <div class="chat-messages" id="chat-messages">
+            <div class="chat-placeholder muted" data-i18n="chat_placeholder">Send a prompt to test streaming speed, TTFT, and response quality on your hardware.</div>
+          </div>
+
+          <div class="chat-composer">
+            <textarea class="input chat-input" id="chat-input" rows="2" placeholder="Ask anything or paste a coding task..."></textarea>
+            <button class="btn btn-primary" id="btn-chat-send" data-i18n="btn_send">Send</button>
+          </div>
+          <div class="chat-telemetry mono" id="chat-telemetry">—</div>
+        </div>
+      </div>
+
+      <!-- SUBTAB C: A/B COMPARATOR -->
+      <div class="lab-subpanel" id="subpanel-compare">
+        <div class="card">
+          <p class="muted" style="margin-top:0;" data-i18n="compare_note">Runs Model A then transparently swaps to Model B on single-GPU setups (or reuses weights in 0s when comparing two settings on the same model).</p>
+          <div class="grid-2">
+            <div class="ab-config-box">
+              <div class="kicker">SLOT A</div>
+              <select class="input" id="cmp-model-a"></select>
+              <div class="row-gap" style="margin-top:8px;">
+                <label class="field-label-inline">Temp <input type="number" class="input input-sm mono" id="cmp-temp-a" min="0" max="2" step="0.1" value="0.6" /></label>
+                <label class="check-row"><input type="checkbox" id="cmp-think-a" checked /> <span data-i18n="lbl_thinking">Thinking</span></label>
+              </div>
+            </div>
+            <div class="ab-config-box">
+              <div class="kicker">SLOT B</div>
+              <select class="input" id="cmp-model-b"></select>
+              <div class="row-gap" style="margin-top:8px;">
+                <label class="field-label-inline">Temp <input type="number" class="input input-sm mono" id="cmp-temp-b" min="0" max="2" step="0.1" value="0.6" /></label>
+                <label class="check-row"><input type="checkbox" id="cmp-think-b" /> <span data-i18n="lbl_thinking">Thinking</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-composer" style="margin-top:12px;">
+            <textarea class="input chat-input" id="cmp-prompt" rows="2" placeholder="Enter one prompt to compare Slot A vs Slot B side by side..."></textarea>
+            <button class="btn btn-primary" id="btn-cmp-run" data-i18n="btn_compare">Compare A vs B</button>
+          </div>
+
+          <div class="grid-2" style="margin-top:16px;">
+            <div class="ab-output-card">
+              <div class="row-between">
+                <strong id="cmp-title-a">Slot A</strong>
+                <span class="mono badge badge-muted" id="cmp-metrics-a">—</span>
+              </div>
+              <pre class="ab-output" id="cmp-out-a">—</pre>
+            </div>
+            <div class="ab-output-card">
+              <div class="row-between">
+                <strong id="cmp-title-b">Slot B</strong>
+                <span class="mono badge badge-muted" id="cmp-metrics-b">—</span>
+              </div>
+              <pre class="ab-output" id="cmp-out-b">—</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: RESULTS & VERDICT ==================== -->
+    <section class="panel" id="panel-results">
+      <div class="panel-head">
+        <div>
+          <h1 data-i18n="results_title">Step 4 — Results, Charts &amp; Hardware Verdict</h1>
+          <p class="muted" data-i18n="results_desc">Compare every model tested on your PC, inspect long-context curves, and export shareable reports.</p>
+        </div>
+        <div class="row-gap">
+          <button class="btn btn-secondary btn-sm" id="btn-export-md">Export Markdown</button>
+          <button class="btn btn-secondary btn-sm" id="btn-export-html">Export HTML</button>
+          <button class="btn btn-secondary btn-sm" id="btn-export-json">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="card verdict-card" id="verdict-card">
+        <div class="kicker" data-i18n="verdict_kicker">PERSONALIZED HARDWARE VERDICT</div>
+        <h2 id="verdict-headline">—</h2>
+        <div class="grid-4" id="verdict-winners"></div>
+        <ul class="verdict-tips" id="verdict-tips"></ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="row-between">
+            <h2 data-i18n="chart_speed_title">Generation Speed (tok/s)</h2>
+            <label class="check-row"><input type="checkbox" id="chk-overlay-ref" checked /> <span data-i18n="chk_ref">Show reference PCs</span></label>
+          </div>
+          <div class="chart-box" id="chart-speed"></div>
+        </div>
+        <div class="card">
+          <h2 data-i18n="chart_ctx_title">Long-Context Curve (tok/s vs Context)</h2>
+          <div class="chart-box" id="chart-context"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="table_runs_title">Saved Benchmark Runs</h2>
+        <div class="table-wrap">
+          <table class="data-table" id="runs-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_model">Model</th>
+                <th data-i18n="th_load">Load</th>
+                <th data-i18n="th_prefill">Prefill</th>
+                <th data-i18n="th_decode">Decode</th>
+                <th data-i18n="th_mem">Peak VRAM</th>
+                <th data-i18n="th_tp">Temp / Power</th>
+                <th data-i18n="th_quality">Quality</th>
+                <th data-i18n="th_ctx">Verified Ctx</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="runs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="table_ref_title">Reference Machine Baselines</h2>
+        <p class="muted" data-i18n="table_ref_desc">Compare your computer against measured desktop numbers and typical hardware tiers.</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_machine">Reference Machine</th>
+                <th data-i18n="th_model_class">Model Class</th>
+                <th data-i18n="th_decode">Decode</th>
+                <th data-i18n="th_ctx">Context</th>
+                <th data-i18n="th_source">Source</th>
+              </tr>
+            </thead>
+            <tbody id="ref-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Downloaded GGUF weights & local audit caches
+models/*.gguf
+models/*.part
+models/*.bin
+models/.audit_cache.json
+
+# Auto-installed llama.cpp binaries & runtime libraries
+bin/*
+!bin/.gitkeep
+
+# Local user benchmark runs & exported reports
+results/*
+!results/.gitkeep
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+*.tmp
+.DS_Store
