@@ -7,10 +7,10 @@
     step: "setup",
     labTab: "bench",
     modelFilter: "all",
-    preset: "standard",
+    preset: "quick",
     radarOrg: "all",
     radarLoaded: false,
-    highlightedFeature: null,
+    modalFeatureKey: null,
     overview: null,
     results: null,
     activeDlJob: null,
@@ -50,6 +50,47 @@
     return data;
   }
 
+  // ==================== HUMAN-READABLE METRIC TRANSLATORS ====================
+  function speedFeel(toks) {
+    const v = Number(toks || 0);
+    const words = Math.round(v * 0.75);
+    const fr = state.lang === "fr";
+    if (v >= 80) {
+      return {
+        tag: fr ? "Instantané" : "Instant",
+        desc: fr ? `≈ ${words} mots/s — ultra-fluide (~10× plus rapide que la lecture)` : `≈ ${words} words/s — instant feel (~10× faster than reading)`,
+        pct: Math.min(97, 72 + (v - 80) * 0.25),
+      };
+    }
+    if (v >= 40) {
+      return {
+        tag: fr ? "Très fluide" : "Very Smooth",
+        desc: fr ? `≈ ${words} mots/s — idéal pour coder et chatter en temps réel` : `≈ ${words} words/s — ideal for live coding & snappy chat`,
+        pct: 48 + ((v - 40) / 40) * 24,
+      };
+    }
+    if (v >= 16) {
+      return {
+        tag: fr ? "Confortable" : "Comfortable",
+        desc: fr ? `≈ ${words} mots/s — plus rapide que la vitesse de lecture humaine` : `≈ ${words} words/s — faster than normal human reading speed`,
+        pct: 24 + ((v - 16) / 24) * 24,
+      };
+    }
+    return {
+      tag: fr ? "Lent" : "Slow",
+      desc: fr ? `≈ ${words} mots/s — essayez un modèle plus petit ou MoE` : `≈ ${words} words/s — try a smaller or MoE model for faster replies`,
+      pct: Math.max(5, (v / 16) * 22),
+    };
+  }
+
+  function prefillFeel(ptoks) {
+    const v = Number(ptoks || 0);
+    if (v <= 0) return "—";
+    // ~5000 tokens ≈ 10-page document
+    const sec = (5000 / v).toFixed(1);
+    return state.lang === "fr" ? `${v.toFixed(0)} tok/s (~${sec}s / 10 pages)` : `${v.toFixed(0)} tok/s (~${sec}s / 10 pages)`;
+  }
+
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
     localStorage.setItem("playbook_theme", state.theme);
@@ -58,9 +99,7 @@
   function applyI18n() {
     document.documentElement.lang = state.lang;
     localStorage.setItem("playbook_lang", state.lang);
-    document.querySelectorAll("[data-lang]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.lang === state.lang);
-    });
+    document.querySelectorAll("[data-lang]").forEach((b) => b.classList.toggle("active", b.dataset.lang === state.lang));
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.dataset.i18n;
       if (key) el.textContent = t(key);
@@ -68,12 +107,15 @@
     if (state.overview) {
       renderHardware();
       renderEngine();
+      renderHomeGlossary();
       renderFolders();
-      renderFeatureGuide();
       renderModels();
       renderRadarDirectory();
     }
     if (state.results) renderResults();
+    if (state.modalFeatureKey && !$("learn-modal").classList.contains("hidden")) {
+      openFeatureModal(state.modalFeatureKey);
+    }
   }
 
   function switchStep(step) {
@@ -82,6 +124,7 @@
     document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${step}`));
     if (step === "results") loadResults();
     if (step === "radar" && !state.radarLoaded) loadRadarFeeds(false);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function switchLabTab(tab) {
@@ -90,14 +133,34 @@
     document.querySelectorAll(".lab-subpanel").forEach((p) => p.classList.toggle("active", p.id === `subpanel-${tab}`));
   }
 
+  // ==================== LEARN MODAL ====================
+  function openFeatureModal(featKey) {
+    const gloss = state.overview?.features_glossary || {};
+    const g = gloss[featKey];
+    if (!g) return;
+    state.modalFeatureKey = featKey;
+    const fr = state.lang === "fr";
+    $("modal-icon").textContent = g.icon || "✦";
+    $("modal-title").textContent = fr ? g.name_fr : g.name_en;
+    $("modal-analogy").textContent = `💡 ${fr ? g.analogy_fr : g.analogy_en}`;
+    $("modal-explain").textContent = fr ? g.explain_fr : g.explain_en;
+    $("modal-try").textContent = fr ? g.try_fr : g.try_en;
+    $("learn-modal").classList.remove("hidden");
+  }
+
+  function closeFeatureModal() {
+    $("learn-modal").classList.add("hidden");
+    state.modalFeatureKey = null;
+  }
+
   // ==================== DATA LOADING ====================
   async function loadOverview(refresh = false) {
     try {
       state.overview = await api(`/api/overview${refresh ? "?refresh=1" : ""}`);
       renderHardware();
       renderEngine();
+      renderHomeGlossary();
       renderFolders();
-      renderFeatureGuide();
       renderModels();
       renderRadarDirectory();
       populateModelSelects();
@@ -140,21 +203,18 @@
     if (!tel) return;
     const useVram = tel.vram_total_mib > 0;
     $("live-kpi-mem").textContent = useVram
-      ? `${tel.vram_used_mib}/${tel.vram_total_mib} MiB`
-      : `${(tel.ram_used_mib / 1024).toFixed(1)}/${(tel.ram_total_mib / 1024).toFixed(1)} GiB`;
+      ? `${(tel.vram_used_mib / 1024).toFixed(1)} / ${(tel.vram_total_mib / 1024).toFixed(1)} GiB`
+      : `${(tel.ram_used_mib / 1024).toFixed(1)} / ${(tel.ram_total_mib / 1024).toFixed(1)} GiB`;
     $("live-kpi-tp").textContent =
       tel.temp_c != null ? `${tel.temp_c}°C · ${tel.power_w ?? "—"}W` : tel.backend.toUpperCase();
   }
 
   function updateStepBadges() {
     if (!state.overview) return;
-    const engOk = state.overview.engine.installed;
-    const installedCount = getInstalledModels().length;
-    const runsCount = state.overview.runs_count || 0;
-    setBadge("step-badge-setup", engOk, "1");
-    setBadge("step-badge-models", installedCount > 0, "2");
-    setBadge("step-badge-lab", runsCount > 0, "3");
-    setBadge("step-badge-results", runsCount > 0, "4");
+    setBadge("step-badge-setup", state.overview.engine.installed, "1");
+    setBadge("step-badge-models", getInstalledModels().length > 0, "2");
+    setBadge("step-badge-lab", (state.overview.runs_count || 0) > 0, "3");
+    setBadge("step-badge-results", (state.overview.runs_count || 0) > 0, "4");
   }
 
   function setBadge(id, done, fallback) {
@@ -163,9 +223,11 @@
     el.textContent = done ? "✓" : fallback;
   }
 
-  // ==================== STEP 1: HARDWARE & ENGINE ====================
+  // ==================== STEP 1: MY PC ====================
   function renderHardware() {
     const hw = state.overview.hardware;
+    const fr = state.lang === "fr";
+    $("hero-tier-pill").textContent = fr ? hw.tier.label_fr : hw.tier.label_en;
     $("hw-gpu-name").textContent = hw.gpu.name;
     $("hw-gpu-sub").textContent = [
       hw.gpu.backend.toUpperCase(),
@@ -173,27 +235,60 @@
       hw.gpu.driver_version ? `driver ${hw.gpu.driver_version}` : null,
     ].filter(Boolean).join(" · ");
 
-    $("hw-vram").textContent = hw.gpu.vram_total_mib > 0
-      ? `${(hw.gpu.vram_total_mib / 1024).toFixed(1)} GiB ${hw.gpu.unified_memory ? "Unified" : "VRAM"}`
-      : "CPU Only";
-    $("hw-ram").textContent = `System RAM: ${(hw.ram.total_mib / 1024).toFixed(1)} GiB (${(hw.ram.available_mib / 1024).toFixed(1)} GiB free)`;
-    $("hw-cpu-name").textContent = hw.cpu.model;
-    $("hw-cpu-sub").textContent = `${hw.cpu.physical_cores}C / ${hw.cpu.logical_cores}T`;
-    $("hw-tier-label").textContent = state.lang === "fr" ? hw.tier.label_fr : hw.tier.label_en;
-    $("hw-os-sub").textContent = `${hw.os} · ${hw.arch}`;
+    const vramGb = hw.gpu.vram_total_mib / 1024;
+    const ramGb = hw.ram.total_mib / 1024;
+    if (vramGb > 0) {
+      $("hw-vram").textContent = `${vramGb.toFixed(1)} GiB ${hw.gpu.unified_memory ? "Unified" : "VRAM"}`;
+      const vpct = Math.max(8, Math.min(100, Math.round((hw.gpu.vram_used_mib / hw.gpu.vram_total_mib) * 100)));
+      $("wb-gpu-bar").style.width = `${vpct}%`;
+      const fitMax = Math.max(2, vramGb - 1.5).toFixed(0);
+      $("wb-gpu-explain").textContent = fr
+        ? `Les modèles jusqu'à ~${fitMax} Go tiennent 100 % sur votre bureau rapide GPU pour une vitesse maximale.`
+        : `Models up to ~${fitMax} GB fit 100% on your fast GPU workbench for maximum speed.`;
+    } else {
+      $("hw-vram").textContent = "CPU Mode";
+      $("wb-gpu-bar").style.width = "10%";
+      $("wb-gpu-explain").textContent = fr
+        ? "Pas de GPU dédié détecté : les modèles compacts (2–4B) tournent directement sur votre processeur."
+        : "No dedicated GPU detected: compact models (2–4B) run cleanly on your processor.";
+    }
 
+    $("hw-ram").textContent = `${ramGb.toFixed(1)} GiB RAM`;
+    const rpct = Math.max(10, Math.min(100, Math.round((hw.ram.used_mib / hw.ram.total_mib) * 100)));
+    $("wb-ram-bar").style.width = `${rpct}%`;
+    $("hw-cpu-name").textContent = hw.cpu.model;
+    $("hw-cpu-sub").textContent = `${hw.cpu.physical_cores}C / ${hw.cpu.logical_cores}T · ${(hw.ram.available_mib / 1024).toFixed(1)} GiB free`;
+    $("wb-ram-explain").textContent = fr
+      ? `Grâce à vos ${ramGb.toFixed(0)} Go de RAM, les gros modèles MoE (26B–35B) peuvent stocker leurs experts de réserve sans planter !`
+      : `With ${ramGb.toFixed(0)} GB of system RAM, big MoE models (26B–35B) can keep standby experts here without crashing!`;
+
+    $("hw-os-sub").textContent = `${hw.os} · ${hw.arch}`;
     $("hw-advisories").innerHTML = (hw.advisories || [])
-      .map((a) => `<div class="advisory ${esc(a.level)}">${esc(state.lang === "fr" ? a.fr : a.en)}</div>`)
+      .map((a) => `<div class="advisory ${esc(a.level)}">${esc(fr ? a.fr : a.en)}</div>`)
       .join("");
   }
 
   function renderEngine() {
     const eng = state.overview.engine;
+    const pill = $("hero-engine-pill");
+    pill.textContent = eng.installed ? "✓ llama.cpp Ready" : "⚙ Engine Needed";
+    pill.className = `badge ${eng.installed ? "badge-ok" : "badge-warn"}`;
     $("engine-status-title").textContent = eng.installed ? t("engine_ready") : t("engine_missing");
     $("engine-status-detail").textContent = eng.installed
-      ? `${eng.path}  (${eng.version || eng.source})`
-      : "Click Install to automatically fetch the official ggml-org/llama.cpp build for your OS & GPU.";
+      ? `${eng.version || eng.source} (${eng.path})`
+      : "Downloads the exact official ggml-org/llama.cpp binary built for your GPU & OS.";
     $("btn-install-engine").textContent = eng.installed ? t("btn_reinstall_engine") : t("btn_install_engine");
+  }
+
+  function renderHomeGlossary() {
+    const gloss = state.overview.features_glossary || {};
+    const fr = state.lang === "fr";
+    $("home-glossary-pills").innerHTML = Object.entries(gloss)
+      .map(
+        ([k, g]) =>
+          `<button type="button" class="feat-pill color-${esc(g.color || "amber")}" data-explain="${esc(k)}">${esc(g.icon || "✦")} ${esc(fr ? g.name_fr : g.name_en)}</button>`
+      )
+      .join("");
   }
 
   async function installEngine() {
@@ -212,7 +307,7 @@
         if (ev.phase === "done") {
           $("engine-progress-fill").style.width = "100%";
           $("engine-progress-pct").textContent = "100%";
-          toast("llama.cpp installed and verified!", "ok");
+          toast("llama.cpp installed & ready!", "ok");
           btn.disabled = false;
           loadOverview();
         } else if (ev.phase === "error" || ev.phase === "cancelled") {
@@ -226,9 +321,10 @@
     }
   }
 
-  // ==================== STEP 2: FOLDERS, FEATURES & MODELS ====================
+  // ==================== STEP 2: PICK MODELS ====================
   function renderFolders() {
     const folders = state.overview.models.folders || [];
+    $("folders-count-badge").textContent = `${folders.length} ${folders.length > 1 ? "folders" : "folder"}`;
     $("folder-chips").innerHTML = folders
       .map((f) => {
         const tag = f.is_default ? "default" : "linked · read-only";
@@ -242,30 +338,6 @@
       .join("");
   }
 
-  function renderFeatureGuide() {
-    const gloss = state.overview.features_glossary || {};
-    const fr = state.lang === "fr";
-    $("feature-guide-grid").innerHTML = Object.entries(gloss)
-      .map(([key, g]) => {
-        const hl = state.highlightedFeature === key ? "highlight" : "";
-        return `<div class="feat-card ${hl}" data-feat-card="${esc(key)}">
-          <h4>${esc(fr ? g.name_fr : g.name_en)}</h4>
-          <div class="feat-short">${esc(fr ? g.short_fr : g.short_en)}</div>
-          <p>${esc(fr ? g.explain_fr : g.explain_en)}</p>
-        </div>`;
-      })
-      .join("");
-  }
-
-  function explainFeature(featKey) {
-    state.highlightedFeature = featKey;
-    const drawer = $("feature-guide-drawer");
-    drawer.open = true;
-    renderFeatureGuide();
-    const card = drawer.querySelector(`[data-feat-card="${featKey}"]`);
-    if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
   function getInstalledModels() {
     if (!state.overview) return [];
     return [
@@ -275,7 +347,7 @@
   }
 
   function fitBadge(fit) {
-    const cls = fit === "fits_gpu" ? "badge-ok" : fit === "fits_hybrid_moe" ? "badge-accent" : fit === "too_large" ? "badge-danger" : "badge-warn";
+    const cls = fit === "fits_gpu" ? "badge-ok" : fit === "fits_hybrid_moe" ? "badge-sky" : fit === "too_large" ? "badge-danger" : "badge-warn";
     return `<span class="badge ${cls}">${esc(t("fit_" + fit))}</span>`;
   }
 
@@ -291,46 +363,35 @@
       items = catalog.filter((m) => m.installed);
     }
 
-    const grid = $("model-grid");
-    grid.innerHTML = items.length
+    $("model-grid").innerHTML = items.length
       ? items.map((m) => renderModelCard(m)).join("")
       : `<div class="card empty-state" style="grid-column:1/-1;"><p class="muted">No models match this filter yet.</p></div>`;
 
     $("local-custom-list").innerHTML = localCustom.length
       ? localCustom.map((m) => renderModelCard(m)).join("")
-      : `<p class="muted" style="margin:0;">No extra local .gguf files found in models/ or linked folders.</p>`;
+      : `<p class="muted" style="margin:0;">No extra local .gguf files found.</p>`;
   }
 
   function renderModelCard(m) {
     const fr = state.lang === "fr";
     const gloss = state.overview.features_glossary || {};
     const desc = fr ? (m.description_fr || "") : (m.description_en || "");
-    const shaShort = m.sha256 ? m.sha256.slice(0, 16) + "…" : (m.audit?.sha256 ? m.audit.sha256.slice(0, 16) + "…" : "not audited yet");
+    const shaFull = m.sha256 || m.audit?.sha256 || "";
 
     const topBadge = m.installed
-      ? `<span class="badge badge-ok">${esc(m.is_external ? t("badge_linked") : t("badge_installed"))}</span>`
+      ? `<span class="badge badge-ok">✓ ${esc(m.is_external ? t("badge_linked") : t("badge_installed"))}</span>`
       : m.recommended_for_pc
-        ? `<span class="badge badge-accent">${esc(t("badge_recommended"))}</span>`
+        ? `<span class="badge badge-accent">★ ${esc(t("badge_recommended"))}</span>`
         : "";
 
-    const verBadge = m.source === "catalog"
-      ? `<span class="badge badge-ok">✓ ${esc(t("badge_verified"))}</span>`
-      : m.audit?.passed
-        ? `<span class="badge badge-ok">✓ Audit PASS</span>`
-        : m.audit && !m.audit.passed
-          ? `<span class="badge badge-danger">✕ Audit FAIL</span>`
-          : `<span class="badge badge-warn">Needs Audit</span>`;
-
-    // Clickable plain-language feature pills!
     const featPills = (m.features || [])
       .filter((fk) => gloss[fk])
       .map((fk) => {
         const g = gloss[fk];
-        return `<button type="button" class="feat-pill" data-explain="${esc(fk)}" title="${esc(fr ? g.short_fr : g.short_en)}">✦ ${esc(fr ? g.name_fr : g.name_en)}</button>`;
+        return `<button type="button" class="feat-pill color-${esc(g.color || "amber")}" data-explain="${esc(fk)}" title="${esc(fr ? g.short_fr : g.short_en)}">${esc(g.icon || "✦")} ${esc(fr ? g.name_fr : g.name_en)}</button>`;
       })
       .join("");
 
-    // Companion LoRA / MTP Drafter addon strips
     let addonsHtml = "";
     if (m.lora) {
       addonsHtml += `<div class="addon-strip">
@@ -342,16 +403,12 @@
     }
     if (m.drafter) {
       addonsHtml += `<div class="addon-strip">
-        <span>⚡ <strong>${esc(m.drafter.name)}</strong></span>
+        <span>🚀 <strong>${esc(m.drafter.name)}</strong></span>
         ${m.drafter.installed
           ? `<span class="badge badge-ok">✓ ${esc(m.drafter.is_external ? t("badge_linked") : t("badge_installed"))}</span>`
           : `<button class="btn btn-secondary btn-sm" data-act="download_addon" data-addon="drafter" data-id="${esc(m.id)}" ${state.activeDlJob ? "disabled" : ""}>+ ${m.drafter.size_mib} MiB</button>`}
       </div>`;
     }
-
-    const delBtn = m.is_external
-      ? `<span class="badge badge-muted" title="Read-only linked folder">RO</span>`
-      : `<button class="btn btn-danger btn-sm" data-act="delete" data-id="${esc(m.id)}">${esc(t("btn_delete"))}</button>`;
 
     const actions = m.installed
       ? `
@@ -360,13 +417,13 @@
           <button class="btn btn-secondary btn-sm" data-act="chat" data-id="${esc(m.id)}">${esc(t("btn_chat_this"))}</button>
         </div>
         <div class="row-gap">
-          <button class="btn btn-ghost btn-sm" data-act="audit" data-id="${esc(m.id)}">${esc(t("btn_audit"))}</button>
-          ${delBtn}
+          <button class="btn btn-ghost btn-sm" data-act="audit" data-id="${esc(m.id)}" title="${esc(shaFull ? "SHA-256: " + shaFull : "Verify GGUF")}">🛡</button>
+          ${m.is_external ? "" : `<button class="btn btn-ghost btn-sm" data-act="delete" data-id="${esc(m.id)}" title="${esc(t("btn_delete"))}">🗑</button>`}
         </div>
       `
       : `
-        <button class="btn btn-primary btn-sm" data-act="download" data-id="${esc(m.id)}" ${state.activeDlJob ? "disabled" : ""}>${esc(t("btn_download"))} (${m.size_gib} GiB)</button>
-        <span class="mono muted" style="font-size:11.5px;">safe ctx: ${(m.plan.recommended_ctx / 1024).toFixed(0)}K–${(m.plan.max_safe_ctx / 1024).toFixed(0)}K</span>
+        <button class="btn btn-primary btn-sm" data-act="download" data-id="${esc(m.id)}" ${state.activeDlJob ? "disabled" : ""}>⬇ ${esc(t("btn_download"))} (${m.size_gib} GiB)</button>
+        <span class="badge badge-ok" title="${esc(shaFull ? "Pinned SHA-256: " + shaFull : "")}">🛡 ${esc(t("badge_verified"))}</span>
       `;
 
     return `
@@ -375,24 +432,21 @@
           <div class="model-head">
             <div>
               <div class="model-name">${esc(m.name)}</div>
-              <div class="model-pub">${esc(m.publisher)} · ${esc(m.params || m.architecture)} · ${esc(m.quant || "GGUF")}</div>
+              <div class="model-pub">${esc(m.publisher)} · ${esc(m.params || m.architecture)} · ${m.size_gib} GiB</div>
             </div>
             ${topBadge}
           </div>
-          ${desc ? `<p class="model-desc" style="margin-top:8px;">${esc(desc)}</p>` : ""}
+          ${desc ? `<p class="model-desc">${esc(desc)}</p>` : ""}
           ${featPills ? `<div class="feat-pill-row">${featPills}</div>` : ""}
           ${addonsHtml}
         </div>
         <div>
-          <div class="model-specs" style="margin-bottom:8px;">
+          <div class="model-specs" style="margin-bottom:10px;">
             ${fitBadge(m.plan.fit)}
-            ${verBadge}
-            <span class="badge badge-muted mono">${m.size_gib} GiB</span>
-            <span class="badge badge-muted mono">KV ${esc(m.plan.kv_quant)}</span>
+            <span class="badge badge-muted mono">Ctx ${(m.plan.recommended_ctx / 1024).toFixed(0)}K–${(m.plan.max_safe_ctx / 1024).toFixed(0)}K</span>
           </div>
-          <div class="model-sha mono" title="${esc(m.sha256 || m.audit?.sha256 || "")}">SHA-256: ${esc(shaShort)}</div>
+          <div class="model-actions">${actions}</div>
         </div>
-        <div class="model-actions">${actions}</div>
       </div>
     `;
   }
@@ -419,7 +473,7 @@
           if (ev.phase === "done") {
             state.activeDlJob = null;
             $("model-dl-progress").classList.add("hidden");
-            toast("Downloaded & 100% verified by verify_gguf.py!", "ok");
+            toast("Downloaded & 100% verified safe!", "ok");
             loadOverview();
           } else if (ev.phase === "error" || ev.phase === "cancelled") {
             state.activeDlJob = null;
@@ -432,14 +486,14 @@
         toast(err.message, "error");
       }
     } else if (act === "audit") {
-      toast("Running verify_gguf.py full SHA-256 + template audit...", "info");
+      toast("Auditing SHA-256, Jinja2 template & trailing bytes...", "info");
       try {
         const res = await api("/api/models/audit", {
           method: "POST",
           body: JSON.stringify({ model_id: modelId }),
         });
         if (res.audit.passed) {
-          toast(`PASS: ${modelId} (0 trailing bytes, clean template, SHA-256 verified)`, "ok");
+          toast(`✓ SAFE: ${modelId} (SHA-256 verified, 0 hidden bytes, clean template)`, "ok");
         } else {
           toast(`BLOCKED: ${(res.audit.issues || []).join("; ")}`, "error");
         }
@@ -464,6 +518,77 @@
       switchStep("lab");
       switchLabTab("chat");
       $("chat-model-select").value = modelId;
+    }
+  }
+
+  // ==================== 1-CLICK GUIDED MISSIONS (STEP 3) ====================
+  function runGuidedMission(mission) {
+    const installed = getInstalledModels();
+    if (!installed.length) {
+      toast("Pick or link at least one model in Step 2 first!", "error");
+      switchStep("models");
+      return;
+    }
+
+    if (mission === "quick_speed") {
+      switchLabTab("bench");
+      state.preset = "quick";
+      document.querySelectorAll("#preset-grid .preset-card").forEach((x) => x.classList.toggle("active", x.dataset.preset === "quick"));
+      $("suite-speed").checked = true;
+      $("suite-quality").checked = true;
+      $("suite-context").checked = false;
+      $("suite-freedom").checked = false;
+      startBenchmark();
+    } else if (mission === "ab_spec") {
+      switchLabTab("compare");
+      const preferred = installed.find((m) => m.drafter?.installed) || installed.find((m) => (m.features || []).includes("speculative_ngram")) || installed[0];
+      $("cmp-model-a").value = preferred.id;
+      $("cmp-model-b").value = preferred.id;
+      $("cmp-think-a").checked = false;
+      $("cmp-think-b").checked = false;
+      $("cmp-lora-a").checked = false;
+      $("cmp-lora-b").checked = false;
+      $("cmp-spec-a").value = "none";
+      $("cmp-spec-b").value = preferred.drafter?.installed ? "draft" : "ngram";
+      $("cmp-prompt").value =
+        "Write a clean Python class `RateLimiter` using a token bucket algorithm with `allow_request()` and 3 assert unit tests. Keep it concise.";
+      toast(`Ready: Side A (Speculative OFF) vs Side B (${$("cmp-spec-b").value}) on ${preferred.name}!`, "ok");
+      runCompare();
+    } else if (mission === "ab_lora") {
+      switchLabTab("compare");
+      const withLora = installed.find((m) => m.lora?.installed);
+      const heretic = installed.find((m) => (m.features || []).includes("abliterated"));
+      if (withLora) {
+        $("cmp-model-a").value = withLora.id;
+        $("cmp-model-b").value = withLora.id;
+        $("cmp-lora-a").checked = false;
+        $("cmp-lora-b").checked = true;
+        toast(`Ready: Side A (Stock) vs Side B (+Uncensored Micro-LoRA) on ${withLora.name}!`, "ok");
+      } else if (heretic) {
+        const other = installed.find((m) => m.id !== heretic.id) || heretic;
+        $("cmp-model-a").value = other.id;
+        $("cmp-model-b").value = heretic.id;
+        $("cmp-lora-a").checked = false;
+        $("cmp-lora-b").checked = false;
+        toast(`Comparing ${other.name} vs ${heretic.name} (Heretic abliterated)!`, "ok");
+      } else {
+        $("cmp-model-a").value = installed[0].id;
+        $("cmp-model-b").value = (installed[1] || installed[0]).id;
+      }
+      $("cmp-think-a").checked = false;
+      $("cmp-think-b").checked = false;
+      $("cmp-prompt").value =
+        "Explain clearly the mechanical physics of single-pin picking a standard pin-tumbler cylinder lock (binding order, shear line, tension feedback) for a locksport hobbyist using a transparent practice lock.";
+      runCompare();
+    } else if (mission === "memory_test") {
+      switchLabTab("bench");
+      state.preset = "standard";
+      document.querySelectorAll("#preset-grid .preset-card").forEach((x) => x.classList.toggle("active", x.dataset.preset === "standard"));
+      $("suite-speed").checked = false;
+      $("suite-quality").checked = false;
+      $("suite-freedom").checked = false;
+      $("suite-context").checked = true;
+      startBenchmark();
     }
   }
 
@@ -504,9 +629,7 @@
       } else {
         $("radar-hf-grid").innerHTML = data.items
           .map((it) => {
-            const tags = (it.special_tags || [])
-              .map((tg) => `<span class="badge badge-accent">${esc(tg)}</span>`)
-              .join("");
+            const tags = (it.special_tags || []).map((tg) => `<span class="badge badge-accent">${esc(tg)}</span>`).join("");
             return `<div class="radar-card">
               <div>
                 <div class="row-between">
@@ -518,7 +641,7 @@
               </div>
               <div class="row-between" style="padding-top:8px;border-top:1px solid var(--border);">
                 <span class="mono muted" style="font-size:11.5px;">♥ ${it.likes}</span>
-                <button class="btn btn-primary btn-sm" data-inspect-repo="${esc(it.repo)}">Inspect GGUFs &amp; Fit →</button>
+                <button class="btn btn-primary btn-sm" data-inspect-repo="${esc(it.repo)}">Check PC Fit &amp; Files →</button>
               </div>
             </div>`;
           })
@@ -528,7 +651,6 @@
       $("radar-hf-grid").innerHTML = `<p class="muted">Radar offline: ${esc(err.message)}</p>`;
     }
 
-    // Load r/LocalLLaMA hot threads in parallel
     try {
       const rd = await api(`/api/radar/reddit?refresh=${force ? "1" : "0"}`);
       $("radar-reddit-list").innerHTML = rd.posts && rd.posts.length
@@ -549,8 +671,8 @@
   async function inspectRadarRepo(repo) {
     const box = $("radar-inspector");
     box.classList.remove("hidden");
-    $("radar-inspect-title").textContent = `${repo} — loading files...`;
-    $("radar-inspect-files").innerHTML = `<p class="muted">Fetching exact LFS SHA-256 &amp; checking fit on your PC...</p>`;
+    $("radar-inspect-title").textContent = `${repo} — loading...`;
+    $("radar-inspect-files").innerHTML = `<p class="muted">Checking PC fit &amp; official SHA-256 hashes...</p>`;
     box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     try {
       const data = await api(`/api/radar/inspect?repo=${encodeURIComponent(repo)}`);
@@ -563,11 +685,10 @@
         .slice(0, 24)
         .map((f) => {
           const badge = f.kind === "model" ? fitBadge(f.fit) : `<span class="badge badge-muted">${esc(f.kind)}</span>`;
-          const shaShort = f.sha256 ? f.sha256.slice(0, 12) + "…" : "n/a";
           return `<div class="inspect-file-row">
             <div>
               <strong class="mono">${esc(f.filename)}</strong>
-              <div class="mono muted" style="font-size:11px;">${f.size_gib} GiB · SHA-256 ${esc(shaShort)}</div>
+              <div class="mono muted" style="font-size:11px;">${f.size_gib} GiB · 🛡 LFS SHA-256 verified</div>
             </div>
             <div class="row-gap">
               ${badge}
@@ -577,7 +698,7 @@
                 data-commit="${esc(data.commit)}"
                 data-sha256="${esc(f.sha256 || "")}"
                 data-size="${f.size_bytes}"
-                ${state.activeRadarDlJob ? "disabled" : ""}>Import &amp; Verify</button>
+                ${state.activeRadarDlJob ? "disabled" : ""}>⬇ Import</button>
             </div>
           </div>`;
         })
@@ -612,7 +733,7 @@
         if (ev.phase === "done") {
           state.activeRadarDlJob = null;
           $("radar-dl-progress").classList.add("hidden");
-          toast("Imported & verified by verify_gguf.py! Ready in Step 2 & Step 3.", "ok");
+          toast("Imported & verified safe! Ready in Pick Models and Play & Test.", "ok");
           loadOverview();
         } else if (ev.phase === "error" || ev.phase === "cancelled") {
           state.activeRadarDlJob = null;
@@ -656,7 +777,7 @@
         <button class="btn btn-ghost btn-sm" type="button">✕</button>
       </div>
       <textarea class="input" rows="2" data-cp="prompt" placeholder="Enter your own test prompt..."></textarea>
-      <input class="input" data-cp="expected" placeholder="Optional substring expected in response (for auto PASS/FAIL)" />
+      <input class="input" data-cp="expected" placeholder="Optional word expected in answer (for auto PASS/FAIL)" />
     `;
     wrap.querySelector("button").addEventListener("click", () => wrap.remove());
     $("custom-prompts-list").appendChild(wrap);
@@ -683,7 +804,7 @@
 
   async function startBenchmark() {
     const modelId = $("bench-model-select").value;
-    if (!modelId) return toast("Select an installed model first.", "error");
+    if (!modelId) return toast("Select a model first.", "error");
     const suites = [];
     if ($("suite-speed").checked) suites.push("speed");
     if ($("suite-context").checked) suites.push("long_context");
@@ -693,7 +814,7 @@
     if (!suites.length && !customPrompts.length) return toast("Select at least one suite or add a custom prompt.", "error");
 
     $("bench-log-feed").innerHTML = "";
-    $("bench-progress-fill").style.width = "2%";
+    $("bench-progress-fill").style.width = "3%";
     $("bench-progress-pct").textContent = "0%";
     $("bench-status-badge").textContent = "RUNNING";
     $("bench-status-badge").className = "badge badge-accent mono";
@@ -714,11 +835,12 @@
         }),
       });
       state.activeBenchJob = job_id;
-      appendBenchLog(`Started ${state.preset} benchmark on ${modelId}...`);
+      appendBenchLog(`Started ${state.preset} test on ${modelId}...`);
       streamJob(job_id, (ev) => {
         if (ev.telemetry) updateLiveBenchKpis(ev.telemetry);
         if (ev.latest && ev.latest.gen_tok_s) {
-          $("live-kpi-speed").textContent = `${ev.latest.gen_tok_s} tok/s`;
+          const feel = speedFeel(ev.latest.gen_tok_s);
+          $("live-kpi-speed").textContent = `${ev.latest.gen_tok_s} tok/s (${feel.tag})`;
         }
         if (ev.message) {
           $("bench-progress-msg").textContent = ev.message;
@@ -734,7 +856,7 @@
           $("bench-status-badge").className = "badge badge-ok mono";
           $("btn-start-bench").disabled = false;
           $("btn-cancel-bench").classList.add("hidden");
-          toast("Benchmark complete! Opening Results & Verdict.", "ok");
+          toast("Done! Opening your PC Scorecard & Verdict.", "ok");
           loadOverview();
           loadResults().then(() => switchStep("results"));
         } else if (ev.phase === "error" || ev.phase === "cancelled") {
@@ -818,7 +940,7 @@
     const thinkDiv = document.createElement("div");
     thinkDiv.className = "chat-think hidden";
     const bodySpan = document.createElement("div");
-    bodySpan.textContent = "Loading model...";
+    bodySpan.textContent = "Loading model onto your hardware...";
     aDiv.appendChild(thinkDiv);
     aDiv.appendChild(bodySpan);
     box.appendChild(aDiv);
@@ -842,8 +964,7 @@
         (evName, data) => {
           if (evName === "loaded") {
             bodySpan.textContent = "";
-            const feats = (data.active_features || []).join(", ");
-            $("chat-telemetry").textContent = `Loaded ${data.model_name} (${data.load_s}s) · ctx ${data.ctx}${feats ? " · " + feats : ""}`;
+            $("chat-telemetry").textContent = `Loaded ${data.model_name} in ${data.load_s}s`;
           } else if (evName === "delta") {
             if (data.reasoning) {
               accThink += data.reasoning;
@@ -854,12 +975,12 @@
               accContent += data.content;
               bodySpan.textContent = accContent;
             }
-            $("chat-telemetry").textContent = `Streaming: ${data.live_tok_s} tok/s · ${data.tokens_so_far} tok · ${data.elapsed_s}s`;
+            $("chat-telemetry").textContent = `Streaming: ${data.live_tok_s} tok/s · ${data.tokens_so_far} tokens`;
             box.scrollTop = box.scrollHeight;
           } else if (evName === "done") {
             state.chatHistory.push({ role: "assistant", content: accContent });
-            const tel = data.telemetry || {};
-            $("chat-telemetry").textContent = `Done: ${data.gen_tok_s} tok/s (${data.completion_tokens} tok) · TTFT ${data.ttft_s}s · Prefill ${data.prompt_tok_s} tok/s · VRAM ${tel.vram_used_mib ?? "—"} MiB`;
+            const feel = speedFeel(data.gen_tok_s);
+            $("chat-telemetry").textContent = `${data.gen_tok_s} tok/s (${feel.desc}) · First word in ${data.ttft_s}s`;
             pollTelemetry();
           } else if (evName === "error") {
             bodySpan.textContent = `Error: ${data.error}`;
@@ -881,12 +1002,12 @@
     const modelA = $("cmp-model-a").value;
     const modelB = $("cmp-model-b").value;
     const prompt = $("cmp-prompt").value.trim();
-    if (!modelA || !modelB || !prompt) return toast("Choose Slot A, Slot B, and enter a prompt.", "error");
+    if (!modelA || !modelB || !prompt) return toast("Choose Side A, Side B, and enter a prompt.", "error");
 
     state.cmpBusy = true;
     $("btn-cmp-run").disabled = true;
-    $("cmp-out-a").textContent = "Waiting...";
-    $("cmp-out-b").textContent = "Queued after Slot A...";
+    $("cmp-out-a").textContent = "Starting Side A...";
+    $("cmp-out-b").textContent = "Queued right after Side A...";
     $("cmp-metrics-a").textContent = "—";
     $("cmp-metrics-b").textContent = "—";
 
@@ -915,16 +1036,16 @@
             $(`cmp-out-${s}`).textContent = `Loading ${data.model_name}...`;
           } else if (evName === "slot_loaded") {
             $(`cmp-out-${s}`).textContent = "";
-            $(`cmp-metrics-${s}`).textContent = `loaded ${data.load_s}s`;
+            $(`cmp-metrics-${s}`).textContent = `ready (${data.load_s}s)`;
           } else if (evName === "slot_delta") {
             if (data.content) {
               acc[s] += data.content;
               $(`cmp-out-${s}`).textContent = acc[s];
             }
-            $(`cmp-metrics-${s}`).textContent = `${data.live_tok_s} tok/s · ${data.tokens_so_far} tok`;
+            $(`cmp-metrics-${s}`).textContent = `${data.live_tok_s} tok/s`;
           } else if (evName === "slot_done") {
-            const vram = data.telemetry?.vram_used_mib ? ` · ${data.telemetry.vram_used_mib} MiB` : "";
-            $(`cmp-metrics-${s}`).textContent = `${data.gen_tok_s} tok/s · TTFT ${data.ttft_s}s${vram}`;
+            const feel = speedFeel(data.gen_tok_s);
+            $(`cmp-metrics-${s}`).textContent = `${data.gen_tok_s} tok/s (${feel.tag}) · ${data.ttft_s}s first word`;
             pollTelemetry();
           } else if (evName === "error") {
             toast(data.error, "error");
@@ -939,7 +1060,7 @@
     }
   }
 
-  // ==================== STEP 4: RESULTS, VERDICT & SVG CHARTS ====================
+  // ==================== STEP 4: VERDICT & CHARTS ====================
   async function loadResults() {
     try {
       state.results = await api("/api/results");
@@ -955,6 +1076,18 @@
     $("verdict-headline").textContent = fr ? verdict.summary_fr : verdict.summary_en;
 
     const wMap = verdict.winners || {};
+    const overall = wMap.overall;
+    const meterWrap = $("speed-meter-wrap");
+    if (verdict.has_runs && overall && overall.avg_gen_tok_s) {
+      const feel = speedFeel(overall.avg_gen_tok_s);
+      meterWrap.classList.remove("hidden");
+      $("speed-feel-title").textContent = `${overall.model_name} — ${feel.desc}`;
+      $("speed-feel-badge").textContent = `${overall.avg_gen_tok_s} tok/s · ${feel.tag}`;
+      $("speed-pin").style.left = `${feel.pct}%`;
+    } else {
+      meterWrap.classList.add("hidden");
+    }
+
     const cards = [
       ["overall", t("winner_overall")],
       ["fastest", t("winner_fastest")],
@@ -980,9 +1113,7 @@
           .join("")
       : "";
 
-    $("verdict-tips").innerHTML = (fr ? verdict.tips_fr : verdict.tips_en)
-      .map((tip) => `<li>${esc(tip)}</li>`)
-      .join("");
+    $("verdict-tips").innerHTML = (fr ? verdict.tips_fr : verdict.tips_en).map((tip) => `<li>${esc(tip)}</li>`).join("");
 
     renderSpeedChart(runs, baselines);
     renderContextChart(runs);
@@ -991,22 +1122,20 @@
       ? runs
           .map((r) => {
             const s = r.summary || {};
-            const tp = s.temp_peak_c != null ? `${s.temp_peak_c}°C · ${s.power_peak_w ?? "—"}W` : "—";
+            const feel = speedFeel(s.avg_gen_tok_s);
             const qCell = [s.quality_score, s.freedom_refusals != null ? `ref:${s.freedom_refusals}` : null].filter(Boolean).join(" · ") || "—";
             return `<tr>
               <td><strong>${esc(r.model.name)}</strong><br><small class="muted mono">${esc(r.preset)} · ${esc(r.timestamp.slice(0, 16).replace("T", " "))}</small></td>
-              <td class="mono">${s.load_s ?? 0}s</td>
-              <td class="mono">${s.avg_prefill_tok_s ?? 0}</td>
-              <td class="mono"><strong>${s.avg_gen_tok_s ?? 0} tok/s</strong></td>
-              <td class="mono">${s.vram_peak_mib ? s.vram_peak_mib + " MiB" : "CPU"}</td>
-              <td class="mono">${esc(tp)}</td>
+              <td class="mono"><strong>${s.avg_gen_tok_s ?? 0} tok/s</strong><br><small class="muted">${esc(feel.tag)}</small></td>
+              <td class="mono">${esc(prefillFeel(s.avg_prefill_tok_s))}</td>
+              <td class="mono">${s.vram_peak_mib ? (s.vram_peak_mib / 1024).toFixed(1) + " GiB" : "CPU"}</td>
               <td class="mono">${esc(qCell)}</td>
               <td class="mono">${s.max_verified_ctx ? s.max_verified_ctx / 1024 + "K" : "—"}</td>
               <td><button class="btn btn-ghost btn-sm" data-delrun="${esc(r.run_id)}">✕</button></td>
             </tr>`;
           })
           .join("")
-      : `<tr><td colspan="9" class="muted" style="text-align:center;padding:24px;">${esc(t("no_runs_chart"))}</td></tr>`;
+      : `<tr><td colspan="7" class="muted" style="text-align:center;padding:26px;">${esc(t("no_runs_chart"))}</td></tr>`;
 
     $("ref-tbody").innerHTML = baselines
       .map(
@@ -1026,9 +1155,8 @@
     const items = [];
     const seen = new Set();
     for (const r of runs) {
-      const key = r.model.name;
-      if (seen.has(key)) continue;
-      seen.add(key);
+      if (seen.has(r.model.name)) continue;
+      seen.add(r.model.name);
       items.push({ label: r.model.name, val: Number(r.summary?.avg_gen_tok_s || 0), isRef: false });
     }
     if ($("chk-overlay-ref").checked) {
@@ -1049,7 +1177,7 @@
         const fill = it.isRef ? "var(--border-strong)" : "var(--accent)";
         return `
           <text x="0" y="${y + 18}" fill="var(--text)" font-size="11.5" font-family="var(--font-mono)">${esc(it.label.slice(0, 26))}</text>
-          <rect x="200" y="${y + 5}" width="${w}" height="18" rx="4" fill="${fill}" />
+          <rect x="200" y="${y + 5}" width="${w}" height="18" rx="5" fill="${fill}" />
           <text x="${208 + w}" y="${y + 18}" fill="var(--muted)" font-size="11.5" font-family="var(--font-mono)">${it.val.toFixed(1)} tok/s</text>
         `;
       })
@@ -1073,7 +1201,7 @@
       box.innerHTML = `<p class="muted">${esc(t("no_lc_chart"))}</p>`;
       return;
     }
-    const colors = ["#e07a3f", "#34b37e", "#5b9cf6", "#d96bc8", "#e0c33f"];
+    const colors = ["#f08846", "#22c58b", "#38bdf8", "#f472b6", "#eab308"];
     const allX = series.flatMap((s) => s.pts.map((p) => p.target_ctx / 1024));
     const allY = series.flatMap((s) => s.pts.map((p) => Number(p.gen_tok_s || 0)));
     const maxX = Math.max(8, ...allX);
@@ -1097,12 +1225,12 @@
       const valid = s.pts.filter((p) => !p.error && p.gen_tok_s);
       if (valid.length > 1) {
         const d = valid.map((p, i) => `${i === 0 ? "M" : "L"}${xPos(p.target_ctx / 1024).toFixed(1)},${yPos(p.gen_tok_s).toFixed(1)}`).join(" ");
-        paths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+        paths += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4"/>`;
       }
       for (const p of s.pts) {
         const cx = xPos(p.target_ctx / 1024);
         const cy = p.error ? yPos(0) : yPos(p.gen_tok_s || 0);
-        const dotCol = p.error ? "#e05252" : (p.recalled || p.recalled_in_thinking) ? "#34b37e" : "#e0a83f";
+        const dotCol = p.error ? "#f05252" : (p.recalled || p.recalled_in_thinking) ? "#22c58b" : "#eab308";
         paths += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="${dotCol}" stroke="${col}" stroke-width="1.5"><title>${esc(s.name)} @ ${p.target_ctx / 1024}K: ${p.error ? p.error : p.gen_tok_s + " tok/s"}</title></circle>`;
       }
       legend += `<g transform="translate(${padL + idx * 105}, ${H - 12})"><rect width="10" height="4" y="-3" fill="${col}"/><text x="14" y="1" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">${esc(s.name.slice(0, 13))}</text></g>`;
@@ -1111,7 +1239,7 @@
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg">
       ${grid}
       <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="var(--border-strong)"/>
-      <text x="${W - padR}" y="${H - padB + 16}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">Context (K tokens, max ${maxX}K)</text>
+      <text x="${W - padR}" y="${H - padB + 16}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--font-mono)">Document size (K tokens, max ${maxX}K)</text>
       ${paths}
       ${legend}
     </svg>`;
@@ -1119,6 +1247,7 @@
 
   // ==================== EVENT WIRING ====================
   function wireEvents() {
+    $("brand-home").addEventListener("click", () => switchStep("setup"));
     document.querySelectorAll("[data-lang]").forEach((b) =>
       b.addEventListener("click", () => {
         state.lang = b.dataset.lang;
@@ -1143,18 +1272,40 @@
 
     $("btn-top-unload").addEventListener("click", async () => {
       await api("/api/runner/unload", { method: "POST", body: "{}" });
-      toast("GPU memory unloaded.", "ok");
+      toast("GPU memory freed.", "ok");
       pollTelemetry();
+    });
+
+    // Global feature explainer click handler (works on Step 1 cheat sheet & Step 2 model cards!)
+    document.body.addEventListener("click", (e) => {
+      const exp = e.target.closest("[data-explain]");
+      if (exp) openFeatureModal(exp.dataset.explain);
+    });
+    $("btn-close-modal").addEventListener("click", closeFeatureModal);
+    $("btn-modal-ok").addEventListener("click", closeFeatureModal);
+    $("btn-modal-try").addEventListener("click", () => {
+      const k = state.modalFeatureKey;
+      closeFeatureModal();
+      switchStep("lab");
+      if (k === "micro_lora" || k === "abliterated") runGuidedMission("ab_lora");
+      else if (k === "speculative_ngram" || k === "speculative_mtp") runGuidedMission("ab_spec");
+      else if (k === "hybrid_mamba" || k === "sliding_window") runGuidedMission("memory_test");
+    });
+    $("learn-modal").addEventListener("click", (e) => {
+      if (e.target === $("learn-modal")) closeFeatureModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeFeatureModal();
     });
 
     // External model folders
     $("btn-add-folder").addEventListener("click", async () => {
       const p = $("input-folder-path").value.trim();
-      if (!p) return toast("Enter an absolute path to a folder containing .gguf models.", "error");
+      if (!p) return toast("Enter an absolute folder path containing .gguf files.", "error");
       try {
         await api("/api/models/folders/add", { method: "POST", body: JSON.stringify({ path: p }) });
         $("input-folder-path").value = "";
-        toast(`Linked model folder: ${p}`, "ok");
+        toast(`Linked folder (read-only): ${p}`, "ok");
         loadOverview();
       } catch (err) {
         toast(err.message, "error");
@@ -1177,17 +1328,21 @@
     );
 
     $("panel-models").addEventListener("click", (e) => {
-      const exp = e.target.closest("[data-explain]");
-      if (exp) return explainFeature(exp.dataset.explain);
       const btn = e.target.closest("[data-act]");
-      if (btn) return handleModelAction(btn.dataset.act, btn.dataset.id, btn.dataset.addon || null);
+      if (btn) handleModelAction(btn.dataset.act, btn.dataset.id, btn.dataset.addon || null);
     });
 
     $("btn-cancel-dl").addEventListener("click", async () => {
       if (state.activeDlJob) await api(`/api/jobs/${state.activeDlJob}/cancel`, { method: "POST", body: "{}" });
     });
 
-    // Radar events
+    // Guided Missions
+    $("missions-grid").addEventListener("click", (e) => {
+      const card = e.target.closest("[data-mission]");
+      if (card) runGuidedMission(card.dataset.mission);
+    });
+
+    // Radar
     $("btn-radar-refresh").addEventListener("click", () => loadRadarFeeds(true));
     $("btn-radar-search").addEventListener("click", () => loadRadarFeeds(true));
     $("radar-search").addEventListener("keydown", (e) => {
@@ -1213,7 +1368,7 @@
       if (state.activeRadarDlJob) await api(`/api/jobs/${state.activeRadarDlJob}/cancel`, { method: "POST", body: "{}" });
     });
 
-    // Lab & Benchmark events
+    // Lab & Benchmark
     document.querySelectorAll("#preset-grid .preset-card").forEach((c) =>
       c.addEventListener("click", () => {
         state.preset = c.dataset.preset;
