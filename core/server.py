@@ -17,12 +17,27 @@ from typing import Any, Callable
 from core.benchmarks import PRESETS, run_benchmark_suite
 from core.catalog import (
     CATALOG_BY_ID,
+    FEATURE_GLOSSARY,
+    add_extra_model_dir,
+    get_model_dirs,
     list_models_for_hardware,
+    remove_extra_model_dir,
     resolve_model_record,
     verify_model_file,
 )
 from core.hardware import detect_hardware, query_live_telemetry
-from core.installer import detect_llama_server, download_verified_model, install_llama_cpp
+from core.installer import (
+    detect_llama_server,
+    download_hf_radar_file,
+    download_verified_model,
+    install_llama_cpp,
+)
+from core.radar import (
+    fetch_hf_radar,
+    fetch_reddit_localllama,
+    get_radar_directory,
+    inspect_hf_repo_ggufs,
+)
 from core.reports import (
     compute_verdict,
     export_html,
@@ -80,7 +95,13 @@ class JobState:
 
 
 class PlaybookState:
-    def __init__(self, root_dir: Path, llama_port: int = 8091, idle_unload_s: int = 600) -> None:
+    def __init__(
+        self,
+        root_dir: Path,
+        llama_port: int = 8091,
+        idle_unload_s: int = 600,
+        extra_model_dirs: list[Path] | None = None,
+    ) -> None:
         self.root_dir = root_dir.resolve()
         self.models_dir = self.root_dir / "models"
         self.results_dir = self.root_dir / "results"
@@ -88,6 +109,7 @@ class PlaybookState:
         self.web_dir = self.root_dir / "web"
         self.models_dir.mkdir(parents=True, exist_ok=True)
         self.results_dir.mkdir(parents=True, exist_ok=True)
+        self.extra_model_dirs = [p.resolve() for p in (extra_model_dirs or []) if p.is_dir()]
 
         self.hw = detect_hardware()
         self.runner = EngineRunner(self.root_dir, port=llama_port, idle_unload_s=idle_unload_s)
@@ -123,11 +145,11 @@ class PlaybookState:
 
     def active_jobs_summary(self) -> list[dict[str, Any]]:
         with self._jobs_lock:
-            out = []
-            for j in self.jobs.values():
-                if j.status == "running":
-                    out.append({"id": j.id, "kind": j.kind, "meta": j.meta, "status": j.status})
-            return out
+            return [
+                {"id": j.id, "kind": j.kind, "meta": j.meta, "status": j.status}
+                for j in self.jobs.values()
+                if j.status == "running"
+            ]
 
 
 def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
@@ -164,8 +186,7 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
             n = int(self.headers.get("Content-Length", "0") or "0")
             if n <= 0:
                 return {}
-            raw = self.rfile.read(n)
-            return json.loads(raw.decode("utf-8"))
+            return json.loads(self.rfile.read(n).decode("utf-8"))
 
         def _begin_sse(self) -> None:
             self.send_response(200)
@@ -217,7 +238,11 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                             "hardware": state.hw,
                             "engine": detect_llama_server(state.root_dir),
                             "runner": state.runner.status(state.hw),
-                            "models": list_models_for_hardware(state.models_dir, state.hw),
+                            "models": list_models_for_hardware(
+                                state.models_dir, state.hw, root_dir=state.root_dir, extra_dirs=state.extra_model_dirs
+                            ),
+                            "features_glossary": FEATURE_GLOSSARY,
+                            "radar_directory": get_radar_directory(),
                             "presets": list(PRESETS.values()),
                             "runs_count": len(runs),
                             "active_jobs": state.active_jobs_summary(),
@@ -234,6 +259,26 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                             "active_jobs": state.active_jobs_summary(),
                         },
                     )
+                    return
+
+                if path == "/api/radar/hf":
+                    org = (qs.get("org") or ["all"])[0]
+                    search = (qs.get("search") or [""])[0]
+                    force = (qs.get("refresh") or ["0"])[0] == "1"
+                    self._send_json(200, fetch_hf_radar(org=org, search=search, force=force))
+                    return
+
+                if path == "/api/radar/inspect":
+                    repo = (qs.get("repo") or [""])[0].strip()
+                    if not repo:
+                        self._send_json(400, {"error": "Missing repo parameter"})
+                        return
+                    self._send_json(200, inspect_hf_repo_ggufs(repo, state.hw))
+                    return
+
+                if path == "/api/radar/reddit":
+                    force = (qs.get("refresh") or ["0"])[0] == "1"
+                    self._send_json(200, fetch_reddit_localllama(force=force))
                     return
 
                 if path == "/api/results":
@@ -322,6 +367,8 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     return
 
                 self._serve_static(path)
+            except PermissionError as exc:
+                self._send_json(403, {"error": str(exc)})
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
 
@@ -343,16 +390,55 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     self._send_json(200, {"job_id": job.id})
                     return
 
+                if path == "/api/models/folders/add":
+                    dir_path = (body.get("path") or "").strip()
+                    if not dir_path:
+                        self._send_json(400, {"error": "Folder path is required"})
+                        return
+                    info = add_extra_model_dir(state.root_dir, dir_path)
+                    self._send_json(200, info)
+                    return
+
+                if path == "/api/models/folders/remove":
+                    dir_path = (body.get("path") or "").strip()
+                    info = remove_extra_model_dir(state.root_dir, dir_path)
+                    self._send_json(200, info)
+                    return
+
                 if path == "/api/models/download":
                     model_id = body.get("model_id", "")
+                    addon = body.get("addon")  # None | "lora" | "drafter"
                     if model_id not in CATALOG_BY_ID:
                         self._send_json(400, {"error": f"Unknown verified model_id: {model_id}"})
                         return
                     job = state.start_job(
                         "download_model",
-                        {"model_id": model_id},
+                        {"model_id": model_id, "addon": addon},
                         lambda j: download_verified_model(
-                            model_id, state.models_dir, progress_cb=j.emit, cancel_event=j.cancel_event
+                            model_id, state.models_dir, addon=addon, progress_cb=j.emit, cancel_event=j.cancel_event
+                        ),
+                    )
+                    self._send_json(200, {"job_id": job.id})
+                    return
+
+                if path == "/api/radar/import":
+                    repo = (body.get("repo") or "").strip()
+                    file_path = (body.get("file_path") or "").strip()
+                    if not repo or not file_path:
+                        self._send_json(400, {"error": "Both repo and file_path are required"})
+                        return
+                    job = state.start_job(
+                        "radar_import",
+                        {"repo": repo, "file_path": file_path},
+                        lambda j: download_hf_radar_file(
+                            repo=repo,
+                            file_path_in_repo=file_path,
+                            models_dir=state.models_dir,
+                            commit=body.get("commit"),
+                            expected_sha256=body.get("sha256"),
+                            expected_size=body.get("size_bytes"),
+                            progress_cb=j.emit,
+                            cancel_event=j.cancel_event,
                         ),
                     )
                     self._send_json(200, {"job_id": job.id})
@@ -360,15 +446,22 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
 
                 if path == "/api/models/audit":
                     model_id = body.get("model_id", "")
+                    dirs = get_model_dirs(state.root_dir, extra_override=state.extra_model_dirs)
                     if model_id in CATALOG_BY_ID:
                         entry = CATALOG_BY_ID[model_id]
-                        fpath = state.models_dir / entry["file"]
+                        fpath = next((d / entry["file"] for d in dirs if (d / entry["file"]).is_file()), None)
+                        if not fpath:
+                            self._send_json(404, {"error": f"Model file not found: {entry['file']}"})
+                            return
                         audit = verify_model_file(state.models_dir, fpath, expected_sha256=entry["sha256"], force=True)
                     elif model_id.startswith("local:"):
                         raw_name = model_id.split("local:", 1)[1]
                         fname = os.path.basename(raw_name)
-                        fpath = state.models_dir / fname
-                        if not fname or fname != raw_name or fpath.parent.resolve() != state.models_dir.resolve() or not fpath.is_file():
+                        if not fname or fname != raw_name:
+                            self._send_json(400, {"error": "Invalid filename"})
+                            return
+                        fpath = next((d / fname for d in dirs if (d / fname).is_file()), None)
+                        if not fpath:
                             self._send_json(404, {"error": f"Local file not found: {fname}"})
                             return
                         audit = verify_model_file(state.models_dir, fpath, expected_sha256=None, force=True)
@@ -382,8 +475,10 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     model_id = body.get("model_id", "")
                     if model_id in CATALOG_BY_ID:
                         fname = CATALOG_BY_ID[model_id]["file"]
+                        extra_names = [ef["file"] for ef in (CATALOG_BY_ID[model_id].get("extra_files") or [])]
                     elif model_id.startswith("local:"):
                         fname = os.path.basename(model_id.split("local:", 1)[1])
+                        extra_names = []
                     else:
                         self._send_json(400, {"error": f"Unknown model_id: {model_id}"})
                         return
@@ -391,23 +486,38 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     if not fname or "/" in fname or "\\" in fname or fpath.parent.resolve() != state.models_dir.resolve():
                         self._send_json(403, {"error": "Invalid model path"})
                         return
+                    if not (fpath.is_file() or fpath.is_symlink()):
+                        self._send_json(
+                            403,
+                            {"error": "This model lives in a linked read-only external folder. Unlink the folder instead of deleting original files."},
+                        )
+                        return
                     if state.runner.active_model_id == model_id:
                         state.runner.unload()
-                    deleted = False
-                    if fpath.is_file() or fpath.is_symlink():
-                        fpath.unlink()
-                        deleted = True
+                    fpath.unlink()
+                    for en in extra_names:
+                        ep = state.models_dir / os.path.basename(en)
+                        if ep.is_file() or ep.is_symlink():
+                            ep.unlink()
                     part = state.models_dir / (fname + ".part")
                     if part.is_file():
                         part.unlink()
-                    self._send_json(200, {"deleted": deleted, "model_id": model_id})
+                    self._send_json(200, {"deleted": True, "model_id": model_id})
                     return
 
                 if path == "/api/runner/load":
                     model_id = body.get("model_id", "")
                     ctx = body.get("ctx")
-                    rec = resolve_model_record(model_id, state.models_dir, state.hw)
-                    info = state.runner.load_model(rec, state.hw, ctx_override=int(ctx) if ctx else None)
+                    rec = resolve_model_record(
+                        model_id, state.models_dir, state.hw, root_dir=state.root_dir, extra_dirs=state.extra_model_dirs
+                    )
+                    info = state.runner.load_model(
+                        rec,
+                        state.hw,
+                        ctx_override=int(ctx) if ctx else None,
+                        use_lora=bool(body.get("use_lora", False)),
+                        spec_mode=str(body.get("spec_mode", "auto")),
+                    )
                     self._send_json(200, info)
                     return
 
@@ -420,11 +530,15 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                         self._send_json(409, {"error": "Engine is currently busy with another benchmark or request."})
                         return
                     model_id = body.get("model_id", "")
-                    rec = resolve_model_record(model_id, state.models_dir, state.hw)
+                    rec = resolve_model_record(
+                        model_id, state.models_dir, state.hw, root_dir=state.root_dir, extra_dirs=state.extra_model_dirs
+                    )
                     preset = body.get("preset", "standard")
                     suites = body.get("suites") or ["speed", "long_context", "quality"]
                     custom_prompts = body.get("custom_prompts") or []
                     ctx_override = int(body["ctx_override"]) if body.get("ctx_override") else None
+                    use_lora = bool(body.get("use_lora", False))
+                    spec_mode = str(body.get("spec_mode", "auto"))
                     auto_unload = bool(body.get("auto_unload", True))
 
                     job = state.start_job(
@@ -439,6 +553,8 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                             preset=preset,
                             custom_prompts=custom_prompts,
                             ctx_override=ctx_override,
+                            use_lora=use_lora,
+                            spec_mode=spec_mode,
                             auto_unload=auto_unload,
                             progress_cb=j.emit,
                             cancel_event=j.cancel_event,
@@ -463,12 +579,16 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     max_tokens = int(body.get("max_tokens") or 1024)
                     temperature = float(body.get("temperature", 0.6))
                     thinking = bool(body.get("thinking", True))
-                    rec = resolve_model_record(model_id, state.models_dir, state.hw)
+                    use_lora = bool(body.get("use_lora", False))
+                    spec_mode = str(body.get("spec_mode", "auto"))
+                    rec = resolve_model_record(
+                        model_id, state.models_dir, state.hw, root_dir=state.root_dir, extra_dirs=state.extra_model_dirs
+                    )
 
                     self._begin_sse()
                     try:
                         self._send_sse("status", {"phase": "loading", "model_id": model_id, "model_name": rec["name"]})
-                        linfo = state.runner.load_model(rec, state.hw)
+                        linfo = state.runner.load_model(rec, state.hw, use_lora=use_lora, spec_mode=spec_mode)
                         self._send_sse("loaded", linfo)
                         extra = None if thinking else {"chat_template_kwargs": {"enable_thinking": False}}
                         for ev in state.runner.chat_completion_stream(
@@ -492,25 +612,34 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     temp_b = float(body.get("temperature_b", 0.6))
                     think_a = bool(body.get("thinking_a", True))
                     think_b = bool(body.get("thinking_b", True))
+                    lora_a = bool(body.get("use_lora_a", False))
+                    lora_b = bool(body.get("use_lora_b", False))
+                    spec_a = str(body.get("spec_mode_a", "auto"))
+                    spec_b = str(body.get("spec_mode_b", "auto"))
                     unload_after = bool(body.get("unload_after", False))
 
                     if not prompt:
                         self._send_json(400, {"error": "Prompt cannot be empty"})
                         return
-                    rec_a = resolve_model_record(model_a, state.models_dir, state.hw)
-                    rec_b = resolve_model_record(model_b, state.models_dir, state.hw)
+                    rec_a = resolve_model_record(
+                        model_a, state.models_dir, state.hw, root_dir=state.root_dir, extra_dirs=state.extra_model_dirs
+                    )
+                    rec_b = resolve_model_record(
+                        model_b, state.models_dir, state.hw, root_dir=state.root_dir, extra_dirs=state.extra_model_dirs
+                    )
 
                     self._begin_sse()
                     try:
-                        for slot, rec, temp, think in [
-                            ("a", rec_a, temp_a, think_a),
-                            ("b", rec_b, temp_b, think_b),
+                        for slot, rec, temp, think, use_l, sp_m in [
+                            ("a", rec_a, temp_a, think_a, lora_a, spec_a),
+                            ("b", rec_b, temp_b, think_b, lora_b, spec_b),
                         ]:
+                            label = rec["name"] + (" [+LoRA]" if (use_l and rec.get("lora_resolved")) else "")
                             self._send_sse(
                                 "slot_status",
-                                {"slot": slot, "phase": "loading", "model_id": rec["id"], "model_name": rec["name"]},
+                                {"slot": slot, "phase": "loading", "model_id": rec["id"], "model_name": label},
                             )
-                            linfo = state.runner.load_model(rec, state.hw)
+                            linfo = state.runner.load_model(rec, state.hw, use_lora=use_l, spec_mode=sp_m)
                             self._send_sse("slot_loaded", {"slot": slot, **linfo})
                             extra = None if think else {"chat_template_kwargs": {"enable_thinking": False}}
                             for ev in state.runner.chat_completion_stream(
@@ -566,8 +695,11 @@ def create_http_server(
     port: int = 8090,
     llama_port: int = 8091,
     idle_unload_s: int = 600,
+    extra_model_dirs: list[Path] | None = None,
 ) -> tuple[PlaybookHTTPServer, PlaybookState]:
-    state = PlaybookState(root_dir, llama_port=llama_port, idle_unload_s=idle_unload_s)
+    state = PlaybookState(
+        root_dir, llama_port=llama_port, idle_unload_s=idle_unload_s, extra_model_dirs=extra_model_dirs
+    )
     handler = make_handler(state)
     srv = PlaybookHTTPServer((host, port), handler)
     return srv, state

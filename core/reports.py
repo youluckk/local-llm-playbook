@@ -206,6 +206,8 @@ def export_markdown(runs: list[dict[str, Any]], hw: dict[str, Any], baselines: l
             else "—"
         )
         q_str = s.get("quality_score") or "—"
+        if s.get("freedom_refusals") is not None:
+            q_str = f"{q_str} · ref:{s['freedom_refusals']}"
         c_str = f"{s['max_verified_ctx']//1024}K" if s.get("max_verified_ctx") else "—"
         lines.append(
             f"| **{m['name']}** (`{m.get('quant') or 'GGUF'}`) | {m['size_gib']} GiB | {s.get('load_s', 0)}s | "

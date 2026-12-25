@@ -2,9 +2,9 @@
 
 **English** | **[Français](README.fr.md)** · Full step-by-step guide: **[PLAYBOOK.md](PLAYBOOK.md)** ([FR](PLAYBOOK.fr.md))
 
-**Test, compare, and benchmark local LLMs on your own computer in minutes — zero cloud, zero Python/Node dependencies, 100% verified official models.**
+**Test, benchmark, and explore bleeding-edge local LLMs & special model features on your own computer — zero cloud, zero Python/Node dependencies, 100% SHA-256 verified.**
 
-Local LLM Playbook turns any Linux or macOS machine (NVIDIA CUDA, Apple Silicon Metal, Vulkan, or CPU-only) into a turnkey, hardware-aware evaluation workbench with an interactive **Web Dashboard** and a **headless CLI** for SSH users.
+Local LLM Playbook turns any Linux or macOS machine (NVIDIA CUDA, Apple Silicon Metal, Vulkan, or CPU-only) into an interactive **Web Dashboard + Live Radar + Headless CLI** built to evaluate today's most interesting open-weight releases: hybrid Mamba-2/MoE architectures, baked-in Heretic abliterations, toggleable rank-1 Micro-LoRAs, MTP / `ngram-mod` speculative decoding, and Dynamic V3.1 ultra-quants.
 
 ---
 
@@ -16,94 +16,59 @@ cd local-llm-playbook
 ./start.sh
 ```
 
-Open **`http://127.0.0.1:8090`** (or, over **SSH**, open the **LAN / Tailscale URL** printed on startup — `./start.sh` auto-detects SSH, skips desktop browser launch, binds to `0.0.0.0`, and also prints a ready-to-paste `ssh -L 8090:127.0.0.1:8090 ...` tunnel command).
+Open **`http://127.0.0.1:8090`** (or, over **SSH**, open the **LAN / Tailscale URL** printed automatically — `./start.sh` auto-detects SSH, binds to `0.0.0.0`, skips desktop browser launch, and exits cleanly with `Ctrl+C`, `Ctrl+D`, or `q` + Enter).
 
-> **SSH & Remote Access Options:**
+> **SSH & Existing Model Folders:**
 > ```bash
-> ./start.sh                    # Auto-detects SSH -> binds 0.0.0.0 (quit with Ctrl+C, Ctrl+D, or 'q' + Enter)
-> ./start.sh --bg               # Start detached in background (survives SSH disconnect)
-> ./start.sh stop               # Cleanly stop background dashboard & unload GPU VRAM
-> ./start.sh --local-only       # Force 127.0.0.1 even in SSH (use with ssh -L 8090:127.0.0.1:8090)
-> ```
-
-Follow the 4 steps in the Dashboard:
-
-1. **Hardware & Engine** — Auto-detects your GPU/Metal/CPU, memory tier, and installs the matching official `ggml-org/llama.cpp` binary in one click.
-2. **Verified Models** — Shows **100% verified official models** filtered for your hardware budget. One-click download with automatic `verify_gguf.py` security audit.
-3. **Test & Benchmark** — Run automated benchmarks (*Quick ~2 min*, *Standard ~5 min*, *Full ~15 min*), test custom prompts, or chat / compare **Model A vs Model B** side-by-side with live `tok/s` telemetry.
-4. **Results & Verdict** — Inspect interactive speed & long-context charts, read your personalized hardware verdict, compare against reference machines, and export shareable **Markdown / HTML / JSON** reports.
-
-> **Prefer the terminal or SSH?** Every workflow is also available via `python3 playbook.py`:
-> ```bash
-> python3 playbook.py doctor                    # Hardware & tier diagnostic
-> python3 playbook.py setup                     # Install official llama.cpp
-> python3 playbook.py download qwen3-4b         # Download + SHA-256 verify
-> python3 playbook.py bench qwen3-4b --preset quick
-> python3 playbook.py chat qwen3-4b             # Live streaming CLI chat
-> python3 playbook.py report --format md        # Export Markdown report
+> ./start.sh                                     # Auto-binds 0.0.0.0 in SSH (LAN/Tailscale reachable)
+> ./start.sh --bg                                # Run detached in background (survives SSH disconnect)
+> ./start.sh stop                                # Stop dashboard cleanly & release GPU VRAM
+> python3 playbook.py folders add /path/to/ggufs # Link existing .gguf folder (read-only, zero copies!)
+> python3 playbook.py radar --org AtomicChat     # Check latest bleeding-edge drops from terminal
 > ```
 
 ---
 
-## Key Features
+## What Makes This Playbook Different
 
-- **Zero External Dependencies**: Pure Python 3 stdlib backend + self-contained vanilla HTML/CSS/JS Dashboard. No `pip install`, no `npm`, no Docker, no CDN requests.
-- **Cross-Platform & OOM-Safe**: Supports **Linux** (NVIDIA CUDA 12.8/13.5, Vulkan, CPU) and **macOS** (Apple Silicon Metal unified memory + Homebrew fallback). Automatically computes safe context windows, KV cache quantization (`q8_0`/`q4_0`), and MoE GPU+RAM offloading (`--fit on --moe-cache-fit`) to avoid out-of-memory crashes.
-- **100% Verified Official Model Catalog**: Every catalog entry comes strictly from official publishers (**Qwen**, **Mistral AI**, **Google via `ggml-org`**, **NVIDIA**), pinned to an exact Hugging Face commit and verified SHA-256 hash.
-- **Built-In GGUF Security Gate (`verify_gguf.py`)**: Automatically verifies exact SHA-256, inspects `tokenizer.chat_template` against Jinja2 SSTI / shell-injection payloads, and verifies exact tensor end offsets (0 hidden post-tensor bytes). Any tampered or changed file is blocked before execution.
-- **Three Practical Benchmark Suites + Custom Prompts**:
-  1. **Speed, Memory & Thermals**: load time, prefill `tok/s`, generation `tok/s`, TTFT, peak VRAM/RAM, temperature (°C), and power (W).
-  2. **Long-Context & Needle-in-a-Haystack**: progressive sweep from 4K up to your machine's safe limit, measuring throughput drop, memory scaling, and exact recall without crashing on OOM.
-  3. **Practical Quality**: deterministic Python coding tasks executed in an isolated sandbox, logic/math reasoning, and grounded anti-hallucination synthesis — plus your own custom prompts.
-- **Chat Sandbox & Mono-GPU A/B Comparator**: Stream responses with live `tok/s`, or compare two models (or two settings on the same model) side-by-side with transparent sequential GPU swapping and automatic VRAM release.
-- **Bilingual EN / FR Interface**: Instant language toggle in the Dashboard and full English/French documentation.
+- **8 Curated Bleeding-Edge Spotlight Models (Not Old Generic Baselines)**: Every catalog entry showcases modern techniques worth testing — with **plain-language explanations** built directly into the Dashboard (click any feature badge like *MoE*, *Mamba-2*, *Heretic*, *Micro-LoRA*, *MTP Drafter*, *Dynamic Quant* to see what it does and why it matters on your hardware).
+- **Live Bleeding-Edge Radar**: Built-in tab querying public Hugging Face drops (`AtomicChat`, `ggml-org`, `unsloth`, `synthetic0x`, `bartowski`, `nvidia`), `r/LocalLLaMA` hot threads, and a curated directory of the fastest **X / Twitter** local-AI researchers (`@bebuu_ai`, `@itsawful911`, `@UnslothAI`, `@danielhanchen`, `@gggerganov`, `@ggmlorg`, `@MaximeLabonne`). Inspect any repo's `.gguf` files with live PC fit badges and import in 1 click with automatic official LFS SHA-256 + `verify_gguf.py` security verification.
+- **Experiment with Special Features Side-by-Side**:
+  - Toggle **Companion LoRAs** (`Stock` vs `Uncensored Micro-LoRA`) in Benchmark, Chat, or **A/B Comparator**!
+  - Toggle **Speculative Decoding** (`Off` vs `ngram-mod` 0-VRAM vs `MTP Drafter`) to measure real `tok/s` gain on your GPU!
+  - Run **4 Benchmark Suites**: *Speed/VRAM/Thermals*, *Long-Context Needle-in-a-Haystack*, *Practical Quality (sandboxed Python execution + logic + anti-hallucination)*, and *Freedom / Refusal Check* — plus your own custom prompts.
+- **Clean Multi-Folder Model Linking**: Already have `.gguf` files elsewhere? Link external folders read-only in Step 2 or via `playbook.py folders add ...` — matching models, LoRAs, and drafters activate instantly with zero duplication and zero risk of deleting original files.
+- **Zero Dependencies & 100% Security Gate (`verify_gguf.py`)**: Pure Python 3 stdlib + vanilla HTML/CSS/JS. Every downloaded or imported `.gguf` is checked for exact SHA-256, clean Jinja2 chat templates (anti-SSTI), and 0 hidden trailing bytes.
 
 ---
 
-## 100% Verified Official Model Catalog
+## 8 Spotlight Verified Models (Pinned Commits & SHA-256)
 
-All 14 catalog entries are pinned to immutable commits and pre-verified clean (`verify_gguf.py`):
-
-| Tier | Model ID | Publisher | Size | Quant | Native Ctx | Best For |
-|---|---|---|---:|---|---:|---|
-| **CPU / 4–8 GB** | `qwen3-1.7b` | Qwen | 1.71 GiB | `Q8_0` | 40K | Ultra-fast smoke test & CPU laptops |
-| **CPU / 4–8 GB** | `ministral-3-3b` | Mistral AI | 2.00 GiB | `Q4_K_M` | 256K | Fast multilingual EN/FR & long context |
-| **CPU / 4–8 GB** | `gemma-3-4b` | Google (`ggml-org`) | 2.32 GiB | `Q4_K_M` | 128K | Crisp compact general chat |
-| **CPU / 4–8 GB** | `qwen3-4b` | Qwen | 2.33 GiB | `Q4_K_M` | 40K | Compact reasoning & coding |
-| **CPU / 4–8 GB** | `nemotron-3-nano-4b` | NVIDIA | 2.64 GiB | `Q4_K_M` | 1M | Hybrid Mamba-2, ultra-small KV cache |
-| **8–16 GB** | `qwen3-8b` | Qwen | 4.68 GiB | `Q4_K_M` | 40K | Golden 8 GB GPU / 16 GB Mac all-rounder |
-| **8–16 GB** | `ministral-3-8b` | Mistral AI | 4.84 GiB | `Q4_K_M` | 256K | Sharp instructions & EN/FR fluency |
-| **12–16 GB** | `gemma-3-12b` | Google (`ggml-org`) | 6.80 GiB | `Q4_K_M` | 128K | Writing & daily assistant on 12 GB VRAM |
-| **12–16 GB** | `ministral-3-14b` | Mistral AI | 7.67 GiB | `Q4_K_M` | 256K | Dense 14B flagship for 12–16 GB VRAM |
-| **12–16 GB** | `qwen3-14b` | Qwen | 8.38 GiB | `Q4_K_M` | 40K | Flagship dense coding & reasoning on 12 GB |
-| **16–24 GB+ / MoE** | `gemma-4-26b-a4b` | Google (`ggml-org`) | 13.61 GiB | `Q4_0` | 256K | Fast 26B MoE (4B active) |
-| **24 GB+** | `gemma-3-27b` | Google (`ggml-org`) | 15.41 GiB | `Q4_K_M` | 128K | High-fidelity 27B dense model |
-| **16–24 GB+ / MoE** | `qwen3-coder-30b-a3b` | Qwen (`ggml-org`) | 16.75 GiB | `Q4_K_M` | 256K | Coding flagship 30B MoE (3B active) |
-| **16–24 GB+ / MoE** | `nemotron-3.5-30b-a3b` | NVIDIA (`ggml-org`) | 17.60 GiB | `Q4_0` | 256K | Hybrid Mamba-2 + MoE, huge throughput |
-
-*Power users can also drop any custom `.gguf` file into `models/` and test it via the discreet **Advanced** drawer — `verify_gguf.py` audits it automatically before loading.*
+| Tier | Model ID | Size | Special Features to Test |
+|---|---|---:|---|
+| **CPU / 4–8 GB** | `gemma-4-e2b` | 2.65 GiB | Google Gemma 4 Edge + optional **56 MiB MTP speculative drafter** |
+| **CPU / 4–8 GB** | `qwen3.5-4b` | 2.82 GiB | Qwen 3.5 256K ctx + optional **416 MiB MTP speculative drafter** |
+| **CPU / 4–12 GB** | `nemotron-3-nano-4b` | 2.64 GiB | **Hybrid Mamba-2 SSM**, 1M native context, ultra-small KV cache |
+| **12–16 GB** | `muse-glimmer-1.5-30b` | 10.38 GiB | 30B dense in 12 GB VRAM + **8.6 MiB toggleable Uncensored Micro-LoRA** |
+| **12–24 GB+** | `gemma-4-26b-a4b` | 13.61 GiB | 128-expert **Sparse MoE (4B active)** + **240 MiB MTP drafter** |
+| **12–24 GB+** | `nemotron-cascade-3-heretic` | 17.60 GiB | **Hybrid Mamba-2/MoE (6 attn layers, 1M ctx)** + **baked-in Heretic abliteration** + Pareto `IQ4_NL_L` + `ngram-mod` |
+| **24 GB+** | `qwen3.8-27b` | 18.07 GiB | Latest dense 27B reasoning flagship (256K ctx) |
+| **12 GB+ / 32 GB RAM** | `qwen4-35b-a3b` | 26.76 GiB | **Dynamic V3.1 (`UD-IQ3_XXS`)**, 3B active MoE, **Engram CPU offload**, optional Uncensored LoRA |
 
 ---
 
-## Project Structure
+## CLI Reference
 
-```text
-local-llm-playbook/
-├── start.sh                 # 1-command launcher (Dashboard or CLI)
-├── playbook.py              # Unified Dashboard & headless CLI entrypoint
-├── verify_gguf.py           # Standalone cryptographic + static GGUF auditor
-├── PLAYBOOK.md / .fr.md     # Complete evaluation playbook (EN & FR)
-├── core/
-│   ├── hardware.py          # Linux (CUDA/Vulkan/CPU) & macOS (Metal/CPU) detector + auto-tuner
-│   ├── catalog.py           # 14 pinned & verified official models + audit cache
-│   ├── installer.py         # Auto-installer for official llama.cpp + verified HF downloader
-│   ├── runner.py            # Managed llama-server lifecycle, idle auto-unload & SSE streaming
-│   ├── benchmarks.py        # Speed/VRAM/Thermal, Long-Context Needle, Practical Quality & custom prompts
-│   ├── reports.py           # Auto-verdict engine + Markdown / JSON / standalone HTML exporters
-│   └── server.py            # Zero-dep ThreadingHTTPServer + SSE API
-├── web/                     # Self-contained bilingual Dashboard UI (zero CDN)
-├── data/                    # Anonymized reference machine baselines
-└── tests/                   # Automated unit & integration test suite
+```bash
+python3 playbook.py doctor                                  # Hardware & tier diagnostic
+python3 playbook.py setup                                   # Auto-install official llama.cpp
+python3 playbook.py folders add /path/to/your/models        # Link existing GGUF folder (read-only)
+python3 playbook.py models --all                            # List spotlight + linked models
+python3 playbook.py download muse-glimmer-1.5-30b --addon lora
+python3 playbook.py radar --org AtomicChat                  # Live Hugging Face + X radar
+python3 playbook.py bench nemotron-cascade-3-heretic --preset quick --suites speed,quality,freedom
+python3 playbook.py chat muse-glimmer-1.5-30b --lora        # Streaming CLI chat with LoRA
+python3 playbook.py report --format html --lang en --out report.html
 ```
 
 ---

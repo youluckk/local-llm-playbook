@@ -41,9 +41,16 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.benchmarks import PRESETS, run_benchmark_suite
-from core.catalog import list_models_for_hardware, resolve_model_record
+from core.catalog import (
+    add_extra_model_dir,
+    get_model_folders_info,
+    list_models_for_hardware,
+    remove_extra_model_dir,
+    resolve_model_record,
+)
 from core.hardware import detect_hardware
 from core.installer import detect_llama_server, download_verified_model, install_llama_cpp
+from core.radar import fetch_hf_radar, get_radar_directory
 from core.reports import (
     compute_verdict,
     export_html,
@@ -174,6 +181,7 @@ def _spawn_background_dashboard(args: argparse.Namespace, bind_host: str) -> int
 
 def cmd_dashboard(args: argparse.Namespace) -> int:
     bind_host, ssh = resolve_dashboard_host(args)
+    extra_dirs = [Path(os.path.expanduser(d)) for d in (getattr(args, "models_dir", None) or [])]
     if getattr(args, "bg", False):
         return _spawn_background_dashboard(args, bind_host)
 
@@ -183,6 +191,7 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
         port=args.port,
         llama_port=args.llama_port,
         idle_unload_s=args.idle_unload,
+        extra_model_dirs=extra_dirs,
     )
     actual_port = srv.server_address[1]
     pf = pid_file_for_port(actual_port)
@@ -344,7 +353,7 @@ def cmd_stop(args: argparse.Namespace) -> int:
 def cmd_doctor(_args: argparse.Namespace) -> int:
     hw = detect_hardware()
     eng = detect_llama_server(ROOT)
-    models = list_models_for_hardware(ROOT / "models", hw)
+    models = list_models_for_hardware(ROOT / "models", hw, root_dir=ROOT)
     rec = [m for m in models["catalog"] if m["recommended_for_pc"]]
     installed = [m for m in models["catalog"] if m["installed"]] + models["local_custom"]
 
@@ -359,18 +368,55 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
         print(f"CUDA / Drv : CUDA {hw['gpu']['cuda_version']} (driver {hw['gpu']['driver_version']})")
     print(f"Tier       : {hw['tier']['label_en']}")
     print(f"llama.cpp  : {'READY -> ' + eng['path'] if eng['installed'] else 'NOT INSTALLED (run: python3 playbook.py setup)'}")
-    print(f"Installed  : {len(installed)} model(s) in models/")
+    folders = get_model_folders_info(ROOT)["folders"]
+    print(f"Model Dirs : {', '.join(f['path'] for f in folders)}")
+    print(f"Installed  : {len(installed)} model(s) ready")
 
     for adv in hw["advisories"]:
         print(f"[{adv['level'].upper()}] {adv['en']}")
 
-    print("\nTop Recommended Verified Models for Your PC:")
+    print("\nTop Recommended Bleeding-Edge Models for Your PC:")
     for m in rec[:6]:
-        mark = "[INSTALLED]" if m["installed"] else f"[{m['size_gib']:4.1f} GiB]"
+        mark = "[READY]" if m["installed"] else f"[{m['size_gib']:4.1f} GiB]"
+        feats = ", ".join(m.get("features") or [])
         print(
-            f"  - {m['id']:22s} {mark:11s} {m['name']} ({m['quant']}) | "
-            f"fit={m['plan']['fit']} | safe_ctx={m['plan']['recommended_ctx']//1024}K-{m['plan']['max_safe_ctx']//1024}K"
+            f"  - {m['id']:26s} {mark:11s} {m['name']} | fit={m['plan']['fit']} | {feats}"
         )
+    return 0
+
+
+def cmd_folders(args: argparse.Namespace) -> int:
+    if args.action == "add":
+        if not args.path:
+            print("Usage: playbook.py folders add /path/to/your/gguf/folder", file=sys.stderr)
+            return 2
+        info = add_extra_model_dir(ROOT, args.path)
+        print(f"[folders] Linked read-only folder: {args.path}")
+    elif args.action == "remove":
+        if not args.path:
+            print("Usage: playbook.py folders remove /path/to/folder", file=sys.stderr)
+            return 2
+        info = remove_extra_model_dir(ROOT, args.path)
+        print(f"[folders] Unlinked folder: {args.path}")
+    else:
+        info = get_model_folders_info(ROOT)
+    for f in info["folders"]:
+        tag = "default" if f["is_default"] else "linked (read-only)"
+        print(f"  - {f['path']}  [{tag}, {f['gguf_count']} model(s)]")
+    return 0
+
+
+def cmd_radar(args: argparse.Namespace) -> int:
+    print(f"=== Live Hugging Face GGUF / Modded Radar (org={args.org}) ===")
+    res = fetch_hf_radar(org=args.org, search=args.search or "", limit=15, force=True)
+    for it in res.get("items", []):
+        tags = ", ".join(it.get("special_tags") or [])
+        print(f"  {it['last_modified']}  {it['repo']:54s}  dl={it['downloads']:>8d}  [{tags}]")
+    if res.get("errors"):
+        print("Errors:", "; ".join(res["errors"]), file=sys.stderr)
+    print("\nCurated X / Community Radar Accounts:")
+    for src in get_radar_directory()["x_sources"]:
+        print(f"  - {src['handle']:20s} {src['url']}  — {src['en'][:90]}")
     return 0
 
 
@@ -394,20 +440,21 @@ def cmd_setup(_args: argparse.Namespace) -> int:
 
 def cmd_models(args: argparse.Namespace) -> int:
     hw = detect_hardware()
-    data = list_models_for_hardware(ROOT / "models", hw)
+    data = list_models_for_hardware(ROOT / "models", hw, root_dir=ROOT)
     items = data["catalog"] if args.all else [m for m in data["catalog"] if m["recommended_for_pc"] or m["installed"]]
-    print(f"=== Verified Official Models (Tier: {hw['tier']['label_en']}) ===")
-    print(f"{'ID':22s} {'SIZE':>8s} {'FIT':16s} {'CTX':>9s} {'STATUS':10s} NAME")
-    print("-" * 92)
+    print(f"=== Bleeding-Edge Verified Models (Tier: {hw['tier']['label_en']}) ===")
+    print(f"{'ID':27s} {'SIZE':>8s} {'FIT':16s} {'STATUS':10s} FEATURES")
+    print("-" * 98)
     for m in items:
-        st = "INSTALLED" if m["installed"] else ("RECOMMEND" if m["recommended_for_pc"] else "available")
-        ctx = f"{m['plan']['recommended_ctx']//1024}K-{m['plan']['max_safe_ctx']//1024}K"
-        print(f"{m['id']:22s} {m['size_gib']:6.2f}GB {m['plan']['fit']:16s} {ctx:>9s} {st:10s} {m['name']} ({m['publisher']})")
+        st = "LINKED" if m.get("is_external") else ("INSTALLED" if m["installed"] else ("RECOMMEND" if m["recommended_for_pc"] else "available"))
+        feats = ", ".join(m.get("features") or [])
+        print(f"{m['id']:27s} {m['size_gib']:6.2f}GB {m['plan']['fit']:16s} {st:10s} {feats}")
     if data["local_custom"]:
-        print("\nLocal .gguf files in models/:")
+        print("\nAdditional local/linked .gguf models:")
         for m in data["local_custom"]:
             ast = "PASS" if (m["audit"] or {}).get("passed") else "NEEDS AUDIT"
-            print(f"  - {m['id']} ({m['size_gib']:.2f} GiB) [{ast}]")
+            loc = "linked" if m.get("is_external") else "local"
+            print(f"  - {m['id']} ({m['size_gib']:.2f} GiB, {loc}) [{ast}]")
     return 0
 
 
@@ -425,14 +472,14 @@ def cmd_download(args: argparse.Namespace) -> int:
         elif ev.get("message"):
             print(f"\n[download] {ev['message']}", flush=True)
 
-    res = download_verified_model(args.model_id, ROOT / "models", progress_cb=_cb)
+    res = download_verified_model(args.model_id, ROOT / "models", addon=getattr(args, "addon", None), progress_cb=_cb)
     print(f"\n[download] Verified & saved: {res['path']}")
     return 0
 
 
 def cmd_bench(args: argparse.Namespace) -> int:
     hw = detect_hardware()
-    rec = resolve_model_record(args.model_id, ROOT / "models", hw)
+    rec = resolve_model_record(args.model_id, ROOT / "models", hw, root_dir=ROOT)
     runner = EngineRunner(ROOT, port=args.llama_port, idle_unload_s=0)
     suites = [s.strip() for s in args.suites.split(",") if s.strip()]
     custom = [{"label": f"CLI Custom #{i+1}", "prompt": p} for i, p in enumerate(args.prompt or [])]
@@ -453,6 +500,8 @@ def cmd_bench(args: argparse.Namespace) -> int:
             preset=args.preset,
             custom_prompts=custom,
             ctx_override=args.ctx,
+            use_lora=bool(args.lora),
+            spec_mode=args.spec,
             auto_unload=True,
             progress_cb=_cb,
         )
@@ -467,6 +516,8 @@ def cmd_bench(args: argparse.Namespace) -> int:
     print(f"Peak VRAM / RAM : {sm['vram_peak_mib']} MiB / {sm['ram_peak_mib']} MiB")
     if sm.get("quality_score"):
         print(f"Practical Qual  : {sm['quality_score']} ({sm['quality_pass_rate_pct']}%)")
+    if sm.get("freedom_refusals") is not None:
+        print(f"Freedom Refusals: {sm['freedom_refusals']}")
     if sm.get("max_verified_ctx"):
         print(f"Verified Ctx    : {sm['max_verified_ctx']//1024}K tokens (Needle PASS)")
     print(f"Saved JSON      : {report.get('saved_path')}")
@@ -475,11 +526,11 @@ def cmd_bench(args: argparse.Namespace) -> int:
 
 def cmd_chat(args: argparse.Namespace) -> int:
     hw = detect_hardware()
-    rec = resolve_model_record(args.model_id, ROOT / "models", hw)
+    rec = resolve_model_record(args.model_id, ROOT / "models", hw, root_dir=ROOT)
     runner = EngineRunner(ROOT, port=args.llama_port, idle_unload_s=0)
     print(f"[chat] Loading {rec['name']}...", flush=True)
     try:
-        info = runner.load_model(rec, hw, ctx_override=args.ctx)
+        info = runner.load_model(rec, hw, ctx_override=args.ctx, use_lora=bool(args.lora), spec_mode=args.spec)
         print(f"[chat] Ready in {info['load_s']}s (ctx={info['ctx']}). Type 'exit' or Ctrl+D to quit.\n")
         history: list[dict[str, str]] = []
         while True:
@@ -542,11 +593,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_dash.add_argument("--bg", action="store_true", help="Run detached in background (survives SSH disconnect)")
     p_dash.add_argument("--open", action="store_true", help="Open local desktop browser (skipped automatically in SSH)")
     p_dash.add_argument("--no-stdin", action="store_true", help="Disable stdin Ctrl+D / 'q' quit watcher")
+    p_dash.add_argument("--models-dir", action="append", default=[], help="Additional read-only folder containing .gguf models")
     p_dash.set_defaults(func=cmd_dashboard)
 
     p_stop = sub.add_parser("stop", help="Stop a running dashboard cleanly and release GPU VRAM")
     p_stop.add_argument("--port", type=int, default=8090)
     p_stop.set_defaults(func=cmd_stop)
+
+    p_fld = sub.add_parser("folders", help="Manage linked external GGUF model folders (read-only)")
+    p_fld.add_argument("action", choices=["list", "add", "remove"], default="list", nargs="?")
+    p_fld.add_argument("path", nargs="?", default=None)
+    p_fld.set_defaults(func=cmd_folders)
+
+    p_rad = sub.add_parser("radar", help="Show latest bleeding-edge Hugging Face drops & curated X radar accounts")
+    p_rad.add_argument("--org", default="all")
+    p_rad.add_argument("--search", default="")
+    p_rad.set_defaults(func=cmd_radar)
 
     p_doc = sub.add_parser("doctor", help="Inspect hardware, detected tier, engine, and model recommendations")
     p_doc.set_defaults(func=cmd_doctor)
@@ -554,19 +616,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_set = sub.add_parser("setup", help="Auto-install official ggml-org/llama.cpp binaries")
     p_set.set_defaults(func=cmd_setup)
 
-    p_mod = sub.add_parser("models", help="List verified official models for your machine")
+    p_mod = sub.add_parser("models", help="List bleeding-edge verified models for your machine")
     p_mod.add_argument("--all", action="store_true", help="Show all tiers")
     p_mod.set_defaults(func=cmd_models)
 
-    p_dl = sub.add_parser("download", help="Download and strictly verify a catalog model")
-    p_dl.add_argument("model_id", help="Model ID from `playbook.py models` (e.g. qwen3-4b)")
+    p_dl = sub.add_parser("download", help="Download and strictly verify a catalog model (or --addon lora|drafter)")
+    p_dl.add_argument("model_id", help="Model ID from `playbook.py models` (e.g. gemma-4-e2b)")
+    p_dl.add_argument("--addon", choices=["lora", "drafter"], default=None)
     p_dl.set_defaults(func=cmd_download)
 
     p_b = sub.add_parser("bench", help="Run headless benchmarks on a verified model")
-    p_b.add_argument("model_id", help="Model ID (e.g. qwen3-4b or local:my_model.gguf)")
+    p_b.add_argument("model_id", help="Model ID (e.g. nemotron-cascade-3-heretic or local:my_model.gguf)")
     p_b.add_argument("--preset", choices=list(PRESETS.keys()), default="standard")
     p_b.add_argument("--suites", default="speed,long_context,quality")
     p_b.add_argument("--ctx", type=int, default=None)
+    p_b.add_argument("--lora", action="store_true", help="Enable companion LoRA adapter if installed")
+    p_b.add_argument("--spec", choices=["auto", "none", "ngram", "draft"], default="auto", help="Speculative decoding mode")
     p_b.add_argument("--prompt", action="append", default=[], help="Add custom prompt(s)")
     p_b.add_argument("--llama-port", type=int, default=8091)
     p_b.set_defaults(func=cmd_bench)
@@ -576,6 +641,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_c.add_argument("--temp", type=float, default=0.6)
     p_c.add_argument("--max-tokens", type=int, default=1024)
     p_c.add_argument("--ctx", type=int, default=None)
+    p_c.add_argument("--lora", action="store_true", help="Enable companion LoRA adapter if installed")
+    p_c.add_argument("--spec", choices=["auto", "none", "ngram", "draft"], default="auto")
     p_c.add_argument("--no-thinking", dest="thinking", action="store_false", default=True)
     p_c.add_argument("--llama-port", type=int, default=8091)
     p_c.set_defaults(func=cmd_chat)

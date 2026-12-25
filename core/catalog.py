@@ -1,4 +1,4 @@
-"""Curated 100%-verified official GGUF model catalog + local disk discovery & audit caching."""
+"""Bleeding-edge special-feature verified GGUF catalog, plain-language feature glossary, and multi-folder model discovery."""
 
 from __future__ import annotations
 
@@ -11,100 +11,142 @@ from typing import Any
 import verify_gguf
 from core.hardware import compute_safe_launch_plan
 
-# Every entry below comes strictly from an official model publisher (Qwen, Mistral AI, NVIDIA,
-# or ggml-org official llama.cpp builds for Google Gemma / Qwen / NVIDIA), pinned to an exact
-# Hugging Face commit SHA, with exact LFS SHA-256 and stream-verified clean GGUF Jinja2 templates.
+# Plain-language glossary explaining modern LLM architectural & quantization features (EN & FR)
+FEATURE_GLOSSARY: dict[str, dict[str, str]] = {
+    "moe": {
+        "name_en": "Mixture-of-Experts (MoE)",
+        "name_fr": "Mixture-of-Experts (MoE)",
+        "short_en": "Big brain, small active compute",
+        "short_fr": "Gros cerveau, petit calcul actif",
+        "explain_en": "Instead of running all 30B parameters for every word, MoE wakes up only ~3–4B specialist 'experts' per token. You get large-model intelligence at small-model speed, and it still runs fast even when experts overflow from GPU VRAM into system RAM.",
+        "explain_fr": "Au lieu d'activer les 30 milliards de paramètres à chaque mot, un MoE n'active que ~3–4B d'experts spécialisés par token. Résultat : l'intelligence d'un gros modèle à la vitesse d'un petit, même quand une partie déborde en RAM.",
+    },
+    "hybrid_mamba": {
+        "name_en": "Hybrid Mamba-2 (SSM)",
+        "name_fr": "Hybride Mamba-2 (SSM)",
+        "short_en": "Tiny KV cache at 100K+ context",
+        "short_fr": "Cache KV minuscule à 100K+ contexte",
+        "explain_en": "Replaces most traditional Attention layers with linear Mamba-2 state-space layers. Memory usage barely grows on huge prompts (64K–128K tokens), avoiding out-of-memory crashes and keeping speed high on long codebases.",
+        "explain_fr": "Remplace la majorité des couches d'Attention classiques par des couches Mamba-2 linéaires. La mémoire n'explose pas sur les très longs prompts (64K–128K tokens), évitant les crashs OOM tout en gardant un débit élevé.",
+    },
+    "abliterated": {
+        "name_en": "Abliterated / Heretic",
+        "name_fr": "Abliterated / Heretic",
+        "short_en": "Zero false refusals, 0% speed loss",
+        "short_fr": "Zéro faux refus, 0 % de perte de vitesse",
+        "explain_en": "Refusal directions are surgically removed directly from the model weights ('baked-in'). It answers dual-use security/CTF, locksport, or gritty creative prompts directly without moralizing and with zero inference slowdown.",
+        "explain_fr": "Les directions de refus sont retirées chirurgicalement directement dans les poids. Le modèle répond directement sur les sujets CTF/cybersécurité, fiction sombre ou techniques sans fausse censure et sans aucun ralentissement.",
+    },
+    "micro_lora": {
+        "name_en": "Toggleable Micro-LoRA",
+        "name_fr": "Micro-LoRA activable",
+        "short_en": "8.6 MB live behavior switch",
+        "short_fr": "Patch 8,6 Mo activable à la volée",
+        "explain_en": "A tiny add-on adapter file applied on top of the base model at runtime. Toggle it ON or OFF to A/B test Stock vs Uncensored behavior without downloading a second 10+ GB model.",
+        "explain_fr": "Un minuscule patch chargé par-dessus le modèle de base à la volée. Permet de comparer Stock vs Uncensored en A/B sans télécharger un second fichier de 10+ Go.",
+    },
+    "speculative_ngram": {
+        "name_en": "Zero-VRAM Speculative (ngram-mod)",
+        "name_fr": "Décodage spéculatif 0-VRAM (ngram-mod)",
+        "short_en": "+6–12% free coding speed",
+        "short_fr": "+6–12 % de vitesse gratuite en code",
+        "explain_en": "Predicts repeated code and text patterns from context and verifies multiple tokens in one GPU pass. Zero extra VRAM, 100% mathematically lossless output.",
+        "explain_fr": "Prédit les motifs répétés du contexte et vérifie plusieurs tokens en une passe GPU. Zéro VRAM supplémentaire et 0 % de perte de qualité.",
+    },
+    "speculative_mtp": {
+        "name_en": "MTP Speculative Drafter",
+        "name_fr": "Drafter spéculatif MTP",
+        "short_en": "Tiny sibling model guesses ahead",
+        "short_fr": "Mini-modèle compagnon qui prédit en avance",
+        "explain_en": "Pairs the main model with a lightweight companion drafter (60–400 MB) that drafts several tokens ahead for the main model to verify in parallel — boosting tok/s with identical accuracy.",
+        "explain_fr": "Associe au modèle principal un mini-modèle compagnon (60–400 Mo) qui propose plusieurs tokens d'avance vérifiés en parallèle — accélère le débit sans altérer la réponse.",
+    },
+    "dynamic_quant": {
+        "name_en": "Dynamic / Pareto Quant",
+        "name_fr": "Quantification Dynamique / Pareto",
+        "short_en": "Smart mixed-precision (IQ4_NL_L / UD)",
+        "short_fr": "Précision mixte intelligente (IQ4_NL_L / UD)",
+        "explain_en": "Protects critical attention/router layers in high precision (Q8_0) while compressing bulky expert weights to 3–4 bits. Lets 30B–35B models fit on 12 GB consumer GPUs without collapsing intelligence.",
+        "explain_fr": "Protège les couches critiques (attention/routeur) en haute précision (Q8_0) tout en compressant les experts en 3–4 bits. Permet de faire tourner des 30B–35B sur un GPU 12 Go sans perte brutale de qualité.",
+    },
+    "engram_offload": {
+        "name_en": "Engram / PLE RAM Offload",
+        "name_fr": "Offload Engram / PLE en RAM",
+        "short_en": "Token tables in RAM, compute on GPU",
+        "short_fr": "Tables d'embeddings en RAM, calcul sur GPU",
+        "explain_en": "Keeps gigantic per-layer embedding lookup tables in regular system RAM while running active layers on GPU — unlocking 35B models on standard 12–16 GB graphics cards.",
+        "explain_fr": "Place les énormes tables d'embeddings par couche dans la RAM système tout en gardant le calcul actif sur GPU — débloque les modèles 35B sur une carte 12–16 Go.",
+    },
+    "sliding_window": {
+        "name_en": "Sliding Window Attention",
+        "name_fr": "Attention à fenêtre glissante",
+        "short_en": "Flat memory on dense 30B",
+        "short_fr": "Mémoire maîtrisée sur 30B dense",
+        "explain_en": "Most layers only attend to a local token window while select global layers see the entire prompt, keeping long-context VRAM growth tiny even on a dense 30B model.",
+        "explain_fr": "La plupart des couches regardent une fenêtre locale fixe tandis que quelques couches globales voient tout le contexte, permettant à un 30B dense de monter à 64K sur 12 Go.",
+    },
+}
+
+# 8 high-interest bleeding-edge models (Dec 2026) — every entry is pinned to an exact HF commit,
+# exact LFS SHA-256, and stream-verified clean via verify_gguf.py (including companion LoRAs & MTP drafters).
 VERIFIED_CATALOG: list[dict[str, Any]] = [
-    # ------------------------------------------------------------------
-    # TIER 1: Entry / CPU / 4-8 GB VRAM / 8 GB Apple Silicon
-    # ------------------------------------------------------------------
     {
-        "id": "qwen3-1.7b",
-        "name": "Qwen3 1.7B",
-        "publisher": "Qwen",
-        "repo": "Qwen/Qwen3-1.7B-GGUF",
-        "commit": "90862c4b9d2787eaed51d12237eafdfe7c5f6077",
-        "file": "Qwen3-1.7B-Q8_0.gguf",
-        "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf",
-        "size_bytes": 1834426016,
-        "sha256": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
-        "quant": "Q8_0",
-        "params": "1.7B",
-        "architecture": "qwen3",
-        "is_moe": False,
-        "native_ctx": 40960,
-        "min_tier": "cpu_entry",
-        "recommended_tiers": ["cpu_entry", "entry_8g"],
-        "tags": ["ultra-fast", "cpu-friendly", "smoke-test"],
-        "verified_date": "2026-12-25",
-        "description_en": "Ultra-fast 1.7B model at near-lossless Q8_0. Ideal for instant smoke tests, laptops, and CPU-only machines.",
-        "description_fr": "Modèle ultra-rapide 1.7B en Q8_0 quasi sans perte. Idéal pour un premier test éclair, les portables et les PC sans GPU.",
-    },
-    {
-        "id": "ministral-3-3b",
-        "name": "Ministral 3 3B Instruct",
-        "publisher": "Mistral AI",
-        "repo": "mistralai/Ministral-3-3B-Instruct-2512-GGUF",
-        "commit": "eb599d408350ea2bb60452cb86be7c7b2fc28227",
-        "file": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
-        "url": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF/resolve/eb599d408350ea2bb60452cb86be7c7b2fc28227/Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
-        "size_bytes": 2147023008,
-        "sha256": "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8",
-        "quant": "Q4_K_M",
-        "params": "3B",
-        "architecture": "mistral3",
-        "is_moe": False,
-        "native_ctx": 262144,
-        "min_tier": "cpu_entry",
-        "recommended_tiers": ["cpu_entry", "entry_8g"],
-        "tags": ["fast", "multilingual", "long-context"],
-        "verified_date": "2026-12-25",
-        "description_en": "Official Mistral AI compact 3B model with 256K native context and strong French/English fluency.",
-        "description_fr": "Modèle compact 3B officiel de Mistral AI avec 256K de contexte natif et excellent niveau FR/EN.",
-    },
-    {
-        "id": "gemma-3-4b",
-        "name": "Gemma 3 4B IT",
+        "id": "gemma-4-e2b",
+        "name": "Gemma 4 E2B IT",
         "publisher": "Google (ggml-org)",
-        "repo": "ggml-org/gemma-3-4b-it-GGUF",
-        "commit": "d0976223747697cb51e056d85c532013931fe52e",
-        "file": "gemma-3-4b-it-Q4_K_M.gguf",
-        "url": "https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/d0976223747697cb51e056d85c532013931fe52e/gemma-3-4b-it-Q4_K_M.gguf",
-        "size_bytes": 2489757856,
-        "sha256": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863",
-        "quant": "Q4_K_M",
-        "params": "4B",
-        "architecture": "gemma3",
+        "repo": "ggml-org/gemma-4-E2B-it-GGUF",
+        "commit": "2a8538c2e2d4687953a86c422c7c623cfd022880",
+        "file": "gemma-4-E2B-it-Q4_0.gguf",
+        "url": "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/2a8538c2e2d4687953a86c422c7c623cfd022880/gemma-4-E2B-it-Q4_0.gguf",
+        "size_bytes": 2841481184,
+        "sha256": "8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52",
+        "quant": "Q4_0",
+        "params": "Gemma 4 Edge",
+        "architecture": "gemma4",
         "is_moe": False,
         "native_ctx": 131072,
         "min_tier": "cpu_entry",
         "recommended_tiers": ["cpu_entry", "entry_8g"],
-        "tags": ["general", "fast", "128k-ctx"],
+        "features": ["speculative_mtp", "sliding_window"],
+        "drafter": {
+            "name": "MTP Drafter (56 MiB)",
+            "file": "mtp-gemma-4-E2B-it-Q4_0.gguf",
+            "url": "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/2a8538c2e2d4687953a86c422c7c623cfd022880/mtp-gemma-4-E2B-it-Q4_0.gguf",
+            "size_bytes": 59235872,
+            "sha256": "718d3a44057924d5840c65a0aeedf7929366adeeda92a2006955ccabaf645ef4",
+        },
         "verified_date": "2026-12-25",
-        "description_en": "Google Gemma 3 4B built by ggml-org. Crisp general chat and 128K context in just 2.3 GiB.",
-        "description_fr": "Google Gemma 3 4B compilé par ggml-org. Excellent modèle généraliste à contexte 128K dans 2,3 Go.",
+        "description_en": "Next-gen Google Gemma 4 Edge model with an optional 56 MiB Multi-Token Prediction (MTP) speculative drafter. Ultra-fast on laptops, CPUs, and 6–8 GB GPUs.",
+        "description_fr": "Nouvelle génération Google Gemma 4 Edge avec drafter spéculatif MTP optionnel de 56 Mo. Ultra-rapide sur portables, CPU et GPU 6–8 Go.",
     },
     {
-        "id": "qwen3-4b",
-        "name": "Qwen3 4B",
-        "publisher": "Qwen",
-        "repo": "Qwen/Qwen3-4B-GGUF",
-        "commit": "bc640142c66e1fdd12af0bd68f40445458f3869b",
-        "file": "Qwen3-4B-Q4_K_M.gguf",
-        "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
-        "size_bytes": 2497280256,
-        "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+        "id": "qwen3.5-4b",
+        "name": "Qwen 3.5 4B",
+        "publisher": "Qwen (ggml-org)",
+        "repo": "ggml-org/Qwen3.5-4B-GGUF",
+        "commit": "8d43d974efc48399cb58957ad49c8b26bf5a109c",
+        "file": "Qwen3.5-4B-Q4_K_M.gguf",
+        "url": "https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/8d43d974efc48399cb58957ad49c8b26bf5a109c/Qwen3.5-4B-Q4_K_M.gguf",
+        "size_bytes": 3032091584,
+        "sha256": "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14",
         "quant": "Q4_K_M",
         "params": "4B",
-        "architecture": "qwen3",
+        "architecture": "qwen35",
         "is_moe": False,
-        "native_ctx": 40960,
+        "native_ctx": 262144,
         "min_tier": "cpu_entry",
         "recommended_tiers": ["cpu_entry", "entry_8g"],
-        "tags": ["reasoning", "code", "balanced"],
+        "features": ["speculative_mtp", "speculative_ngram"],
+        "drafter": {
+            "name": "MTP Drafter (416 MiB)",
+            "file": "mtp-Qwen3.5-4B-Q4_0.gguf",
+            "url": "https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/8d43d974efc48399cb58957ad49c8b26bf5a109c/mtp-Qwen3.5-4B-Q4_0.gguf",
+            "size_bytes": 436417984,
+            "sha256": "ed8be990c89a87df4bfa09201707802fb0a59308ce10cda664a820ee352e71df",
+        },
         "verified_date": "2026-12-25",
-        "description_en": "High punch-per-gigabyte 4B model with built-in thinking mode and strong coding/logic accuracy.",
-        "description_fr": "Excellent rapport intelligence/taille en 4B avec mode réflexion intégré et très bon niveau en code et logique.",
+        "description_en": "Fresh Qwen 3.5 compact reasoning model with 256K native context and companion MTP speculative drafter to benchmark real speedup on small GPUs.",
+        "description_fr": "Nouveau Qwen 3.5 4B avec 256K de contexte natif et drafter spéculatif MTP compagnon pour mesurer le vrai gain tok/s sur petits GPU.",
     },
     {
         "id": "nemotron-3-nano-4b",
@@ -117,134 +159,49 @@ VERIFIED_CATALOG: list[dict[str, Any]] = [
         "size_bytes": 2837072864,
         "sha256": "be5d9a656a51922f24f1f09a759cebb694e1f5d9728bf0ef9f8c972c5a0b5ef2",
         "quant": "Q4_K_M",
-        "params": "4B",
+        "params": "4B Hybrid",
         "architecture": "nemotron_h",
         "is_moe": False,
         "native_ctx": 1048576,
         "min_tier": "cpu_entry",
         "recommended_tiers": ["cpu_entry", "entry_8g", "mid_12g"],
-        "tags": ["hybrid-mamba", "long-context", "ultra-low-kv"],
+        "features": ["hybrid_mamba", "speculative_ngram"],
         "verified_date": "2026-12-25",
-        "description_en": "Official NVIDIA hybrid Mamba-2/Attention 4B model with tiny KV cache and 1M native context window.",
-        "description_fr": "Modèle officiel NVIDIA hybride Mamba-2/Attention 4B à cache KV minuscule et contexte natif 1M.",
-    },
-    # ------------------------------------------------------------------
-    # TIER 2: Mid-Range / 8-16 GB VRAM / 16-24 GB Apple Silicon
-    # ------------------------------------------------------------------
-    {
-        "id": "qwen3-8b",
-        "name": "Qwen3 8B",
-        "publisher": "Qwen",
-        "repo": "Qwen/Qwen3-8B-GGUF",
-        "commit": "7c41481f57cb95916b40956ab2f0b139b296d974",
-        "file": "Qwen3-8B-Q4_K_M.gguf",
-        "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
-        "size_bytes": 5027783488,
-        "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
-        "quant": "Q4_K_M",
-        "params": "8B",
-        "architecture": "qwen3",
-        "is_moe": False,
-        "native_ctx": 40960,
-        "min_tier": "entry_8g",
-        "recommended_tiers": ["entry_8g", "mid_12g"],
-        "tags": ["all-rounder", "code", "reasoning"],
-        "verified_date": "2026-12-25",
-        "description_en": "Golden 8 GB VRAM / 16 GB Mac all-rounder. Fast generation, strong code synthesis, and reliable reasoning.",
-        "description_fr": "Référence polyvalente pour GPU 8 Go / Mac 16 Go. Rapide, solide en code et fiable en raisonnement.",
+        "description_en": "NVIDIA's hybrid Mamba-2 SSM edge model with 1M native context and a tiny KV cache — ideal for testing extreme long-context scaling on modest hardware.",
+        "description_fr": "Modèle hybride Mamba-2 SSM de NVIDIA avec 1M de contexte natif et cache KV minuscule — parfait pour tester le long-contexte sur matériel modeste.",
     },
     {
-        "id": "ministral-3-8b",
-        "name": "Ministral 3 8B Instruct",
-        "publisher": "Mistral AI",
-        "repo": "mistralai/Ministral-3-8B-Instruct-2512-GGUF",
-        "commit": "0102285ad796bd99af90f58de616092e5630e970",
-        "file": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
-        "url": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512-GGUF/resolve/0102285ad796bd99af90f58de616092e5630e970/Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
-        "size_bytes": 5198911904,
-        "sha256": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761",
-        "quant": "Q4_K_M",
-        "params": "8B",
-        "architecture": "mistral3",
+        "id": "muse-glimmer-1.5-30b",
+        "name": "Muse Glimmer 1.5 30B + Micro-LoRA",
+        "publisher": "Meta / AtomicChat",
+        "repo": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+        "commit": "be525b363f07782fd30093f0cae6fe6dae9cee9d",
+        "file": "Muse-Glimmer-1.5-30B-IQ3_XXS.gguf",
+        "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-GGUF/resolve/be525b363f07782fd30093f0cae6fe6dae9cee9d/Muse-Glimmer-1.5-30B-IQ3_XXS.gguf",
+        "size_bytes": 11142406176,
+        "sha256": "53393fa7715f5e9b02cc9a0e6fddbb0d2ee751bfe32563ebb28d2c0796e1f7ff",
+        "quant": "IQ3_XXS",
+        "params": "30B Dense",
+        "architecture": "muse-glimmer",
         "is_moe": False,
-        "native_ctx": 262144,
-        "min_tier": "entry_8g",
-        "recommended_tiers": ["entry_8g", "mid_12g"],
-        "tags": ["multilingual", "long-context", "direct"],
-        "verified_date": "2026-12-25",
-        "description_en": "Official Mistral AI 8B model with 256K native context, crisp instruction following, and top-tier French.",
-        "description_fr": "Modèle 8B officiel de Mistral AI avec 256K de contexte natif, suivi d'instructions précis et excellent français.",
-    },
-    {
-        "id": "gemma-3-12b",
-        "name": "Gemma 3 12B IT",
-        "publisher": "Google (ggml-org)",
-        "repo": "ggml-org/gemma-3-12b-it-GGUF",
-        "commit": "ec0cbabd8dbff316f659876a50202295c3c4a314",
-        "file": "gemma-3-12b-it-Q4_K_M.gguf",
-        "url": "https://huggingface.co/ggml-org/gemma-3-12b-it-GGUF/resolve/ec0cbabd8dbff316f659876a50202295c3c4a314/gemma-3-12b-it-Q4_K_M.gguf",
-        "size_bytes": 7300574976,
-        "sha256": "7bb69bff3f48a7b642355d64a90e481182a7794707b3133890646b1efa778ff5",
-        "quant": "Q4_K_M",
-        "params": "12B",
-        "architecture": "gemma3",
-        "is_moe": False,
-        "native_ctx": 131072,
+        "native_ctx": 1048576,
         "min_tier": "mid_12g",
         "recommended_tiers": ["mid_12g", "high_24g"],
-        "tags": ["general", "writing", "128k-ctx"],
+        "features": ["micro_lora", "sliding_window", "dynamic_quant"],
+        "lora": {
+            "name": "Uncensored Micro-LoRA (rank-1, 8.6 MiB)",
+            "file": "Muse-Glimmer-1.5-30B-Uncensored-LoRA.gguf",
+            "repo": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+            "commit": "e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2",
+            "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2/Muse-Glimmer-1.5-30B-Uncensored-LoRA.gguf",
+            "size_bytes": 8624800,
+            "sha256": "1afe795017403bdf4c4477d555c5334e3a68da3682043f3b2a2dce2d677ef6b1",
+            "default_scale": 1.1,
+        },
         "verified_date": "2026-12-25",
-        "description_en": "Sweet spot for 10–12 GB GPUs and 16 GB Macs. High writing quality with sliding-window memory efficiency.",
-        "description_fr": "Équilibre parfait pour GPU 10–12 Go et Mac 16 Go. Très belle qualité rédactionnelle et contexte efficace.",
+        "description_en": "Dense 30B creative & coding powerhouse fitting 100% in 12 GB VRAM thanks to IQ3_XXS + sliding-window attention. Flip its 8.6 MiB rank-1 Micro-LoRA ON/OFF to A/B test Stock vs Uncensored!",
+        "description_fr": "30B dense créatif et code tenant 100 % dans 12 Go VRAM grâce à IQ3_XXS + fenêtre glissante. Activez/désactivez sa Micro-LoRA 8,6 Mo pour comparer Stock vs Uncensored en A/B !",
     },
-    {
-        "id": "ministral-3-14b",
-        "name": "Ministral 3 14B Instruct",
-        "publisher": "Mistral AI",
-        "repo": "mistralai/Ministral-3-14B-Instruct-2512-GGUF",
-        "commit": "74fac473c43357d7fb2671713608183cc72496d0",
-        "file": "Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
-        "url": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512-GGUF/resolve/74fac473c43357d7fb2671713608183cc72496d0/Ministral-3-14B-Instruct-2512-Q4_K_M.gguf",
-        "size_bytes": 8239593024,
-        "sha256": "824e0f3373e69b84f2cae46fdcb9bd1ebc6ab3bfc7acc125d818b7b8178cc613",
-        "quant": "Q4_K_M",
-        "params": "14B",
-        "architecture": "mistral3",
-        "is_moe": False,
-        "native_ctx": 262144,
-        "min_tier": "mid_12g",
-        "recommended_tiers": ["mid_12g", "high_24g"],
-        "tags": ["multilingual", "code", "long-context"],
-        "verified_date": "2026-12-25",
-        "description_en": "Official Mistral AI 14B dense flagship for 12–16 GB VRAM. Fast, concise, and strong in both English and French.",
-        "description_fr": "Modèle dense 14B officiel de Mistral AI pour GPU 12–16 Go. Rapide, concis et excellent en français comme en anglais.",
-    },
-    {
-        "id": "qwen3-14b",
-        "name": "Qwen3 14B",
-        "publisher": "Qwen",
-        "repo": "Qwen/Qwen3-14B-GGUF",
-        "commit": "530227a7d994db8eca5ab5ced2fb692b614357fd",
-        "file": "Qwen3-14B-Q4_K_M.gguf",
-        "url": "https://huggingface.co/Qwen/Qwen3-14B-GGUF/resolve/530227a7d994db8eca5ab5ced2fb692b614357fd/Qwen3-14B-Q4_K_M.gguf",
-        "size_bytes": 9001752960,
-        "sha256": "500a8806e85ee9c83f3ae08420295592451379b4f8cf2d0f41c15dffeb6b81f0",
-        "quant": "Q4_K_M",
-        "params": "14B",
-        "architecture": "qwen3",
-        "is_moe": False,
-        "native_ctx": 40960,
-        "min_tier": "mid_12g",
-        "recommended_tiers": ["mid_12g", "high_24g"],
-        "tags": ["flagship-12g", "reasoning", "code"],
-        "verified_date": "2026-12-25",
-        "description_en": "Flagship dense 14B model fitting completely in 12 GB VRAM. Outstanding code, math, and analytical depth.",
-        "description_fr": "Modèle dense 14B de référence tenant 100 % dans 12 Go de VRAM. Très fort en code, logique et analyse.",
-    },
-    # ------------------------------------------------------------------
-    # TIER 3: High-End / 16-24 GB+ VRAM / 32 GB+ Apple Silicon
-    # (MoE models also run smoothly on 12 GB VRAM via llama.cpp --moe-cache-fit!)
-    # ------------------------------------------------------------------
     {
         "id": "gemma-4-26b-a4b",
         "name": "Gemma 4 26B-A4B MoE",
@@ -256,94 +213,229 @@ VERIFIED_CATALOG: list[dict[str, Any]] = [
         "size_bytes": 14618145824,
         "sha256": "d208665ab1cd3a69f7a9a4bc59430e8448c8093d9b06334f566ac59d6d504a03",
         "quant": "Q4_0",
-        "params": "26B (4B active)",
+        "params": "26B MoE (4B active)",
         "architecture": "gemma4",
         "is_moe": True,
         "experts": 128,
         "native_ctx": 262144,
         "min_tier": "mid_12g",
         "recommended_tiers": ["mid_12g", "high_24g"],
-        "tags": ["moe", "fast", "256k-ctx"],
+        "features": ["moe", "speculative_mtp"],
+        "drafter": {
+            "name": "MTP Drafter (240 MiB)",
+            "file": "mtp-gemma-4-26B-A4B-it-Q4_0.gguf",
+            "url": "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF/resolve/1ca99aae748b4b01f609fa51eb23682ee5f00b85/mtp-gemma-4-26B-A4B-it-Q4_0.gguf",
+            "size_bytes": 251939520,
+            "sha256": "e00b0ce326d03d8f6f6972ad2320fe90b6ff25a3da5fc51bec15efe283052aa2",
+        },
         "verified_date": "2026-12-25",
-        "description_en": "Sparse Mixture-of-Experts Gemma 4 (4B active params). Fits 16–24 GB VRAM natively or 12 GB via MoE cache.",
-        "description_fr": "Gemma 4 Mixture-of-Experts (4B actifs). Tient sur 16–24 Go VRAM nativement ou 12 Go via cache MoE.",
+        "description_en": "Google's brand-new 128-expert Gemma 4 MoE (only 4B active per token) with 256K context & optional 240 MiB MTP drafter. Runs full VRAM on 16–24 GB or hybrid MoE cache on 12 GB.",
+        "description_fr": "Tout nouveau Gemma 4 MoE 128 experts (4B actifs) avec 256K de contexte et drafter MTP 240 Mo. 100 % VRAM sur 16–24 Go ou cache MoE hybride sur 12 Go.",
     },
     {
-        "id": "gemma-3-27b",
-        "name": "Gemma 3 27B IT",
-        "publisher": "Google (ggml-org)",
-        "repo": "ggml-org/gemma-3-27b-it-GGUF",
-        "commit": "f94c25afed0072339c5fa3b705a7b4222afe5f62",
-        "file": "gemma-3-27b-it-Q4_K_M.gguf",
-        "url": "https://huggingface.co/ggml-org/gemma-3-27b-it-GGUF/resolve/f94c25afed0072339c5fa3b705a7b4222afe5f62/gemma-3-27b-it-Q4_K_M.gguf",
-        "size_bytes": 16546404736,
-        "sha256": "edc9aff4d811a285b9157618130b08688b0768d94ee5355b02dc0cb713012e15",
-        "quant": "Q4_K_M",
-        "params": "27B",
-        "architecture": "gemma3",
-        "is_moe": False,
-        "native_ctx": 131072,
-        "min_tier": "high_24g",
-        "recommended_tiers": ["high_24g"],
-        "tags": ["dense-flagship", "writing", "reasoning"],
-        "verified_date": "2026-12-25",
-        "description_en": "Dense 27B powerhouse for 24 GB GPUs or 32 GB+ Apple Silicon Macs.",
-        "description_fr": "Modèle dense 27B haute qualité pour GPU 24 Go ou Mac Apple Silicon 32 Go+.",
-    },
-    {
-        "id": "qwen3-coder-30b-a3b",
-        "name": "Qwen3-Coder 30B-A3B",
-        "publisher": "Qwen (ggml-org)",
-        "repo": "ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF",
-        "commit": "ef85c7f175f00be8af4e1de0c14e59ce7e5d0db3",
-        "file": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
-        "url": "https://huggingface.co/ggml-org/Qwen3-Coder-30B-A3B-Instruct-GGUF/resolve/ef85c7f175f00be8af4e1de0c14e59ce7e5d0db3/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
-        "size_bytes": 17988419552,
-        "sha256": "f6050b4da22869aa3fb9d94bb3314e9fc5a027d4741c1f97761c387d6b2b2335",
-        "quant": "Q4_K_M",
-        "params": "30B (3B active)",
-        "architecture": "qwen3moe",
-        "is_moe": True,
-        "experts": 128,
-        "native_ctx": 262144,
-        "min_tier": "mid_12g",
-        "recommended_tiers": ["high_24g", "mid_12g"],
-        "tags": ["moe", "code-flagship", "256k-ctx"],
-        "verified_date": "2026-12-25",
-        "description_en": "Blazing-fast 30B MoE coding specialist (3B active). Full VRAM on 24 GB GPUs, or hybrid MoE cache on 12 GB + 32 GB RAM.",
-        "description_fr": "Spécialiste code 30B MoE ultra-rapide (3B actifs). 100 % VRAM sur GPU 24 Go, ou cache MoE hybride sur 12 Go + 32 Go RAM.",
-    },
-    {
-        "id": "nemotron-3.5-30b-a3b",
-        "name": "NVIDIA Nemotron 3.5 Lightning 30B-A3B",
-        "publisher": "NVIDIA (ggml-org)",
-        "repo": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
-        "commit": "75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0",
-        "file": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
-        "url": "https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF/resolve/75d8aba6a80eb9481ae3802f39ed8abb06d6e2e0/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
-        "size_bytes": 18898091616,
-        "sha256": "b09a3de2c7459c63590e23f4ddc52670d12dc7c28fd834e71cb6c917423b133b",
-        "quant": "Q4_0",
-        "params": "30B (3B active)",
+        "id": "nemotron-cascade-3-heretic",
+        "name": "Nemotron Cascade-3 30B-A3B Heretic",
+        "publisher": "NVIDIA / synthetic0x",
+        "repo": "synthetic0x/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF",
+        "commit": "7f8e0574184b722c7dd04986222f0268d2d85e4b",
+        "file": "Nemotron-Labs-Cascade-3-30B-A3B-Heretic-IQ4_NL_L.gguf",
+        "url": "https://huggingface.co/synthetic0x/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF/resolve/7f8e0574184b722c7dd04986222f0268d2d85e4b/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-IQ4_NL_L.gguf",
+        "size_bytes": 18898099392,
+        "sha256": "18b5e2754d1c4cca325fff3f2c5fb997b26a4d7e8dca5b94c4160641b0c630cb",
+        "quant": "IQ4_NL_L",
+        "params": "30B MoE (3B active)",
         "architecture": "nemotron_h_moe",
         "is_moe": True,
         "experts": 128,
-        "native_ctx": 262144,
+        "native_ctx": 1048576,
         "min_tier": "mid_12g",
-        "recommended_tiers": ["high_24g", "mid_12g"],
-        "tags": ["moe", "hybrid-mamba", "ultra-low-kv", "long-context"],
+        "recommended_tiers": ["mid_12g", "high_24g"],
+        "features": ["hybrid_mamba", "moe", "abliterated", "dynamic_quant", "speculative_ngram"],
+        "default_spec_mode": "ngram",
         "verified_date": "2026-12-25",
-        "description_en": "NVIDIA hybrid Mamba-2 + MoE 30B-A3B with tiny KV cache and huge throughput on 24 GB GPUs or 12 GB + 32 GB RAM.",
-        "description_fr": "Hybride Mamba-2 + MoE 30B-A3B de NVIDIA avec cache KV minuscule et débit très élevé sur 24 Go VRAM ou 12 Go + 32 Go RAM.",
+        "description_en": "Viral hybrid Mamba-2 + 128-expert MoE (only 6 attention layers, 1M ctx, 85.3% Terminal Bench 2.1). Features baked-in Heretic abliteration (0% slowdown), Pareto IQ4_NL_L (Q8_0 backbone), and ngram-mod coding speedup!",
+        "description_fr": "Hybride Mamba-2 + MoE 128 experts (seulement 6 couches d'attention, 1M ctx, 85,3 % Terminal Bench 2.1). Abliteration Heretic intégrée (0 % perte), quant Pareto IQ4_NL_L et accélération ngram-mod !",
+    },
+    {
+        "id": "qwen3.8-27b",
+        "name": "Qwen 3.8 27B",
+        "publisher": "Qwen (ggml-org)",
+        "repo": "ggml-org/Qwen3.8-27B-GGUF",
+        "commit": "04022f64f79dd60cc01a1916a0021683f6bf5a06",
+        "file": "Qwen3.8-27B-Q4_K_M.gguf",
+        "url": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF/resolve/04022f64f79dd60cc01a1916a0021683f6bf5a06/Qwen3.8-27B-Q4_K_M.gguf",
+        "size_bytes": 19403678976,
+        "sha256": "53c76c79094c8f908c185c12a7b341454be014f18bf43f140c4589890657c8cb",
+        "quant": "Q4_K_M",
+        "params": "27B Dense",
+        "architecture": "qwen35",
+        "is_moe": False,
+        "native_ctx": 262144,
+        "min_tier": "high_24g",
+        "recommended_tiers": ["high_24g"],
+        "features": ["speculative_ngram", "dynamic_quant"],
+        "verified_date": "2026-12-25",
+        "description_en": "Latest dense 27B Qwen 3.8 flagship (256K native context) built for 24 GB GPUs and 32–64 GB Apple Silicon Macs.",
+        "description_fr": "Tout dernier Qwen 3.8 27B dense (contexte natif 256K) taillé pour les GPU 24 Go et les Mac Apple Silicon 32–64 Go.",
+    },
+    {
+        "id": "qwen4-35b-a3b",
+        "name": "Qwen4 35B-A3B (Dynamic V3.1)",
+        "publisher": "Qwen / Unsloth",
+        "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+        "commit": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+        "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+        "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+        "size_bytes": 17214963808,
+        "total_size_bytes": 28735222048,
+        "sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30",
+        "extra_files": [
+            {
+                "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+                "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+                "size_bytes": 11520258240,
+                "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+            }
+        ],
+        "extra_engine_args": ["-ot", r"per_layer_token_embd\.weight=CPU"],
+        "quant": "UD-IQ3_XXS",
+        "params": "35B MoE (3B active)",
+        "architecture": "qwen4exp",
+        "is_moe": True,
+        "experts": 128,
+        "native_ctx": 1048576,
+        "min_tier": "mid_12g",
+        "recommended_tiers": ["mid_12g", "high_24g"],
+        "features": ["moe", "dynamic_quant", "engram_offload", "micro_lora"],
+        "lora": {
+            "name": "Uncensored LoRA (rank-28, 102 MiB)",
+            "file": "Qwen4-35B-A3B-Uncensored-LoRA.gguf",
+            "repo": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+            "commit": "15a106ab34b68be0f4198355b9292c4d92fa9a3b",
+            "url": "https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF/resolve/15a106ab34b68be0f4198355b9292c4d92fa9a3b/Qwen4-35B-A3B-Uncensored-LoRA.gguf",
+            "size_bytes": 107287392,
+            "sha256": "d9f44af775ba702c6f4ca89febedff25b2823865fab25c85a33622df9ffc9042",
+            "default_scale": 1.0,
+        },
+        "verified_date": "2026-12-25",
+        "description_en": "Flagship Qwen4 35B-A3B compressed via Unsloth Dynamic V3.1 with CPU Engram offload and 1M context. Runs on 12 GB GPU + 32 GB RAM (or full speed on 24 GB+ / 64 GB Mac)!",
+        "description_fr": "Modèle phare Qwen4 35B-A3B en quant Unsloth Dynamic V3.1 avec offload Engram CPU et contexte 1M. Tourne dès 12 Go GPU + 32 Go RAM (ou plein débit sur 24 Go+ / Mac 64 Go) !",
     },
 ]
 
 CATALOG_BY_ID: dict[str, dict[str, Any]] = {m["id"]: m for m in VERIFIED_CATALOG}
-CATALOG_BY_FILE: dict[str, dict[str, Any]] = {m["file"]: m for m in VERIFIED_CATALOG}
+CATALOG_BY_FILE: dict[str, dict[str, Any]] = {}
+AUXILIARY_CATALOG_FILES: set[str] = set()
+for _m in VERIFIED_CATALOG:
+    CATALOG_BY_FILE[_m["file"]] = _m
+    for _ef in _m.get("extra_files") or []:
+        AUXILIARY_CATALOG_FILES.add(_ef["file"])
+    if _m.get("lora"):
+        AUXILIARY_CATALOG_FILES.add(_m["lora"]["file"])
+    if _m.get("drafter"):
+        AUXILIARY_CATALOG_FILES.add(_m["drafter"]["file"])
 
 
-def _load_audit_cache(models_dir: Path) -> dict[str, Any]:
-    p = models_dir / ".audit_cache.json"
+# ------------------------------------------------------------------
+# Persistent Multi-Folder Configuration (playbook_config.json)
+# ------------------------------------------------------------------
+def _config_path(root_dir: Path) -> Path:
+    return root_dir / "playbook_config.json"
+
+
+def load_playbook_config(root_dir: Path) -> dict[str, Any]:
+    p = _config_path(root_dir)
+    cfg: dict[str, Any] = {"extra_model_dirs": []}
+    if p.is_file():
+        try:
+            loaded = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                cfg.update(loaded)
+        except Exception:
+            pass
+    # Support env var PLAYBOOK_MODELS_DIR (colon-separated) without clobbering saved config
+    env_dirs = [d.strip() for d in os.environ.get("PLAYBOOK_MODELS_DIR", "").split(os.pathsep) if d.strip()]
+    merged: list[str] = []
+    for d in list(cfg.get("extra_model_dirs") or []) + env_dirs:
+        norm = str(Path(os.path.expanduser(d)).resolve())
+        if norm not in merged:
+            merged.append(norm)
+    cfg["extra_model_dirs"] = merged
+    return cfg
+
+
+def save_playbook_config(root_dir: Path, cfg: dict[str, Any]) -> None:
+    _config_path(root_dir).write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+
+
+def add_extra_model_dir(root_dir: Path, dir_path: str) -> dict[str, Any]:
+    p = Path(os.path.expanduser(dir_path.strip())).resolve()
+    if not p.is_dir():
+        raise FileNotFoundError(f"Directory does not exist: {p}")
+    default_dir = (root_dir / "models").resolve()
+    cfg = load_playbook_config(root_dir)
+    if p != default_dir and str(p) not in cfg["extra_model_dirs"]:
+        cfg["extra_model_dirs"].append(str(p))
+        save_playbook_config(root_dir, cfg)
+    return get_model_folders_info(root_dir)
+
+
+def remove_extra_model_dir(root_dir: Path, dir_path: str) -> dict[str, Any]:
+    target = str(Path(os.path.expanduser(dir_path.strip())).resolve())
+    cfg = load_playbook_config(root_dir)
+    cfg["extra_model_dirs"] = [d for d in cfg["extra_model_dirs"] if str(Path(d).resolve()) != target]
+    save_playbook_config(root_dir, cfg)
+    return get_model_folders_info(root_dir)
+
+
+def get_model_dirs(root_dir: Path, extra_override: list[Path] | None = None) -> list[Path]:
+    """Return ordered list of model directories: default `root_dir/models` first, then linked external folders."""
+    default_dir = (root_dir / "models").resolve()
+    default_dir.mkdir(parents=True, exist_ok=True)
+    dirs: list[Path] = [default_dir]
+    cfg = load_playbook_config(root_dir)
+    for d in cfg.get("extra_model_dirs") or []:
+        p = Path(d)
+        if p.is_dir() and p.resolve() not in dirs:
+            dirs.append(p.resolve())
+    for p in extra_override or []:
+        if p.is_dir() and p.resolve() not in dirs:
+            dirs.append(p.resolve())
+    return dirs
+
+
+def get_model_folders_info(root_dir: Path) -> dict[str, Any]:
+    default_dir = (root_dir / "models").resolve()
+    dirs = get_model_dirs(root_dir)
+    folders = []
+    for d in dirs:
+        count = sum(1 for f in d.glob("*.gguf") if not any(k in f.name.lower() for k in ("mmproj", "lora", "imatrix", "mtp-", "dflash", "00002-of")))
+        folders.append(
+            {
+                "path": str(d),
+                "is_default": d == default_dir,
+                "read_only": d != default_dir,
+                "gguf_count": count,
+            }
+        )
+    return {"default_dir": str(default_dir), "folders": folders}
+
+
+def _find_file_across_dirs(filename: str, dirs: list[Path]) -> tuple[Path | None, bool]:
+    """Return (path, is_external) for the first directory containing `filename`."""
+    default_dir = dirs[0]
+    for d in dirs:
+        cand = d / filename
+        if cand.is_file():
+            return cand, (d != default_dir)
+    return None, False
+
+
+# ------------------------------------------------------------------
+# Audit Cache (always stored in Playbook's own models/.audit_cache.json)
+# ------------------------------------------------------------------
+def _load_audit_cache(cache_dir: Path) -> dict[str, Any]:
+    p = cache_dir / ".audit_cache.json"
     if not p.is_file():
         return {}
     try:
@@ -352,11 +444,16 @@ def _load_audit_cache(models_dir: Path) -> dict[str, Any]:
         return {}
 
 
-def save_audit_cache_entry(models_dir: Path, filename: str, file_path: Path, report: dict[str, Any]) -> None:
-    models_dir.mkdir(parents=True, exist_ok=True)
-    cache = _load_audit_cache(models_dir)
+def _cache_key(file_path: Path) -> str:
+    return str(file_path.resolve())
+
+
+def save_audit_cache_entry(cache_dir: Path, filename: str, file_path: Path, report: dict[str, Any]) -> None:
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    cache = _load_audit_cache(cache_dir)
     st = file_path.stat()
-    cache[filename] = {
+    rec = {
+        "filename": filename,
         "size": st.st_size,
         "mtime_ns": st.st_mtime_ns,
         "audited_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -371,13 +468,16 @@ def save_audit_cache_entry(models_dir: Path, filename: str, file_path: Path, rep
         "issues": report.get("issues", []),
         "warnings": report.get("warnings", []),
     }
-    (models_dir / ".audit_cache.json").write_text(json.dumps(cache, indent=2), encoding="utf-8")
+    cache[_cache_key(file_path)] = rec
+    (cache_dir / ".audit_cache.json").write_text(json.dumps(cache, indent=2), encoding="utf-8")
 
 
-def get_cached_audit(models_dir: Path, filename: str, file_path: Path) -> dict[str, Any] | None:
-    cache = _load_audit_cache(models_dir)
-    entry = cache.get(filename)
-    if not entry or not file_path.is_file():
+def get_cached_audit(cache_dir: Path, filename: str, file_path: Path) -> dict[str, Any] | None:
+    if not file_path.is_file():
+        return None
+    cache = _load_audit_cache(cache_dir)
+    entry = cache.get(_cache_key(file_path)) or cache.get(filename)
+    if not entry:
         return None
     st = file_path.stat()
     if entry.get("size") == st.st_size and entry.get("mtime_ns") == st.st_mtime_ns:
@@ -386,115 +486,232 @@ def get_cached_audit(models_dir: Path, filename: str, file_path: Path) -> dict[s
 
 
 def verify_model_file(
-    models_dir: Path,
+    cache_dir: Path,
     file_path: Path,
     expected_sha256: str | None = None,
     force: bool = False,
 ) -> dict[str, Any]:
-    """Audit a GGUF file (using cache if unchanged and already verified with same expected hash)."""
     filename = file_path.name
     if not force:
-        cached = get_cached_audit(models_dir, filename, file_path)
+        cached = get_cached_audit(cache_dir, filename, file_path)
         if cached and (expected_sha256 is None or (cached.get("sha256") or "").lower() == expected_sha256.lower()):
             return cached
     report = verify_gguf.audit_gguf_dict(str(file_path), expected_sha256=expected_sha256, skip_sha256=False)
-    save_audit_cache_entry(models_dir, filename, file_path, report)
-    return get_cached_audit(models_dir, filename, file_path) or report
+    save_audit_cache_entry(cache_dir, filename, file_path, report)
+    return get_cached_audit(cache_dir, filename, file_path) or report
 
 
-def list_models_for_hardware(models_dir: Path, hw: dict[str, Any]) -> dict[str, Any]:
-    """Return verified catalog entries + any extra local .gguf files with live fit plans & audit status."""
+def _is_auxiliary_gguf(fname: str) -> bool:
+    low = fname.lower()
+    if fname in AUXILIARY_CATALOG_FILES:
+        return True
+    if any(k in low for k in ("mmproj", "lora", "imatrix", "dflash", "dspark", "eagle3")):
+        return True
+    if low.startswith("mtp-"):
+        return True
+    if "-0000" in low and "-00001-of-" not in low:
+        return True
+    return False
+
+
+def list_models_for_hardware(
+    models_dir: Path,
+    hw: dict[str, Any],
+    root_dir: Path | None = None,
+    extra_dirs: list[Path] | None = None,
+) -> dict[str, Any]:
+    """Return curated bleeding-edge catalog + local/external GGUF discovery with feature info & fit plans."""
     models_dir.mkdir(parents=True, exist_ok=True)
+    if root_dir is not None:
+        dirs = get_model_dirs(root_dir, extra_override=extra_dirs)
+    else:
+        dirs = [models_dir.resolve()] + [p.resolve() for p in (extra_dirs or []) if p.is_dir()]
+
     tier_id = hw["tier"]["id"]
     catalog_items = []
 
     for entry in VERIFIED_CATALOG:
-        fpath = models_dir / entry["file"]
-        installed = fpath.is_file()
-        audit = get_cached_audit(models_dir, entry["file"], fpath) if installed else None
+        fpath, is_ext = _find_file_across_dirs(entry["file"], dirs)
+        installed = fpath is not None
+        # For split models (like Qwen4), verify all required shards exist in the same folder
+        missing_shards: list[str] = []
+        if installed and entry.get("extra_files"):
+            assert fpath is not None
+            for ef in entry["extra_files"]:
+                if not (fpath.parent / ef["file"]).is_file():
+                    missing_shards.append(ef["file"])
+            if missing_shards:
+                installed = False
+
+        audit = get_cached_audit(models_dir, entry["file"], fpath) if (installed and fpath) else None
+
+        # Check optional companion LoRA & MTP drafter across all linked folders!
+        lora_info = None
+        if entry.get("lora"):
+            lp, l_ext = _find_file_across_dirs(entry["lora"]["file"], dirs)
+            lora_info = {
+                **entry["lora"],
+                "installed": lp is not None,
+                "local_path": str(lp) if lp else None,
+                "is_external": l_ext,
+                "size_mib": round(entry["lora"]["size_bytes"] / (1024 * 1024), 1),
+            }
+
+        drafter_info = None
+        if entry.get("drafter"):
+            dp, d_ext = _find_file_across_dirs(entry["drafter"]["file"], dirs)
+            drafter_info = {
+                **entry["drafter"],
+                "installed": dp is not None,
+                "local_path": str(dp) if dp else None,
+                "is_external": d_ext,
+                "size_mib": round(entry["drafter"]["size_bytes"] / (1024 * 1024), 1),
+            }
+
         plan = compute_safe_launch_plan(
             hw,
             size_bytes=entry["size_bytes"],
             native_ctx=entry["native_ctx"],
             is_moe=entry["is_moe"],
             architecture=entry["architecture"],
+            spec_mode=entry.get("default_spec_mode", "none"),
+            extra_engine_args=entry.get("extra_engine_args"),
         )
+        display_bytes = entry.get("total_size_bytes") or entry["size_bytes"]
         catalog_items.append(
             {
                 **entry,
                 "source": "catalog",
-                "size_gib": round(entry["size_bytes"] / (1024**3), 2),
+                "size_gib": round(display_bytes / (1024**3), 2),
                 "installed": installed,
-                "local_path": str(fpath) if installed else None,
+                "is_external": is_ext if installed else False,
+                "folder": str(fpath.parent) if (installed and fpath) else None,
+                "local_path": str(fpath) if (installed and fpath) else None,
+                "missing_shards": missing_shards,
                 "audit": audit,
+                "lora": lora_info,
+                "drafter": drafter_info,
                 "recommended_for_pc": tier_id in entry["recommended_tiers"],
                 "plan": plan,
             }
         )
 
-    # Discreet Advanced section: discover any extra user-supplied .gguf files in models/
+    # Scan default + linked external folders for any extra user .gguf files
     local_custom: list[dict[str, Any]] = []
-    for fpath in sorted(models_dir.glob("*.gguf")):
-        if fpath.name in CATALOG_BY_FILE:
-            continue
-        if "mmproj" in fpath.name.lower() or "lora" in fpath.name.lower():
-            continue
-        size = fpath.stat().st_size
-        audit = get_cached_audit(models_dir, fpath.name, fpath)
-        arch = (audit or {}).get("architecture") or ""
-        native_ctx = (audit or {}).get("context_length") or 32768
-        is_moe = bool((audit or {}).get("expert_count")) or ("moe" in arch.lower()) or ("a3b" in fpath.name.lower())
-        plan = compute_safe_launch_plan(hw, size_bytes=size, native_ctx=native_ctx, is_moe=is_moe, architecture=arch)
-        local_custom.append(
-            {
-                "id": f"local:{fpath.name}",
-                "name": (audit or {}).get("model_name") or fpath.stem,
-                "publisher": "Local File",
-                "file": fpath.name,
-                "size_bytes": size,
-                "size_gib": round(size / (1024**3), 2),
-                "architecture": arch or "unverified",
-                "is_moe": is_moe,
-                "native_ctx": native_ctx,
-                "source": "local",
-                "installed": True,
-                "local_path": str(fpath),
-                "audit": audit,
-                "plan": plan,
-            }
-        )
+    seen_files: set[str] = set()
+    default_resolved = dirs[0]
+    for d in dirs:
+        is_ext = d != default_resolved
+        for fpath in sorted(d.glob("*.gguf")):
+            if fpath.name in CATALOG_BY_FILE or _is_auxiliary_gguf(fpath.name):
+                continue
+            if fpath.name in seen_files:
+                continue
+            seen_files.add(fpath.name)
+            size = fpath.stat().st_size
+            audit = get_cached_audit(models_dir, fpath.name, fpath)
+            arch = (audit or {}).get("architecture") or ""
+            native_ctx = (audit or {}).get("context_length") or 32768
+            is_moe = bool((audit or {}).get("expert_count")) or ("moe" in arch.lower()) or ("a3b" in fpath.name.lower())
+            plan = compute_safe_launch_plan(hw, size_bytes=size, native_ctx=native_ctx, is_moe=is_moe, architecture=arch)
+            local_custom.append(
+                {
+                    "id": f"local:{fpath.name}",
+                    "name": (audit or {}).get("model_name") or fpath.stem,
+                    "publisher": "Linked Folder" if is_ext else "Local File",
+                    "file": fpath.name,
+                    "size_bytes": size,
+                    "size_gib": round(size / (1024**3), 2),
+                    "architecture": arch or "unverified",
+                    "is_moe": is_moe,
+                    "native_ctx": native_ctx,
+                    "features": (["moe"] if is_moe else []) + (["hybrid_mamba"] if "nemotron" in arch.lower() else []),
+                    "source": "local",
+                    "installed": True,
+                    "is_external": is_ext,
+                    "folder": str(d),
+                    "local_path": str(fpath),
+                    "audit": audit,
+                    "lora": None,
+                    "drafter": None,
+                    "plan": plan,
+                }
+            )
 
     return {
         "tier": hw["tier"],
+        "features_glossary": FEATURE_GLOSSARY,
+        "folders": get_model_folders_info(root_dir)["folders"] if root_dir else [{"path": str(default_resolved), "is_default": True, "read_only": False, "gguf_count": len(local_custom)}],
         "catalog": catalog_items,
         "local_custom": local_custom,
     }
 
 
-def resolve_model_record(model_id: str, models_dir: Path, hw: dict[str, Any]) -> dict[str, Any]:
-    """Resolve either a verified catalog model ID or a `local:<filename>` model and enforce security audit."""
+def resolve_model_record(
+    model_id: str,
+    models_dir: Path,
+    hw: dict[str, Any],
+    root_dir: Path | None = None,
+    extra_dirs: list[Path] | None = None,
+) -> dict[str, Any]:
+    """Resolve a verified catalog model or `local:<filename>` across default + linked model dirs and enforce verify_gguf."""
+    if root_dir is not None:
+        dirs = get_model_dirs(root_dir, extra_override=extra_dirs)
+    else:
+        dirs = [models_dir.resolve()] + [p.resolve() for p in (extra_dirs or []) if p.is_dir()]
+
     if model_id in CATALOG_BY_ID:
         entry = CATALOG_BY_ID[model_id]
-        fpath = models_dir / entry["file"]
-        if not fpath.is_file():
-            raise FileNotFoundError(f"Model '{model_id}' is not downloaded yet ({fpath}).")
+        fpath, is_ext = _find_file_across_dirs(entry["file"], dirs)
+        if not fpath:
+            raise FileNotFoundError(f"Model '{model_id}' is not installed in models/ or any linked folder.")
         audit = verify_model_file(models_dir, fpath, expected_sha256=entry["sha256"])
         if not audit.get("passed"):
             issues = "; ".join(audit.get("issues") or ["Security check failed"])
-            raise PermissionError(
-                f"Blocked model '{model_id}': verify_gguf security audit failed ({issues})."
-            )
+            raise PermissionError(f"Blocked model '{model_id}': verify_gguf security audit failed ({issues}).")
+
+        # Verify companion shards if split model
+        for ef in entry.get("extra_files") or []:
+            sp = fpath.parent / ef["file"]
+            if not sp.is_file():
+                raise FileNotFoundError(f"Missing required model shard: {sp}")
+            saudit = verify_model_file(models_dir, sp, expected_sha256=ef["sha256"])
+            if not saudit.get("passed"):
+                raise PermissionError(f"Blocked shard '{ef['file']}': " + "; ".join(saudit.get("issues") or []))
+
+        # Resolve optional companion LoRA & drafter paths if installed
+        lora_rec = None
+        if entry.get("lora"):
+            lp, _ = _find_file_across_dirs(entry["lora"]["file"], dirs)
+            if lp:
+                laud = verify_model_file(models_dir, lp, expected_sha256=entry["lora"]["sha256"])
+                if laud.get("passed"):
+                    lora_rec = {**entry["lora"], "local_path": str(lp)}
+
+        drafter_rec = None
+        if entry.get("drafter"):
+            dp, _ = _find_file_across_dirs(entry["drafter"]["file"], dirs)
+            if dp:
+                daud = verify_model_file(models_dir, dp, expected_sha256=entry["drafter"]["sha256"])
+                if daud.get("passed"):
+                    drafter_rec = {**entry["drafter"], "local_path": str(dp)}
+
         plan = compute_safe_launch_plan(
             hw,
             size_bytes=entry["size_bytes"],
             native_ctx=entry["native_ctx"],
             is_moe=entry["is_moe"],
             architecture=entry["architecture"],
+            spec_mode=entry.get("default_spec_mode", "none"),
+            extra_engine_args=entry.get("extra_engine_args"),
         )
         return {
             **entry,
             "source": "catalog",
+            "is_external": is_ext,
             "local_path": str(fpath),
+            "lora_resolved": lora_rec,
+            "drafter_resolved": drafter_rec,
             "audit": audit,
             "plan": plan,
         }
@@ -504,36 +721,33 @@ def resolve_model_record(model_id: str, models_dir: Path, hw: dict[str, Any]) ->
         fname = os.path.basename(raw_name)
         if not fname or fname != raw_name or fname in (".", ".."):
             raise FileNotFoundError(f"Invalid local GGUF filename: {raw_name}")
-        fpath = models_dir / fname
-        if fpath.parent.resolve() != models_dir.resolve() or not fpath.is_file():
-            raise FileNotFoundError(f"Local GGUF file not found in models/: {fname}")
+        fpath, is_ext = _find_file_across_dirs(fname, dirs)
+        if not fpath:
+            raise FileNotFoundError(f"Local GGUF file not found in models/ or linked folders: {fname}")
         audit = verify_model_file(models_dir, fpath, expected_sha256=None)
         if not audit.get("passed"):
             issues = "; ".join(audit.get("issues") or ["Security check failed"])
-            raise PermissionError(
-                f"Blocked local model '{fname}': verify_gguf security audit failed ({issues})."
-            )
+            raise PermissionError(f"Blocked local model '{fname}': verify_gguf security audit failed ({issues}).")
         arch = audit.get("architecture") or ""
         native_ctx = audit.get("context_length") or 32768
         is_moe = bool(audit.get("expert_count")) or ("moe" in arch.lower())
         plan = compute_safe_launch_plan(
-            hw,
-            size_bytes=fpath.stat().st_size,
-            native_ctx=native_ctx,
-            is_moe=is_moe,
-            architecture=arch,
+            hw, size_bytes=fpath.stat().st_size, native_ctx=native_ctx, is_moe=is_moe, architecture=arch
         )
         return {
             "id": model_id,
             "name": audit.get("model_name") or fpath.stem,
-            "publisher": "Local File",
+            "publisher": "Linked Folder" if is_ext else "Local File",
             "file": fname,
             "size_bytes": fpath.stat().st_size,
             "architecture": arch,
             "is_moe": is_moe,
             "native_ctx": native_ctx,
             "source": "local",
+            "is_external": is_ext,
             "local_path": str(fpath),
+            "lora_resolved": None,
+            "drafter_resolved": None,
             "audit": audit,
             "plan": plan,
         }

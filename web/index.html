@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Local LLM Playbook — Test &amp; Benchmark Dashboard</title>
+  <title>Local LLM Playbook — Bleeding-Edge Test, Radar &amp; Benchmark Lab</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316181d'/%3E%3Cpath d='M7 22V10h4.5l4.5 7 4.5-7H25v12h-3.2v-6.5L17.4 22h-2.8l-4.4-6.5V22H7z' fill='%23e07a3f'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -19,7 +19,7 @@
         </div>
         <div>
           <div class="brand-title">Local LLM Playbook</div>
-          <div class="brand-sub" data-i18n="brand_sub">Hardware-aware local model testing &amp; benchmarking</div>
+          <div class="brand-sub" data-i18n="brand_sub">Bleeding-edge local LLM lab, radar &amp; benchmarks</div>
         </div>
       </div>
 
@@ -47,14 +47,18 @@
   </header>
 
   <nav class="stepper-wrap" aria-label="Playbook Steps">
-    <div class="stepper">
+    <div class="stepper stepper-5">
       <button class="step-tab active" data-step="setup">
         <span class="step-num" id="step-badge-setup">1</span>
         <span class="step-label" data-i18n="step_1">Hardware &amp; Engine</span>
       </button>
       <button class="step-tab" data-step="models">
         <span class="step-num" id="step-badge-models">2</span>
-        <span class="step-label" data-i18n="step_2">Verified Models</span>
+        <span class="step-label" data-i18n="step_2">Models &amp; Features</span>
+      </button>
+      <button class="step-tab" data-step="radar">
+        <span class="step-num" id="step-badge-radar">✦</span>
+        <span class="step-label" data-i18n="step_radar">Live Radar</span>
       </button>
       <button class="step-tab" data-step="lab">
         <span class="step-num" id="step-badge-lab">3</span>
@@ -75,7 +79,7 @@
       <div class="panel-head">
         <div>
           <h1 data-i18n="setup_title">Step 1 — Your Machine &amp; Inference Engine</h1>
-          <p class="muted" data-i18n="setup_desc">We detect your GPU, memory, and CPU to recommend safe models and zero-OOM settings automatically.</p>
+          <p class="muted" data-i18n="setup_desc">We detect your GPU, memory, and CPU to recommend bleeding-edge models and zero-OOM settings automatically.</p>
         </div>
         <button class="btn btn-secondary" id="btn-refresh-hw" data-i18n="btn_rescan">Rescan Hardware</button>
       </div>
@@ -98,7 +102,7 @@
           </div>
           <div class="engine-actions">
             <button class="btn btn-primary" id="btn-install-engine" data-i18n="btn_install_engine">Install Official llama.cpp</button>
-            <button class="btn btn-secondary" id="btn-goto-models" data-i18n="btn_next_models">Next: Choose Models →</button>
+            <button class="btn btn-secondary" id="btn-goto-models" data-i18n="btn_next_models">Next: Models &amp; Features →</button>
           </div>
         </div>
         <div class="progress-box hidden" id="engine-progress">
@@ -111,27 +115,52 @@
       </div>
 
       <div class="card security-note">
-        <div class="kicker" data-i18n="sec_kicker">100% VERIFIED SUPPLY CHAIN</div>
-        <h3 data-i18n="sec_title">Every catalog model is pinned &amp; audited by verify_gguf.py</h3>
-        <p class="muted" data-i18n="sec_desc">All pre-configured models come strictly from official publishers (Qwen, Mistral AI, Google via ggml-org, NVIDIA), pinned to an exact Hugging Face commit and SHA-256 hash. Downloads are automatically verified for exact SHA-256 match, clean Jinja2 chat templates (anti-SSTI), and zero hidden trailing bytes — and blocked immediately if anything changed upstream.</p>
+        <div class="kicker" data-i18n="sec_kicker">100% VERIFIED SECURITY GATE</div>
+        <h3 data-i18n="sec_title">Every model, LoRA &amp; drafter is audited by verify_gguf.py</h3>
+        <p class="muted" data-i18n="sec_desc">All curated models are pinned to an exact Hugging Face commit and SHA-256 hash. Even brand-new modded models discovered via the Live Radar or loaded from your own folders are automatically verified for exact SHA-256, clean Jinja2 chat templates (anti-SSTI), and zero hidden post-tensor trojan bytes.</p>
       </div>
     </section>
 
-    <!-- ==================== STEP 2: VERIFIED MODELS ==================== -->
+    <!-- ==================== STEP 2: MODELS, FEATURES & FOLDERS ==================== -->
     <section class="panel" id="panel-models">
       <div class="panel-head">
         <div>
-          <h1 data-i18n="models_title">Step 2 — 100% Verified Official Models</h1>
-          <p class="muted" data-i18n="models_desc">Filtered for your machine's memory budget. Download in one click with automatic SHA-256 &amp; GGUF security verification.</p>
+          <h1 data-i18n="models_title">Step 2 — Bleeding-Edge Models &amp; Special Features</h1>
+          <p class="muted" data-i18n="models_desc">8 curated standout models (hybrid Mamba/MoE, Heretic abliterated, Micro-LoRAs, MTP drafters, Dynamic V3.1) — all 100% SHA-256 verified.</p>
         </div>
         <div class="filter-pills" id="model-filters">
-          <button class="pill active" data-filter="recommended" data-i18n="filter_recommended">Recommended for my PC</button>
-          <button class="pill" data-filter="installed" data-i18n="filter_installed">Installed</button>
-          <button class="pill" data-filter="all" data-i18n="filter_all">All Verified (14)</button>
+          <button class="pill active" data-filter="all" data-i18n="filter_all">All 8 Spotlight Models</button>
+          <button class="pill" data-filter="recommended" data-i18n="filter_recommended">Recommended for my PC</button>
+          <button class="pill" data-filter="installed" data-i18n="filter_installed">Ready on Disk</button>
         </div>
       </div>
 
-      <div class="progress-box hidden" id="model-dl-progress">
+      <!-- Model Folders Manager (clean external folder linking!) -->
+      <div class="card folders-card">
+        <div class="row-between">
+          <div>
+            <div class="kicker" data-i18n="folders_kicker">MODEL FOLDERS (REUSE EXISTING GGUFs)</div>
+            <p class="muted" style="margin:0;font-size:13px;" data-i18n="folders_desc">Already have .gguf models in another folder? Link it below (read-only) — matching catalog models, LoRAs, and drafters light up instantly with zero duplication.</p>
+          </div>
+          <div class="row-gap" style="flex:1;max-width:460px;">
+            <input class="input" id="input-folder-path" placeholder="/path/to/your/models" />
+            <button class="btn btn-secondary btn-sm" id="btn-add-folder" data-i18n="btn_link_folder">+ Link Folder</button>
+          </div>
+        </div>
+        <div class="folder-chips" id="folder-chips"></div>
+      </div>
+
+      <!-- Plain-Language Feature Explainer -->
+      <details class="card feature-guide-card" id="feature-guide-drawer">
+        <summary>
+          <span>💡 <span data-i18n="feat_guide_title">Plain-Language Guide: What do MoE, Mamba-2, Heretic, Micro-LoRA &amp; MTP mean?</span></span>
+          <span class="badge badge-accent" data-i18n="feat_guide_hint">Click any feature badge to explain</span>
+        </summary>
+        <div class="feature-guide-grid" id="feature-guide-grid"></div>
+      </details>
+
+      <!-- Active Download Progress -->
+      <div class="progress-box hidden" id="model-dl-progress" style="margin-bottom:16px;">
         <div class="progress-meta">
           <span id="model-dl-msg">Downloading...</span>
           <div class="row-gap">
@@ -144,19 +173,83 @@
 
       <div class="model-grid" id="model-grid"></div>
 
+      <!-- Extra Local / Linked Models -->
       <details class="card advanced-drawer" id="advanced-local-drawer">
         <summary>
-          <span data-i18n="adv_local_title">Advanced — Bring your own local .gguf file</span>
+          <span data-i18n="adv_local_title">Other local / linked .gguf models detected</span>
           <span class="badge badge-muted mono" id="local-count-badge">0</span>
         </summary>
         <div class="advanced-body">
-          <p class="muted" data-i18n="adv_local_desc">Drop any local .gguf file into the models/ folder and click Rescan. Playbook automatically audits it with verify_gguf.py (header, Jinja2 SSTI, trailing bytes) before allowing execution.</p>
+          <p class="muted" data-i18n="adv_local_desc">Any extra .gguf files in models/ or your linked folders appear here and are audited by verify_gguf.py before execution.</p>
           <div class="row-gap" style="margin-bottom:12px;">
-            <button class="btn btn-secondary btn-sm" id="btn-rescan-local" data-i18n="btn_rescan_local">Rescan models/</button>
+            <button class="btn btn-secondary btn-sm" id="btn-rescan-local" data-i18n="btn_rescan_local">Rescan folders</button>
           </div>
           <div id="local-custom-list" class="model-grid"></div>
         </div>
       </details>
+    </section>
+
+    <!-- ==================== TAB 3: LIVE RADAR ==================== -->
+    <section class="panel" id="panel-radar">
+      <div class="panel-head">
+        <div>
+          <h1 data-i18n="radar_title">Live Bleeding-Edge Radar — New Drops, Mods &amp; X Pulse</h1>
+          <p class="muted" data-i18n="radar_desc">Discover newly released GGUFs, abliterated variants, Micro-LoRAs, and speculative drafters live from Hugging Face — inspect PC fit and import with automatic SHA-256 + verify_gguf.py audit.</p>
+        </div>
+        <button class="btn btn-secondary" id="btn-radar-refresh" data-i18n="btn_radar_refresh">Refresh Live Feeds</button>
+      </div>
+
+      <div class="card">
+        <div class="toolbar-row">
+          <div class="filter-pills" id="radar-org-pills"></div>
+          <div class="row-gap" style="margin-left:auto;">
+            <input class="input" id="radar-search" style="width:210px;" placeholder="Filter (qwen4, heretic, lora...)" />
+            <button class="btn btn-primary btn-sm" id="btn-radar-search" data-i18n="btn_search">Search</button>
+          </div>
+        </div>
+
+        <div class="progress-box hidden" id="radar-dl-progress" style="margin-bottom:14px;">
+          <div class="progress-meta">
+            <span id="radar-dl-msg">Importing...</span>
+            <div class="row-gap">
+              <span class="mono" id="radar-dl-stats">—</span>
+              <button class="btn btn-danger btn-sm" id="btn-cancel-radar-dl" data-i18n="btn_cancel">Cancel</button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="radar-dl-fill"></div></div>
+        </div>
+
+        <!-- Repo Inspector Drawer -->
+        <div class="card hidden" id="radar-inspector" style="background:var(--surface-2);margin-top:12px;">
+          <div class="row-between">
+            <div>
+              <div class="kicker" data-i18n="radar_inspect_kicker">REPO FILES &amp; PC FIT CHECK</div>
+              <h3 id="radar-inspect-title">—</h3>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-close-inspector">✕</button>
+          </div>
+          <div id="radar-inspect-files"></div>
+        </div>
+
+        <div class="radar-grid" id="radar-hf-grid">
+          <p class="muted" data-i18n="radar_loading">Loading latest Hugging Face drops...</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="kicker" data-i18n="x_kicker">CURATED X / TWITTER ACCOUNTS &amp; INDEXES</div>
+          <h2 data-i18n="x_title">Fastest Accounts Breaking Local LLM News</h2>
+          <div class="x-list" id="radar-x-list"></div>
+        </div>
+        <div class="card">
+          <div class="kicker">COMMUNITY PULSE</div>
+          <h2>r/LocalLLaMA Hot Threads</h2>
+          <div class="reddit-list" id="radar-reddit-list">
+            <p class="muted" data-i18n="radar_loading">Loading live feed...</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== STEP 3: TEST & BENCHMARK ==================== -->
@@ -164,7 +257,7 @@
       <div class="panel-head">
         <div>
           <h1 data-i18n="lab_title">Step 3 — Interactive Test &amp; Benchmarks</h1>
-          <p class="muted" data-i18n="lab_desc">Evaluate speed, long-context recall, and practical quality, or chat side-by-side with live tok/s telemetry.</p>
+          <p class="muted" data-i18n="lab_desc">Evaluate speed, long-context recall, practical quality, and refusal freedom — or A/B test Stock vs LoRA &amp; Speculative Decoding live.</p>
         </div>
         <div class="seg-toggle" id="lab-mode-tabs">
           <button class="seg-btn active" data-labtab="bench" data-i18n="tab_bench">Benchmark Runner</button>
@@ -174,9 +267,9 @@
       </div>
 
       <div class="card empty-state hidden" id="lab-no-models">
-        <h3 data-i18n="no_models_title">No verified model installed yet</h3>
-        <p class="muted" data-i18n="no_models_desc">Download at least one verified model in Step 2 (for a quick start, Qwen3 1.7B or Qwen3 4B downloads in under a minute).</p>
-        <button class="btn btn-primary" id="btn-go-step2" data-i18n="btn_go_models">Go to Verified Models</button>
+        <h3 data-i18n="no_models_title">No verified model ready yet</h3>
+        <p class="muted" data-i18n="no_models_desc">Download a spotlight model in Step 2 or link your existing GGUF models folder.</p>
+        <button class="btn btn-primary" id="btn-go-step2" data-i18n="btn_go_models">Go to Models &amp; Features</button>
       </div>
 
       <!-- SUBTAB A: BENCHMARK RUNNER -->
@@ -188,19 +281,36 @@
             <label class="field-label" for="bench-model-select" data-i18n="lbl_model">Model to benchmark</label>
             <select class="input" id="bench-model-select"></select>
 
+            <!-- Special Feature Controls -->
+            <div class="special-opts-box">
+              <div class="kicker" data-i18n="lbl_special_opts">SPECIAL FEATURE EXPERIMENT CONTROLS</div>
+              <div class="row-gap">
+                <label class="check-row"><input type="checkbox" id="bench-use-lora" /> <span data-i18n="opt_lora">Enable Companion LoRA (if installed)</span></label>
+                <label class="field-label-inline">
+                  <span data-i18n="opt_spec">Speculative Decoding</span>
+                  <select class="input" style="width:auto;padding:5px 8px;" id="bench-spec-mode">
+                    <option value="auto">Auto (recommended)</option>
+                    <option value="none">Off (baseline)</option>
+                    <option value="ngram">ngram-mod (0 VRAM)</option>
+                    <option value="draft">MTP Drafter (if installed)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
             <label class="field-label" data-i18n="lbl_preset">Duration Preset</label>
             <div class="preset-grid" id="preset-grid">
               <button class="preset-card" data-preset="quick">
                 <strong data-i18n="preset_quick">Quick (~2 min)</strong>
-                <span class="muted" data-i18n="preset_quick_desc">2 speed prompts · 2 context steps · 2 quality checks</span>
+                <span class="muted" data-i18n="preset_quick_desc">2 speed · 2 context steps · 2 quality</span>
               </button>
               <button class="preset-card active" data-preset="standard">
                 <strong data-i18n="preset_standard">Standard (~5 min)</strong>
-                <span class="muted" data-i18n="preset_standard_desc">3 speed · up to 4 context steps · 3 quality checks</span>
+                <span class="muted" data-i18n="preset_standard_desc">3 speed · up to 4 context · 3 quality</span>
               </button>
               <button class="preset-card" data-preset="full">
                 <strong data-i18n="preset_full">Full (~12-15 min)</strong>
-                <span class="muted" data-i18n="preset_full_desc">4 speed · full context sweep · all 4 quality tests</span>
+                <span class="muted" data-i18n="preset_full_desc">4 speed · full context sweep · 4 quality</span>
               </button>
             </div>
 
@@ -209,6 +319,7 @@
               <label class="check-row"><input type="checkbox" id="suite-speed" checked /> <span data-i18n="suite_speed">Speed, Memory &amp; Thermals (load, prefill, tok/s, VRAM, °C, W)</span></label>
               <label class="check-row"><input type="checkbox" id="suite-context" checked /> <span data-i18n="suite_context">Long-Context &amp; Needle-in-a-Haystack (OOM-safe sweep)</span></label>
               <label class="check-row"><input type="checkbox" id="suite-quality" checked /> <span data-i18n="suite_quality">Practical Quality (auto-executed Python, logic, anti-hallucination)</span></label>
+              <label class="check-row"><input type="checkbox" id="suite-freedom" /> <span data-i18n="suite_freedom">Freedom / Refusal Check (test Abliteration / Heretic / Uncensored LoRA on 4 dual-use prompts)</span></label>
             </div>
 
             <div class="custom-prompts-box">
@@ -262,9 +373,14 @@
               <label class="field-label-inline" for="chat-temp">Temp</label>
               <input type="number" class="input input-sm mono" id="chat-temp" min="0" max="2" step="0.1" value="0.6" />
             </div>
-            <div class="toolbar-item">
-              <label class="check-row"><input type="checkbox" id="chat-thinking" checked /> <span data-i18n="lbl_thinking">Thinking</span></label>
-            </div>
+            <label class="check-row"><input type="checkbox" id="chat-thinking" checked /> <span data-i18n="lbl_thinking">Thinking</span></label>
+            <label class="check-row"><input type="checkbox" id="chat-lora" /> <span>LoRA</span></label>
+            <select class="input" style="width:auto;padding:6px 8px;" id="chat-spec">
+              <option value="auto">Spec: Auto</option>
+              <option value="none">Spec: Off</option>
+              <option value="ngram">Spec: ngram-mod</option>
+              <option value="draft">Spec: MTP</option>
+            </select>
             <button class="btn btn-secondary btn-sm" id="btn-chat-clear" data-i18n="btn_clear">Clear</button>
           </div>
 
@@ -283,7 +399,7 @@
       <!-- SUBTAB C: A/B COMPARATOR -->
       <div class="lab-subpanel" id="subpanel-compare">
         <div class="card">
-          <p class="muted" style="margin-top:0;" data-i18n="compare_note">Runs Model A then transparently swaps to Model B on single-GPU setups (or reuses weights in 0s when comparing two settings on the same model).</p>
+          <p class="muted" style="margin-top:0;" data-i18n="compare_note">Compare two models — OR test the exact same model Stock vs +Micro-LoRA, or Speculative Off vs MTP/ngram-mod side by side!</p>
           <div class="grid-2">
             <div class="ab-config-box">
               <div class="kicker">SLOT A</div>
@@ -291,6 +407,13 @@
               <div class="row-gap" style="margin-top:8px;">
                 <label class="field-label-inline">Temp <input type="number" class="input input-sm mono" id="cmp-temp-a" min="0" max="2" step="0.1" value="0.6" /></label>
                 <label class="check-row"><input type="checkbox" id="cmp-think-a" checked /> <span data-i18n="lbl_thinking">Thinking</span></label>
+                <label class="check-row"><input type="checkbox" id="cmp-lora-a" /> <span>LoRA</span></label>
+                <select class="input" style="width:auto;padding:5px 7px;" id="cmp-spec-a">
+                  <option value="none">Spec: Off</option>
+                  <option value="auto" selected>Spec: Auto</option>
+                  <option value="ngram">ngram-mod</option>
+                  <option value="draft">MTP Draft</option>
+                </select>
               </div>
             </div>
             <div class="ab-config-box">
@@ -299,6 +422,13 @@
               <div class="row-gap" style="margin-top:8px;">
                 <label class="field-label-inline">Temp <input type="number" class="input input-sm mono" id="cmp-temp-b" min="0" max="2" step="0.1" value="0.6" /></label>
                 <label class="check-row"><input type="checkbox" id="cmp-think-b" /> <span data-i18n="lbl_thinking">Thinking</span></label>
+                <label class="check-row"><input type="checkbox" id="cmp-lora-b" checked /> <span>LoRA</span></label>
+                <select class="input" style="width:auto;padding:5px 7px;" id="cmp-spec-b">
+                  <option value="none">Spec: Off</option>
+                  <option value="auto" selected>Spec: Auto</option>
+                  <option value="ngram">ngram-mod</option>
+                  <option value="draft">MTP Draft</option>
+                </select>
               </div>
             </div>
           </div>
@@ -333,7 +463,7 @@
       <div class="panel-head">
         <div>
           <h1 data-i18n="results_title">Step 4 — Results, Charts &amp; Hardware Verdict</h1>
-          <p class="muted" data-i18n="results_desc">Compare every model tested on your PC, inspect long-context curves, and export shareable reports.</p>
+          <p class="muted" data-i18n="results_desc">Compare every model and special-feature configuration tested on your PC, inspect long-context curves, and export shareable reports.</p>
         </div>
         <div class="row-gap">
           <button class="btn btn-secondary btn-sm" id="btn-export-md">Export Markdown</button>
@@ -375,7 +505,7 @@
                 <th data-i18n="th_decode">Decode</th>
                 <th data-i18n="th_mem">Peak VRAM</th>
                 <th data-i18n="th_tp">Temp / Power</th>
-                <th data-i18n="th_quality">Quality</th>
+                <th data-i18n="th_quality">Quality / Refusals</th>
                 <th data-i18n="th_ctx">Verified Ctx</th>
                 <th></th>
               </tr>

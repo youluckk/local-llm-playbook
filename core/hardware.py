@@ -442,6 +442,11 @@ def compute_safe_launch_plan(
     is_moe: bool = False,
     architecture: str = "",
     requested_ctx: int | None = None,
+    lora_path: str | None = None,
+    lora_scale: float = 1.0,
+    spec_mode: str = "none",
+    draft_path: str | None = None,
+    extra_engine_args: list[str] | None = None,
 ) -> dict[str, Any]:
     """
     Compute safe, OOM-protected llama-server flags for a given model + machine.
@@ -464,9 +469,12 @@ def compute_safe_launch_plan(
     ram_total_mib = ram.get("total_mib", 8192)
     threads = max(2, min(16, cpu.get("physical_cores", 4)))
 
-    # Conservative KV cost estimate per 1K tokens at Q8_0 (hybrid Mamba/MoE uses much less!)
+    # Conservative KV cost estimate per 1K tokens at Q8_0 (hybrid Mamba/MoE & sliding-window use much less!)
     is_hybrid_ssm = "nemotron" in architecture.lower()
-    kv_mib_per_1k_q8 = 12 if is_hybrid_ssm else (48 if weight_mib < 5500 else (85 if weight_mib < 11000 else 120))
+    is_sliding_window = "glimmer" in architecture.lower() or "gemma" in architecture.lower()
+    kv_mib_per_1k_q8 = (
+        12 if is_hybrid_ssm else (18 if is_sliding_window else (48 if weight_mib < 5500 else (85 if weight_mib < 11000 else 120)))
+    )
 
     args: list[str] = ["-np", "1", "-fa", "on", "--jinja"]
     kv_quant = "q8_0"
@@ -489,13 +497,14 @@ def compute_safe_launch_plan(
         est_mem = weight_mib + int((ctx / 1024) * kv_mib_per_1k_q8) + 600
     else:
         # GPU (CUDA, Metal, Vulkan)
-        safety_margin = 900 if backend == "cuda" else 1536
+        safety_margin = 700 if (backend == "cuda" and (is_sliding_window or is_hybrid_ssm)) else (900 if backend == "cuda" else 1536)
         usable_vram = max(1024, vram_total_mib - safety_margin)
+        fit_overhead = 512 if (is_sliding_window or is_hybrid_ssm) else 1024
 
-        if weight_mib + 1024 <= usable_vram:
+        if weight_mib + fit_overhead <= usable_vram:
             # 100% fits in GPU VRAM / Apple Silicon working set
             fit = "fits_gpu"
-            headroom = usable_vram - weight_mib - 700
+            headroom = usable_vram - weight_mib - (400 if is_sliding_window else 700)
             # Choose KV quantization based on headroom
             if headroom >= 3500:
                 kv_quant = "q8_0"
@@ -558,6 +567,20 @@ def compute_safe_launch_plan(
             args += ["-ngl", "0", "-t", str(threads), "-c", str(ctx), "-ctk", "q4_0", "-ctv", "q4_0"]
             est_mem = weight_mib + 1024
 
+    # Optional special features: LoRA adapter, speculative decoding (ngram-mod or MTP drafter), and model-specific flags
+    active_features: list[str] = []
+    if lora_path:
+        args += ["--lora-scaled", f"{lora_path}:{lora_scale}"]
+        active_features.append(f"lora:{lora_scale}")
+    if spec_mode == "ngram":
+        args += ["--spec-type", "ngram-mod"]
+        active_features.append("spec:ngram-mod")
+    elif spec_mode == "draft" and draft_path:
+        args += ["-md", draft_path, "-ngld", "99" if backend != "cpu" else "0"]
+        active_features.append("spec:mtp-draft")
+    if extra_engine_args:
+        args += list(extra_engine_args)
+
     # Build progressive context test ladder for Long-Context Needle-in-a-Haystack
     ladder_candidates = [4096, 8192, 16384, 32768, 65536, 98304]
     steps = [s for s in ladder_candidates if s <= max_ctx]
@@ -574,6 +597,7 @@ def compute_safe_launch_plan(
         "context_steps": steps,
         "kv_quant": kv_quant,
         "estimated_mem_mib": est_mem,
+        "active_features": active_features,
         "args": args,
     }
 

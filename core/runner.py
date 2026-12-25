@@ -44,6 +44,8 @@ class EngineRunner:
         self.active_model_id: str | None = None
         self.active_model_name: str | None = None
         self.active_ctx: int | None = None
+        self.active_signature: tuple[Any, ...] | None = None
+        self.active_features: list[str] = []
         self.active_cmd: list[str] = []
         self.last_load_s: float | None = None
         self.last_activity = time.monotonic()
@@ -80,6 +82,8 @@ class EngineRunner:
         self.active_model_id = None
         self.active_model_name = None
         self.active_ctx = None
+        self.active_signature = None
+        self.active_features = []
         self.active_cmd = []
 
     def unload(self) -> dict[str, Any]:
@@ -127,14 +131,32 @@ class EngineRunner:
         model_record: dict[str, Any],
         hw: dict[str, Any],
         ctx_override: int | None = None,
+        use_lora: bool = False,
+        lora_scale: float | None = None,
+        spec_mode: str = "auto",
         timeout_s: int = 180,
     ) -> dict[str, Any]:
-        """Start (or reuse) llama-server for a verified model_record with safe hardware-tuned flags."""
+        """Start (or reuse) llama-server for a verified model_record with optional LoRA and speculative decoding."""
         engine = detect_llama_server(self.root_dir)
         if not engine["installed"]:
             raise FileNotFoundError(
                 "llama-server is not installed yet. Run Setup in Step 1 or `python3 playbook.py setup`."
             )
+
+        lora_rec = model_record.get("lora_resolved") if use_lora else None
+        lora_path = lora_rec["local_path"] if lora_rec else None
+        eff_lora_scale = float(lora_scale if lora_scale is not None else (lora_rec.get("default_scale", 1.0) if lora_rec else 1.0))
+
+        drafter_rec = model_record.get("drafter_resolved")
+        eff_spec = spec_mode
+        if eff_spec == "auto":
+            if drafter_rec:
+                eff_spec = "draft"
+            else:
+                eff_spec = model_record.get("default_spec_mode", "none")
+        draft_path = drafter_rec["local_path"] if (eff_spec == "draft" and drafter_rec) else None
+        if eff_spec == "draft" and not draft_path:
+            eff_spec = "none"
 
         plan = compute_safe_launch_plan(
             hw,
@@ -143,14 +165,19 @@ class EngineRunner:
             is_moe=bool(model_record.get("is_moe")),
             architecture=model_record.get("architecture") or "",
             requested_ctx=ctx_override,
+            lora_path=lora_path,
+            lora_scale=eff_lora_scale,
+            spec_mode=eff_spec,
+            draft_path=draft_path,
+            extra_engine_args=model_record.get("extra_engine_args"),
         )
         target_ctx = plan["active_ctx"]
+        sig = (model_record["id"], target_ctx, lora_path, eff_lora_scale if lora_path else None, eff_spec, draft_path)
 
         with self._lock:
             self.last_activity = time.monotonic()
             if (
-                self.active_model_id == model_record["id"]
-                and self.active_ctx == target_ctx
+                self.active_signature == sig
                 and self._proc is not None
                 and self._proc.poll() is None
             ):
@@ -158,6 +185,7 @@ class EngineRunner:
                     "model_id": self.active_model_id,
                     "model_name": self.active_model_name,
                     "ctx": self.active_ctx,
+                    "active_features": list(self.active_features),
                     "load_s": 0.0,
                     "reused": True,
                     "plan": plan,
@@ -195,6 +223,8 @@ class EngineRunner:
             self.active_model_id = model_record["id"]
             self.active_model_name = model_record["name"]
             self.active_ctx = target_ctx
+            self.active_signature = sig
+            self.active_features = list(plan.get("active_features") or [])
             self.active_cmd = cmd
             self.last_load_s = load_s
             self.last_activity = time.monotonic()
@@ -202,6 +232,7 @@ class EngineRunner:
                 "model_id": self.active_model_id,
                 "model_name": self.active_model_name,
                 "ctx": self.active_ctx,
+                "active_features": list(self.active_features),
                 "load_s": load_s,
                 "reused": False,
                 "plan": plan,

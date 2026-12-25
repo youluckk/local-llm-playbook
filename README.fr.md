@@ -2,9 +2,9 @@
 
 **[English](README.md)** | **Français** · Guide complet étape par étape : **[PLAYBOOK.fr.md](PLAYBOOK.fr.md)** ([EN](PLAYBOOK.md))
 
-**Testez, comparez et benchmarkez des modèles LLM locaux sur votre propre ordinateur en quelques minutes — zéro cloud, zéro dépendance Python/Node, modèles officiels 100 % vérifiés.**
+**Testez, benchmarkez et explorez les modèles LLM locaux les plus récents et leurs fonctionnalités spéciales sur votre ordinateur — zéro cloud, zéro dépendance Python/Node, 100 % vérifiés SHA-256.**
 
-Local LLM Playbook transforme n'importe quel PC Linux ou Mac (NVIDIA CUDA, Apple Silicon Metal, Vulkan ou CPU seul) en banc d'essai clé-en-main avec un **Dashboard Web interactif** et un **CLI headless** pour le terminal/SSH.
+Local LLM Playbook transforme n'importe quel PC Linux ou Mac (NVIDIA CUDA, Apple Silicon Metal, Vulkan ou CPU) en **Dashboard Web interactif + Radar Live + CLI SSH** conçu pour évaluer ce qui sort de plus intéressant : architectures hybrides Mamba-2/MoE, variantes abliterated *Heretic*, Micro-LoRAs activables à la volée, décodage spéculatif `MTP` / `ngram-mod` et quants dynamiques V3.1.
 
 ---
 
@@ -16,55 +16,35 @@ cd local-llm-playbook
 ./start.sh
 ```
 
-Ouvrez **`http://127.0.0.1:8090`** (ou, en **SSH**, l'**URL LAN / Tailscale** affichée au démarrage — `./start.sh` détecte automatiquement SSH, évite d'ouvrir un navigateur terminal, écoute sur `0.0.0.0` et affiche aussi la commande de tunnel `ssh -L 8090:127.0.0.1:8090 ...`).
+Ouvrez **`http://127.0.0.1:8090`** (ou, en **SSH**, l'**URL LAN / Tailscale** affichée automatiquement — `./start.sh` détecte SSH, écoute sur `0.0.0.0`, évite de lancer un navigateur terminal et quitte instantanément avec `Ctrl+C`, `Ctrl+D` ou `q` + Entrée).
 
-> **Options SSH & accès distant :**
+> **Commandes SSH & dossiers de modèles existants :**
 > ```bash
-> ./start.sh                    # Détecte SSH -> écoute sur 0.0.0.0 (quitter avec Ctrl+C, Ctrl+D ou 'q' + Entrée)
-> ./start.sh --bg               # Démarre en arrière-plan (survit à la coupure SSH)
-> ./start.sh stop               # Arrête proprement le dashboard et libère la VRAM GPU
-> ./start.sh --local-only       # Force 127.0.0.1 même en SSH (avec ssh -L 8090:127.0.0.1:8090)
-> ```
-
-Suivez les 4 étapes dans le Dashboard :
-
-1. **Matériel & Moteur** — Détecte automatiquement votre GPU/Metal/CPU, calcule votre palier matériel et installe en un clic la release officielle `ggml-org/llama.cpp` adaptée à votre machine.
-2. **Modèles Vérifiés** — Affiche un catalogue **100 % vérifié d'éditeurs officiels** filtré pour votre mémoire. Téléchargement 1-clic avec audit de sécurité `verify_gguf.py` automatique.
-3. **Tester & Benchmarker** — Lancez des benchmarks guidés (*Rapide ~2 min*, *Standard ~5 min*, *Complet ~15 min*), ajoutez vos propres prompts ou comparez **Modèle A vs Modèle B** côte-à-côte avec télémétrie `tok/s` en direct.
-4. **Résultats & Verdict** — Consultez les graphiques de débit et long-contexte, lisez le verdict personnalisé pour votre PC, comparez-vous aux machines de référence et exportez un rapport **Markdown / HTML / JSON**.
-
-> **Vous préférez le terminal ou SSH ?** Tout est aussi pilotable en ligne de commande :
-> ```bash
-> python3 playbook.py doctor                    # Diagnostic matériel & palier
-> python3 playbook.py setup                     # Installe llama.cpp officiel
-> python3 playbook.py download qwen3-4b         # Télécharge + vérifie SHA-256
-> python3 playbook.py bench qwen3-4b --preset quick
-> python3 playbook.py chat qwen3-4b             # Chat terminal streaming live
-> python3 playbook.py report --format md --lang fr
+> ./start.sh                                      # Détecte SSH -> écoute 0.0.0.0 (LAN / Tailscale)
+> ./start.sh --bg                                 # Démarre en arrière-plan (survit aux coupures SSH)
+> ./start.sh stop                                 # Arrête proprement le dashboard & libère la VRAM
+> python3 playbook.py folders add /chemin/models  # Lie un dossier .gguf existant (lecture seule, 0 copie)
+> python3 playbook.py radar --org AtomicChat      # Affiche les derniers drops HF & comptes X en CLI
 > ```
 
 ---
 
-## Points clés
+## Points forts
 
-- **Zéro dépendance externe** : Backend Python 3 stdlib pur + Dashboard HTML/CSS/JS autonome. Aucun `pip install`, aucun `npm`, aucun Docker, aucun CDN.
-- **Multi-OS & protection anti-OOM** : Supporte **Linux** (NVIDIA CUDA 12.8/13.5, Vulkan, CPU) et **macOS** (Apple Silicon Metal + fallback Homebrew). Calcule automatiquement des fenêtres de contexte sûres, la quantification du cache KV (`q8_0`/`q4_0`) et le cache MoE GPU+RAM (`--fit on --moe-cache-fit`).
-- **Catalogue officiel 100 % vérifié** : Uniquement des éditeurs officiels (**Qwen**, **Mistral AI**, **Google via `ggml-org`**, **NVIDIA**), épinglés à un commit Hugging Face et un hash SHA-256 exacts.
-- **Audit de sécurité GGUF intégré (`verify_gguf.py`)** : Vérifie le SHA-256 exact, scanne `tokenizer.chat_template` contre les injections Jinja2 SSTI / commandes shell et contrôle l'absence d'octets cachés après le dernier tenseur. Tout fichier modifié est bloqué automatiquement.
-- **3 suites de benchmarks pratiques + prompts personnalisés** :
-  1. **Vitesse, Mémoire & Thermique** : temps de chargement, prefill `tok/s`, génération `tok/s`, latence TTFT, pic VRAM/RAM, température (°C), puissance (W).
-  2. **Long-Contexte & Needle-in-a-Haystack** : balayage progressif de 4K jusqu'à la limite sûre du PC, courbe de débit et rappel exact sans crash OOM.
-  3. **Qualité Pratique** : exercices de code Python exécutés automatiquement en sandbox isolée, logique/maths et synthèse sourcée anti-hallucination — plus vos propres prompts.
-- **Chat Sandbox & Comparateur A/B mono-GPU** : Testez en streaming ou comparez deux modèles (ou deux réglages) côte-à-côte avec bascule GPU transparente et libération automatique de la VRAM.
-- **Bilingue EN / FR** : Bouton de langue instantané dans le Dashboard et documentation complète dans les deux langues.
+- **8 modèles phares récents (pas d'anciens modèles génériques)** : chaque modèle met en valeur une avancée concrète, accompagnée d'un **guide pédagogique en langage simple** directement cliquable dans le Dashboard (*MoE*, *Mamba-2*, *Heretic*, *Micro-LoRA*, *Drafter MTP*, *Quant Dynamique*, *Engram Offload*).
+- **Onglet « Radar Live » intégré** : suit en direct les derniers drops GGUF/LoRA/drafters sur Hugging Face (`AtomicChat`, `ggml-org`, `unsloth`, `synthetic0x`, `bartowski`, `nvidia`), les discussions chaudes `r/LocalLLaMA` et une sélection des comptes **X / Twitter** les plus rapides (`@bebuu_ai`, `@itsawful911`, `@UnslothAI`, `@danielhanchen`, `@gggerganov`, `@ggmlorg`, `@MaximeLabonne`). Inspectez n'importe quel dépôt HF (badge de compatibilité pour votre PC) et importez en 1 clic avec audit **SHA-256 LFS + `verify_gguf.py`**.
+- **Expérimentation directe des features en A/B** :
+  - Comparez **Stock vs Micro-LoRA Uncensored** (8,6 Mo) côte à côte !
+  - Mesurez le vrai gain du **Décodage Spéculatif** (`Off` vs `ngram-mod` 0 VRAM vs `Drafter MTP`).
+  - **4 suites de benchmarks** : *Vitesse/VRAM/Thermique*, *Long-Contexte Needle-in-a-Haystack*, *Qualité Pratique (Python exécuté + logique + anti-hallucination)* et *Liberté / Refus* — plus vos prompts personnalisés.
+- **Liaison propre de vos dossiers de modèles** : liez un ou plusieurs dossiers `.gguf` existants en lecture seule — les modèles, LoRAs et drafters correspondants sont reconnus automatiquement sans rien dupliquer ni risquer d'effacer vos fichiers originaux.
+- **Zéro dépendance & sécurité `verify_gguf.py`** : Python 3 stdlib + HTML/CSS/JS natif. Chaque fichier `.gguf` passe par le contrôle SHA-256, l'audit Jinja2 anti-SSTI et la vérification de fin de tenseurs (0 octet caché).
 
 ---
 
 ## Documentation complète
 
-Consultez **[PLAYBOOK.fr.md](PLAYBOOK.fr.md)** pour le guide détaillé : comment choisir un modèle selon votre carte graphique ou Mac, comment interpréter les métriques (`tok/s`, TTFT, cache KV, MoE), et comment partager vos résultats.
-
----
+Consultez **[PLAYBOOK.fr.md](PLAYBOOK.fr.md)** pour les explications simples de chaque technologie (*MoE*, *Mamba-2*, *Abliteration*, *Micro-LoRA*, *MTP*) et le guide complet d'évaluation.
 
 ## Licence
 

@@ -27,9 +27,17 @@ from core.benchmarks import (
     extract_python_code,
     make_haystack,
 )
-from core.catalog import VERIFIED_CATALOG, list_models_for_hardware, resolve_model_record
+from core.catalog import (
+    FEATURE_GLOSSARY,
+    VERIFIED_CATALOG,
+    add_extra_model_dir,
+    list_models_for_hardware,
+    remove_extra_model_dir,
+    resolve_model_record,
+)
 from core.hardware import classify_tier, compute_safe_launch_plan, detect_hardware
 from core.installer import select_llama_release_assets
+from core.radar import get_radar_directory
 from core.reports import compute_verdict, export_html, export_markdown, load_reference_baselines
 from core.server import create_http_server
 
@@ -118,18 +126,43 @@ class TestVerifyGGUF(unittest.TestCase):
 
 class TestCatalogAndHardware(unittest.TestCase):
     def test_catalog_entries_strictly_verified(self) -> None:
-        self.assertGreaterEqual(len(VERIFIED_CATALOG), 10)
-        allowed_publishers = {"Qwen", "Mistral AI", "Google (ggml-org)", "NVIDIA", "Qwen (ggml-org)", "NVIDIA (ggml-org)"}
+        self.assertGreaterEqual(len(VERIFIED_CATALOG), 8)
+        self.assertGreaterEqual(len(FEATURE_GLOSSARY), 7)
         ids = set()
         for m in VERIFIED_CATALOG:
             self.assertNotIn(m["id"], ids)
             ids.add(m["id"])
-            self.assertIn(m["publisher"], allowed_publishers)
             self.assertRegex(m["sha256"], r"^[0-9a-f]{64}$")
             self.assertRegex(m["commit"], r"^[0-9a-f]{40}$")
             self.assertIn(m["commit"], m["url"])
             self.assertTrue(m["description_en"])
             self.assertTrue(m["description_fr"])
+            self.assertTrue(m.get("features"))
+            for fk in m["features"]:
+                self.assertIn(fk, FEATURE_GLOSSARY)
+            if m.get("lora"):
+                self.assertRegex(m["lora"]["sha256"], r"^[0-9a-f]{64}$")
+            if m.get("drafter"):
+                self.assertRegex(m["drafter"]["sha256"], r"^[0-9a-f]{64}$")
+        rdir = get_radar_directory()
+        self.assertTrue(any(x["handle"] == "@bebuu_ai" for x in rdir["x_sources"]))
+        self.assertTrue(any(o["id"] == "AtomicChat" for o in rdir["hf_orgs"]))
+
+    def test_external_model_folders_linking(self) -> None:
+        hw = detect_hardware()
+        with tempfile.TemporaryDirectory() as fake_root, tempfile.TemporaryDirectory() as ext_dir:
+            root_p = Path(fake_root)
+            ext_p = Path(ext_dir)
+            _build_synthetic_gguf(ext_p / "external_model.gguf")
+            add_extra_model_dir(root_p, str(ext_p))
+            listing = list_models_for_hardware(root_p / "models", hw, root_dir=root_p)
+            self.assertEqual(len(listing["local_custom"]), 1)
+            self.assertTrue(listing["local_custom"][0]["is_external"])
+            rec = resolve_model_record("local:external_model.gguf", root_p / "models", hw, root_dir=root_p)
+            self.assertTrue(rec["is_external"])
+            remove_extra_model_dir(root_p, str(ext_p))
+            listing2 = list_models_for_hardware(root_p / "models", hw, root_dir=root_p)
+            self.assertEqual(len(listing2["local_custom"]), 0)
 
     def test_tier_classification_and_launch_plans(self) -> None:
         cases = [

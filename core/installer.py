@@ -305,83 +305,147 @@ def install_llama_cpp(
     return info
 
 
-def download_verified_model(
-    model_id: str,
+def _download_and_verify_single(
+    url: str,
+    filename: str,
+    expected_sha256: str | None,
+    expected_size: int | None,
     models_dir: Path,
-    progress_cb: Callable[[dict[str, Any]], None] | None = None,
+    emit: Callable[[dict[str, Any]], None],
     cancel_event: threading.Event | None = None,
 ) -> dict[str, Any]:
-    """Download a curated catalog model and enforce strict SHA-256 + verify_gguf security checks."""
-    if model_id not in CATALOG_BY_ID:
-        raise KeyError(f"Unknown verified catalog model: {model_id}")
+    """Download one GGUF file into models_dir and enforce strict verify_gguf.py checks before promoting."""
+    import verify_gguf
+    from core.catalog import save_audit_cache_entry
 
-    entry = CATALOG_BY_ID[model_id]
-    emit = progress_cb or (lambda _: None)
     models_dir.mkdir(parents=True, exist_ok=True)
+    final_path = models_dir / os.path.basename(filename)
+    part_path = models_dir / (os.path.basename(filename) + ".part")
 
-    final_path = models_dir / entry["file"]
-    part_path = models_dir / (entry["file"] + ".part")
-
-    # If already on disk, just verify integrity
     if final_path.is_file():
-        emit({"phase": "verifying", "label": entry["file"], "message": "Model already exists; verifying SHA-256 & GGUF safety..."})
-        audit = verify_model_file(models_dir, final_path, expected_sha256=entry["sha256"], force=True)
+        emit({"phase": "verifying", "label": filename, "message": f"{filename} already exists; verifying SHA-256 & GGUF safety..."})
+        audit = verify_model_file(models_dir, final_path, expected_sha256=expected_sha256, force=True)
         if not audit.get("passed"):
-            raise PermissionError("Existing file failed security audit: " + "; ".join(audit.get("issues", [])))
-        emit({"phase": "done", "label": entry["file"], "audit": audit})
+            raise PermissionError(f"Existing file '{filename}' failed security audit: " + "; ".join(audit.get("issues", [])))
         return {"path": str(final_path), "audit": audit}
 
-    emit(
-        {
-            "phase": "downloading",
-            "label": entry["file"],
-            "message": f"Downloading {entry['name']} ({entry['size_bytes']/(1024**3):.2f} GiB) from {entry['repo']}...",
-        }
+    size_str = f" ({expected_size/(1024**3):.2f} GiB)" if expected_size and expected_size > 200 * 1024 * 1024 else (
+        f" ({expected_size/(1024**2):.1f} MiB)" if expected_size else ""
     )
+    emit({"phase": "downloading", "label": filename, "message": f"Downloading {filename}{size_str}..."})
     _download_file(
-        entry["url"],
+        url,
         part_path,
         progress_cb=emit,
         cancel_event=cancel_event,
-        label=entry["file"],
-        expected_total=entry["size_bytes"],
+        label=filename,
+        expected_total=expected_size,
     )
 
-    emit(
-        {
-            "phase": "verifying",
-            "label": entry["file"],
-            "message": "Running verify_gguf.py (SHA-256, Jinja2 SSTI, trailing bytes)...",
-        }
-    )
-    import verify_gguf
+    emit({"phase": "verifying", "label": filename, "message": f"Auditing {filename} with verify_gguf.py (SHA-256, Jinja2 SSTI, trailing bytes)..."})
 
     def _sha_prog(done: int, total: int) -> None:
         emit(
             {
                 "phase": "verifying",
-                "label": entry["file"],
+                "label": filename,
                 "percent": round((done / max(1, total)) * 100.0, 1),
-                "message": f"Verifying SHA-256 ({done/(1024**3):.2f}/{total/(1024**3):.2f} GiB)...",
+                "message": f"Verifying SHA-256 of {filename} ({done/(1024**2):.0f}/{total/(1024**2):.0f} MiB)...",
             }
         )
 
-    report = verify_gguf.audit_gguf_dict(str(part_path), expected_sha256=entry["sha256"], progress_cb=_sha_prog)
+    report = verify_gguf.audit_gguf_dict(str(part_path), expected_sha256=expected_sha256, progress_cb=_sha_prog)
     if not report["passed"]:
-        # Strict gate: never promote a modified or suspicious file!
         try:
             part_path.unlink()
         except OSError:
             pass
         issues = "; ".join(report.get("issues") or ["Verification failed"])
         raise PermissionError(
-            f"SECURITY BLOCK: '{entry['file']}' failed verify_gguf.py and was discarded. Details: {issues}"
+            f"SECURITY BLOCK: '{filename}' failed verify_gguf.py and was discarded. Details: {issues}"
         )
 
     part_path.replace(final_path)
-    from core.catalog import save_audit_cache_entry
-
-    save_audit_cache_entry(models_dir, entry["file"], final_path, report)
-    audit = verify_model_file(models_dir, final_path, expected_sha256=entry["sha256"], force=False)
-    emit({"phase": "done", "label": entry["file"], "audit": audit, "message": f"{entry['name']} verified & ready!"})
+    save_audit_cache_entry(models_dir, final_path.name, final_path, report)
+    audit = verify_model_file(models_dir, final_path, expected_sha256=expected_sha256, force=False)
     return {"path": str(final_path), "audit": audit}
+
+
+def download_verified_model(
+    model_id: str,
+    models_dir: Path,
+    addon: str | None = None,
+    progress_cb: Callable[[dict[str, Any]], None] | None = None,
+    cancel_event: threading.Event | None = None,
+) -> dict[str, Any]:
+    """Download a curated catalog model (including multi-shard files) or optional addon ('lora' | 'drafter')."""
+    if model_id not in CATALOG_BY_ID:
+        raise KeyError(f"Unknown verified catalog model: {model_id}")
+
+    entry = CATALOG_BY_ID[model_id]
+    emit = progress_cb or (lambda _: None)
+
+    if addon in ("lora", "drafter"):
+        sub = entry.get(addon)
+        if not sub:
+            raise ValueError(f"Model '{model_id}' does not define a '{addon}' addon.")
+        res = _download_and_verify_single(
+            sub["url"], sub["file"], sub["sha256"], sub.get("size_bytes"), models_dir, emit, cancel_event
+        )
+        emit({"phase": "done", "label": sub["file"], "audit": res["audit"], "message": f"{sub['name']} verified & ready!"})
+        return res
+
+    res = _download_and_verify_single(
+        entry["url"], entry["file"], entry["sha256"], entry.get("size_bytes"), models_dir, emit, cancel_event
+    )
+    for ef in entry.get("extra_files") or []:
+        _download_and_verify_single(
+            ef["url"], ef["file"], ef["sha256"], ef.get("size_bytes"), models_dir, emit, cancel_event
+        )
+    emit({"phase": "done", "label": entry["file"], "audit": res["audit"], "message": f"{entry['name']} verified & ready!"})
+    return res
+
+
+def download_hf_radar_file(
+    repo: str,
+    file_path_in_repo: str,
+    models_dir: Path,
+    commit: str | None = None,
+    expected_sha256: str | None = None,
+    expected_size: int | None = None,
+    progress_cb: Callable[[dict[str, Any]], None] | None = None,
+    cancel_event: threading.Event | None = None,
+) -> dict[str, Any]:
+    """Download any GGUF discovered via Live Radar, auto-fetching official HF LFS SHA-256 + verify_gguf.py gate."""
+    emit = progress_cb or (lambda _: None)
+    clean_repo = repo.strip().strip("/")
+    clean_file = file_path_in_repo.strip().lstrip("/")
+    if not clean_file.endswith(".gguf"):
+        raise ValueError("Only .gguf files can be imported.")
+
+    # Always resolve exact commit & official LFS SHA-256 from Hugging Face API if not provided
+    if not commit or not expected_sha256:
+        emit({"phase": "fetching_release", "message": f"Fetching official LFS SHA-256 from {clean_repo}..."})
+        req = urllib.request.Request(f"https://huggingface.co/api/models/{clean_repo}", headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            info = json.loads(r.read().decode("utf-8"))
+        commit = commit or info.get("sha") or "main"
+        subdir = os.path.dirname(clean_file)
+        tree_url = f"https://huggingface.co/api/models/{clean_repo}/tree/{commit}" + (f"/{subdir}" if subdir else "")
+        req2 = urllib.request.Request(tree_url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req2, timeout=20) as r2:
+            tree = json.loads(r2.read().decode("utf-8"))
+        match = next((e for e in tree if e.get("path") == clean_file), None)
+        if not match:
+            raise FileNotFoundError(f"File '{clean_file}' not found in {clean_repo}@{commit[:10]}")
+        lfs = match.get("lfs") or {}
+        expected_sha256 = expected_sha256 or lfs.get("oid")
+        expected_size = expected_size or lfs.get("size") or match.get("size")
+
+    url = f"https://huggingface.co/{clean_repo}/resolve/{commit}/{clean_file}"
+    local_name = os.path.basename(clean_file)
+    res = _download_and_verify_single(
+        url, local_name, expected_sha256, expected_size, models_dir, emit, cancel_event
+    )
+    emit({"phase": "done", "label": local_name, "audit": res["audit"], "message": f"Imported & verified {local_name}!"})
+    return res

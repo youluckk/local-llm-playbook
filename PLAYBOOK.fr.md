@@ -1,63 +1,33 @@
-# Le Playbook d'Évaluation de Modèles LLM Locaux
+# Le Playbook LLM Local Bleeding-Edge
 
 **[English](PLAYBOOK.md)** | **Français**
 
-Ce playbook vous guide étape par étape pour tester, comparer et benchmarker des modèles d'IA locaux sur votre propre ordinateur de manière simple, fiable et sécurisée — que vous soyez sur un portable sans GPU, une station NVIDIA 8–24 Go ou un Mac Apple Silicon.
+Ce guide explique simplement les technologies modernes des modèles locaux récents et comment les tester, les comparer et les benchmarker en sécurité sur votre propre PC.
 
 ---
 
-## Étape 1 — Comprendre son palier matériel
+## Guide simple des fonctionnalités spéciales
 
-Les performances d'un LLM local dépendent avant tout de deux facteurs : la **capacité mémoire** (ce qui tient en VRAM/RAM) et la **bande passante mémoire** (vitesse de génération en `tok/s`) :
+Pourquoi les modèles récents tournent-ils beaucoup plus vite et tiennent-ils dans beaucoup moins de VRAM qu'avant ? Voici les 7 innovations clés que vous pouvez expérimenter directement dans le Playbook :
 
-| Palier matériel | Machines typiques | Modèles recommandés pour démarrer | Attentes réalistes |
-|---|---|---|---|
-| **CPU / Entrée** | Portables CPU (16 Go RAM) ou GPU 4–6 Go | `qwen3-1.7b`, `ministral-3-3b`, `qwen3-4b`, `nemotron-3-nano-4b` | 8–25 tok/s sur CPU, 40–100+ tok/s sur petit GPU |
-| **GPU 8 Go** | RTX 3060 / 4060 8 Go, Mac 8–12 Go | `qwen3-4b`, `gemma-3-4b`, `qwen3-8b`, `ministral-3-8b` | 40–90 tok/s, contexte sûr 8K–16K |
-| **Intermédiaire (12–16 Go)** | RTX 3060 12 Go, RTX 4070 / 4070 SUPER 12 Go, RTX 4060 Ti 16 Go, Mac 16–24 Go | `qwen3-8b`, `gemma-3-12b`, `ministral-3-14b`, `qwen3-14b`, + MoE hybrides (`gemma-4-26b-a4b`, `nemotron-3.5-30b-a3b`) | 45–100+ tok/s, contexte 16K–64K+ (jusqu'à 100K+ sur hybride Mamba/MoE) |
-| **Haut de gamme (24 Go+)** | RTX 3090 / 4090 / 5090, Mac Apple Silicon 32–128 Go | `qwen3-coder-30b-a3b`, `nemotron-3.5-30b-a3b`, `gemma-4-26b-a4b`, `gemma-3-27b` | 60–150+ tok/s, contexte vérifié 32K–128K |
-
-Lancez `python3 playbook.py doctor` ou ouvrez l'**Étape 1** du Dashboard (`./start.sh`) pour détecter automatiquement votre palier exact.
-
----
-
-## Étape 2 — Choisir & vérifier ses modèles en sécurité
-
-N'exécutez jamais un fichier `.gguf` non vérifié trouvé sur internet. Des fichiers piégés peuvent dissimuler un payload après les tenseurs ou exploiter une faille Jinja2 SSTI dans `tokenizer.chat_template`.
-
-Local LLM Playbook sécurise tout par défaut :
-1. **Catalogue d'éditeurs officiels uniquement** : chaque modèle de l'Étape 2 provient de **Qwen**, **Mistral AI**, **NVIDIA** ou **`ggml-org`** (l'organisation officielle `llama.cpp`), épinglé à un commit précis.
-2. **Contrôle automatique `verify_gguf.py`** : après chaque téléchargement (et avant de charger tout `.gguf` local déposé dans `models/`), l'auditeur vérifie :
-   - Le hash **SHA-256** exact
-   - La structure binaire GGUF v2/v3
-   - L'absence de motifs SSTI, d'appels shell, d'URLs ou de blobs suspects dans `tokenizer.chat_template`
-   - Exactement **0 octet caché** après le dernier tenseur
-
-Vous pouvez aussi auditer manuellement un fichier :
-```bash
-python3 verify_gguf.py models/mon_modele.gguf --show-template
-```
+1. **Mixture-of-Experts (`MoE`, ex. `30B-A3B`, `26B-A4B`)** : au lieu d'activer 30 milliards de paramètres à chaque mot, le modèle ne réveille que ~3–4 milliards d'experts spécialisés. On obtient l'intelligence d'un gros modèle à la vitesse d'un petit — et `--moe-cache-fit` dans `llama.cpp` garde les experts chauds en VRAM GPU tout en utilisant la RAM système pour le reste.
+2. **Hybride Mamba-2 / SSM (`Nemotron Cascade-3`, `Nemotron 3 Nano`)** : sur un Transformer classique, la mémoire explose quand le texte s'allonge. Un hybride Mamba-2 remplace la majorité des couches d'attention par des couches linéaires (ex. seulement 6 couches d'attention sur 52 !), permettant d'atteindre **64K–128K de contexte** avec un cache KV minuscule.
+3. **Abliteration / Heretic (`Nemotron Cascade-3 Heretic`)** : supprime chirurgicalement les faux refus directement dans les poids du modèle. Les prompts techniques (lab CTF, cybersécurité, locksport, fiction sombre) reçoivent des réponses directes sans moralisation et avec **0 % de pénalité de vitesse**.
+4. **Micro-LoRA activable (`Muse Glimmer 1.5 + LoRA 8,6 Mo`)** : un tout petit patch appliqué au chargement sur le modèle de base. Activez-le ou coupez-le dans le **Comparateur A/B** ou le **Test Liberté/Refus** pour voir l'avant/après sans télécharger un deuxième fichier de 10 Go.
+5. **Décodage spéculatif 0-VRAM (`ngram-mod`)** : prédit les motifs répétés du contexte et vérifie plusieurs tokens en une passe GPU — généralement **+6 % à +12 % de vitesse gratuite en code**, **0 Mo de VRAM en plus** et sortie strictement identique.
+6. **Drafters spéculatifs MTP (`Gemma 4 E2B / 26B`, `Qwen 3.5 4B`)** : associe au modèle un mini-compagnon (56–416 Mo) qui devine plusieurs tokens d'avance vérifiés en parallèle — un vrai accélérateur mesurable sur votre carte.
+7. **Quantification Dynamique / Pareto (`UD-IQ3_XXS`, `IQ4_NL_L`) & Offload Engram** : protège les couches critiques en haute précision (`Q8_0`) tout en compressant les experts en 3–4 bits, et déporte les énormes tables d'embeddings en RAM pour faire tenir des 30B–35B sur un GPU 12 Go.
 
 ---
 
-## Étape 3 — Bien conduire ses benchmarks
+## Parcours recommandé en 4 étapes
 
-Pour obtenir des mesures propres et comparables :
-1. **Fermez les autres tâches GPU lourdes** (jeux, navigateurs WebGL, autres serveurs LLM comme Ollama). L'Étape 1 vous avertit si la VRAM est déjà occupée.
-2. **Commencez par un test Rapide (~2 min)** sur un modèle léger (`qwen3-1.7b` ou `qwen3-4b`) pour valider votre moteur.
-3. **Comparez 2 à 3 modèles de votre palier** en mode *Standard (~5 min)* ou *Complet (~12–15 min)*.
-4. **Ajoutez vos propres prompts métiers** (refactoring SQL/Python, rédaction FR, extraction JSON) avec vérification de texte attendu.
-5. **Utilisez le Comparateur A/B** pour voir deux modèles (ou mode Réflexion ON vs OFF) répondre côte-à-côte au même prompt.
-
----
-
-## Étape 4 — Interpréter vos résultats
-
-- **Débit de génération (`tok/s`)** :
-  - `< 10 tok/s` : plus lent que la lecture ; privilégiez un modèle plus compact ou une architecture MoE.
-  - `15–30 tok/s` : vitesse de lecture fluide et agréable.
-  - `50–100+ tok/s` : quasi instantané — idéal pour les outils de code agentiques.
-- **Vitesse de Prefill (`tok/s`) & TTFT** : mesure le temps nécessaire pour absorber un long fichier avant le premier mot généré.
-- **Courbe Long-Contexte & Needle-in-a-Haystack** : vérifie jusqu'à quel contexte le modèle reste stable (sans OOM) et retrouve une clé exacte enfouie à 50 % du document.
-- **Qualité pratique** : les exercices Python sont **réellement exécutés** dans un sous-processus isolé contre des tests unitaires déterministes.
-- **Export partageable** : exportez vos résultats en **Markdown**, **HTML autonome** ou **JSON** depuis l'Étape 4 ou via `python3 playbook.py report --lang fr`.
+1. **Étape 1 — Matériel & Moteur** : lancez `./start.sh` (détecte SSH et écoute automatiquement sur `0.0.0.0` pour l'accès LAN/Tailscale). Installez `llama.cpp` en 1 clic si nécessaire.
+2. **Étape 2 — Modèles & Dossiers liés** :
+   - Vous avez déjà des `.gguf` sur votre disque ? Indiquez le chemin dans **Dossiers de modèles** (ou `python3 playbook.py folders add /chemin/models`) pour les lier en lecture seule sans duplication.
+   - Sinon téléchargez 1 ou 2 modèles phares adaptés à votre palier (audit `verify_gguf.py` automatique).
+3. **Radar Live — Suivre les nouveautés** : explorez les derniers drops `AtomicChat`, `ggml-org`, `unsloth`, `synthetic0x`, `bartowski` et `nvidia`, vérifiez si un fichier tient sur votre PC avant de le télécharger, et accédez aux comptes **X / Twitter** de veille sélectionnés.
+4. **Étapes 3 & 4 — Benchmarker, comparer en A/B & exporter** :
+   - Testez **Stock vs +LoRA** avec les suites *Liberté/Refus* + *Qualité Pratique* pour vérifier que l'intelligence reste intacte.
+   - Testez **Spéculatif Off vs `ngram-mod` / `Drafter MTP`** pour mesurer le vrai gain `tok/s`.
+   - Exportez votre rapport comparatif en **Markdown**, **HTML autonome** ou **JSON**.

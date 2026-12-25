@@ -8,9 +8,10 @@ models/.audit_cache.json
 bin/*
 !bin/.gitkeep
 
-# Local user benchmark runs & exported reports
+# Local user benchmark runs, config & exported reports
 results/*
 !results/.gitkeep
+playbook_config.json
 
 # Python caches & virtual environments
 __pycache__/
