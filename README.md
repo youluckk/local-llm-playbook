@@ -11,7 +11,7 @@ Local LLM Playbook turns any Linux or macOS machine (NVIDIA CUDA, Apple Silicon 
 ## Quick Start (2 Commands)
 
 ```bash
-git clone https://github.com/<your-org>/local-llm-playbook.git
+git clone https://github.com/youluckk/local-llm-playbook.git
 cd local-llm-playbook
 ./start.sh
 ```
