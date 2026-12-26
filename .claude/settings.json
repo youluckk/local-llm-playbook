@@ -1,0 +1,17 @@
+{
+  "enabledPlugins": {
+    "huggingface-skills@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m unittest:*)",
+      "Bash(python3 scripts/check_content.py:*)",
+      "Bash(python3 playbook.py doctor)",
+      "Bash(python3 playbook.py models:*)",
+      "Bash(npm --prefix site run check)",
+      "Bash(npm --prefix site run build)",
+      "Bash(gh search repos:*)",
+      "WebSearch"
+    ]
+  }
+}
