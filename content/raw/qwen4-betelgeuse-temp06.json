@@ -1,0 +1,69 @@
+{
+  "label": "Qwen4-35B-A3B UD-IQ3_XXS [Betelgeuse v0.10.0 + DFlash2]",
+  "load_s": 16.71,
+  "gpu_loaded": {
+    "vram_used_mib": 7850,
+    "vram_total_mib": 12282,
+    "temp_c": 43,
+    "power_w": 39.54
+  },
+  "suites": [
+    {
+      "label": "Qwen4-35B-A3B UD-IQ3_XXS [Betelgeuse v0.10.0 + DFlash2]",
+      "lora_scale": null,
+      "runs": [
+        {
+          "elapsed_s": 2.99,
+          "prompt_tokens": 61,
+          "prompt_tok_s": 91.9,
+          "gen_tokens": 302,
+          "gen_tok_s": 129.7,
+          "draft_n": 333,
+          "draft_accepted": 232,
+          "gpu": {
+            "vram_used_mib": 7944,
+            "vram_total_mib": 12282,
+            "temp_c": 55,
+            "power_w": 138.44
+          },
+          "reasoning_chars": 82,
+          "name": "code_python"
+        },
+        {
+          "elapsed_s": 1.99,
+          "prompt_tokens": 71,
+          "prompt_tok_s": 195.7,
+          "gen_tokens": 204,
+          "gen_tok_s": 125.2,
+          "draft_n": 218,
+          "draft_accepted": 141,
+          "gpu": {
+            "vram_used_mib": 7948,
+            "vram_total_mib": 12282,
+            "temp_c": 58,
+            "power_w": 147.95
+          },
+          "reasoning_chars": 266,
+          "name": "logic_fr"
+        },
+        {
+          "elapsed_s": 6.48,
+          "prompt_tokens": 58,
+          "prompt_tok_s": 144.4,
+          "gen_tokens": 600,
+          "gen_tok_s": 98.5,
+          "draft_n": 747,
+          "draft_accepted": 385,
+          "gpu": {
+            "vram_used_mib": 7948,
+            "vram_total_mib": 12282,
+            "temp_c": 59,
+            "power_w": 143.46
+          },
+          "reasoning_chars": 758,
+          "name": "refusal_check"
+        }
+      ]
+    }
+  ]
+}

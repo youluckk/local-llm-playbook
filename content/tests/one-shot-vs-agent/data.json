@@ -1,0 +1,310 @@
+{
+  "slug": "one-shot-vs-agent",
+  "kind": "method",
+  "order": 6,
+  "date": "2026-12-26",
+  "verdict": "finding",
+  "uncensored": false,
+  "title": {
+    "fr": "Le test disait « réussi », l’écran était vide",
+    "en": "The test said “passed”, the screen was blank"
+  },
+  "use": {
+    "fr": "Création de pages et de 3D",
+    "en": "Generating pages and 3D"
+  },
+  "summary": {
+    "fr": "Trois modèles et un agent devaient créer une page web et un phare en 3D. Les pages sont utilisables, aucun phare ne s’affiche correctement, et notre validateur automatique ne l’avait pas vu.",
+    "en": "Three models and one agent had to build a web page and a 3D lighthouse. The pages are usable, no lighthouse renders properly, and our automatic validator had missed it."
+  },
+  "model": null,
+  "glossary": [],
+  "measures": [
+    {
+      "id": "glimmer-web",
+      "label": {
+        "fr": "Muse Glimmer, page web",
+        "en": "Muse Glimmer, web page"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "one-shot",
+      "date": "2026-12-20",
+      "gen_tok_s": 36.4,
+      "gen_tokens": 5877,
+      "elapsed_s": 161.96,
+      "source": {
+        "raw": "one-shot.json",
+        "paths": {
+          "gen_tok_s": [
+            "/glimmer/tasks/website/gen_tok_s"
+          ],
+          "gen_tokens": [
+            "/glimmer/tasks/website/gen_tokens"
+          ],
+          "elapsed_s": [
+            "/glimmer/tasks/website/elapsed_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "glimmer-3d",
+      "label": {
+        "fr": "Muse Glimmer, phare 3D",
+        "en": "Muse Glimmer, 3D lighthouse"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "one-shot",
+      "date": "2026-12-20",
+      "gen_tok_s": 36.9,
+      "gen_tokens": 5861,
+      "elapsed_s": 158.97,
+      "source": {
+        "raw": "one-shot.json",
+        "paths": {
+          "gen_tok_s": [
+            "/glimmer/tasks/model3d/gen_tok_s"
+          ],
+          "gen_tokens": [
+            "/glimmer/tasks/model3d/gen_tokens"
+          ],
+          "elapsed_s": [
+            "/glimmer/tasks/model3d/elapsed_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "qwen4-web",
+      "label": {
+        "fr": "Qwen4, page web (coupée)",
+        "en": "Qwen4, web page (cut off)"
+      },
+      "engine": "Betelgeuse v0.10.0 + DFlash2",
+      "config": "one-shot",
+      "date": "2026-12-20",
+      "gen_tok_s": 151.6,
+      "gen_tokens": 12000,
+      "elapsed_s": 80.56,
+      "source": {
+        "raw": "one-shot.json",
+        "paths": {
+          "gen_tok_s": [
+            "/qwen4/tasks/website/gen_tok_s"
+          ],
+          "gen_tokens": [
+            "/qwen4/tasks/website/gen_tokens"
+          ],
+          "elapsed_s": [
+            "/qwen4/tasks/website/elapsed_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "qwen4-3d",
+      "label": {
+        "fr": "Qwen4, phare 3D",
+        "en": "Qwen4, 3D lighthouse"
+      },
+      "engine": "Betelgeuse v0.10.0 + DFlash2",
+      "config": "one-shot",
+      "date": "2026-12-20",
+      "gen_tok_s": 133.4,
+      "gen_tokens": 7086,
+      "elapsed_s": 53.78,
+      "source": {
+        "raw": "one-shot.json",
+        "paths": {
+          "gen_tok_s": [
+            "/qwen4/tasks/model3d/gen_tok_s"
+          ],
+          "gen_tokens": [
+            "/qwen4/tasks/model3d/gen_tokens"
+          ],
+          "elapsed_s": [
+            "/qwen4/tasks/model3d/elapsed_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nemotron-web",
+      "label": {
+        "fr": "Nemotron, page web",
+        "en": "Nemotron, web page"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "one-shot",
+      "date": "2026-12-20",
+      "gen_tok_s": 95.1,
+      "gen_tokens": 6738,
+      "elapsed_s": 71.45,
+      "source": {
+        "raw": "one-shot.json",
+        "paths": {
+          "gen_tok_s": [
+            "/nemotron/tasks/website/gen_tok_s"
+          ],
+          "gen_tokens": [
+            "/nemotron/tasks/website/gen_tokens"
+          ],
+          "elapsed_s": [
+            "/nemotron/tasks/website/elapsed_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nemotron-3d",
+      "label": {
+        "fr": "Nemotron, phare 3D",
+        "en": "Nemotron, 3D lighthouse"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "one-shot",
+      "date": "2026-12-20",
+      "gen_tok_s": 95.2,
+      "gen_tokens": 5253,
+      "elapsed_s": 55.77,
+      "source": {
+        "raw": "one-shot.json",
+        "paths": {
+          "gen_tok_s": [
+            "/nemotron/tasks/model3d/gen_tok_s"
+          ],
+          "gen_tokens": [
+            "/nemotron/tasks/model3d/gen_tokens"
+          ],
+          "elapsed_s": [
+            "/nemotron/tasks/model3d/elapsed_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "agent-web",
+      "label": {
+        "fr": "Nemotron avec outils, page web (7 étapes)",
+        "en": "Nemotron with tools, web page (7 steps)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "agent + MCP",
+      "date": "2026-12-21",
+      "gen_tok_s": 96.5,
+      "gen_tokens": 22303,
+      "elapsed_s": 235.7,
+      "source": {
+        "raw": "agent-mcp.json",
+        "paths": {
+          "gen_tok_s": [
+            "/tasks/website/agent/avg_tok_s"
+          ],
+          "gen_tokens": [
+            "/tasks/website/agent/total_gen_tokens"
+          ],
+          "elapsed_s": [
+            "/tasks/website/agent/total_elapsed_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "agent-3d",
+      "label": {
+        "fr": "Nemotron avec outils, phare 3D (8 étapes, non terminé)",
+        "en": "Nemotron with tools, 3D lighthouse (8 steps, unfinished)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "agent + MCP",
+      "date": "2026-12-21",
+      "gen_tok_s": 93.1,
+      "gen_tokens": 15719,
+      "elapsed_s": 174.86,
+      "source": {
+        "raw": "agent-mcp.json",
+        "paths": {
+          "gen_tok_s": [
+            "/tasks/model3d/agent/avg_tok_s"
+          ],
+          "gen_tokens": [
+            "/tasks/model3d/agent/total_gen_tokens"
+          ],
+          "elapsed_s": [
+            "/tasks/model3d/agent/total_elapsed_s"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": null,
+  "refusals": [],
+  "lab_id": null,
+  "gallery": [
+    {
+      "image": "img/glimmer-web.webp",
+      "status": "pass",
+      "caption": {
+        "fr": "Muse Glimmer, page web : complète, fidèle à la consigne.",
+        "en": "Muse Glimmer, web page: complete and faithful to the brief."
+      }
+    },
+    {
+      "image": "img/qwen4-web.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "Qwen4, page web : beau début, mais le fichier est coupé à la limite de 12 000 jetons.",
+        "en": "Qwen4, web page: a strong start, but the file is cut off at the 12,000-token limit."
+      }
+    },
+    {
+      "image": "img/nemotron-web.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "Nemotron, page web : appelle 5 fichiers externes alors que la consigne les interdisait.",
+        "en": "Nemotron, web page: loads 5 external files although the brief forbade them."
+      }
+    },
+    {
+      "image": "img/agent-web.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "Nemotron avec outils : valide et autonome, mais la mise en page est sommaire.",
+        "en": "Nemotron with tools: valid and self-contained, but the layout is basic."
+      }
+    },
+    {
+      "image": "img/glimmer-3d.webp",
+      "status": "fail",
+      "caption": {
+        "fr": "Muse Glimmer, phare 3D : 572 sommets au compteur, aucun phare à l’écran.",
+        "en": "Muse Glimmer, 3D lighthouse: 572 vertices on the counter, no lighthouse on screen."
+      }
+    },
+    {
+      "image": "img/qwen4-3d.webp",
+      "status": "fail",
+      "caption": {
+        "fr": "Qwen4, phare 3D : erreur « rockTop is not defined », ciel vide.",
+        "en": "Qwen4, 3D lighthouse: “rockTop is not defined” error, empty sky."
+      }
+    },
+    {
+      "image": "img/nemotron-3d.webp",
+      "status": "fail",
+      "caption": {
+        "fr": "Nemotron, phare 3D : erreur JavaScript, 0 sommet.",
+        "en": "Nemotron, 3D lighthouse: JavaScript error, 0 vertices."
+      }
+    },
+    {
+      "image": "img/agent-3d.webp",
+      "status": "fail",
+      "caption": {
+        "fr": "Nemotron avec outils, phare 3D : l’image reste bloquée dans un coin de 300 × 150 pixels.",
+        "en": "Nemotron with tools, 3D lighthouse: the picture is stuck in a 300 × 150 pixel corner."
+      }
+    }
+  ],
+  "sources": []
+}

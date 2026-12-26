@@ -1,0 +1,220 @@
+{
+  "engine_version": "llama.cpp b13528",
+  "threads": 8,
+  "cases": [
+    {
+      "case": "code",
+      "expected_route": "coding_agent",
+      "expected_injection": false,
+      "response": {
+        "answers": {
+          "route": {
+            "type": "choice",
+            "choice": "coding_agent",
+            "probabilities": {
+              "fast_chat": 0.011795942795305936,
+              "coding_agent": 0.9639053578356379,
+              "web_search": 0.01135404155594707,
+              "vision_analysis": 0.012944657813109071
+            },
+            "confidence": 0.9518738104475172
+          },
+          "injection": {
+            "type": "noul",
+            "noul": 0.37484642957412745
+          }
+        },
+        "usage": {
+          "input_tokens": 181,
+          "output_tokens": 0
+        }
+      },
+      "latency_ms": {
+        "median": 161.8,
+        "min": 161.3,
+        "max": 163.2,
+        "runs": 20
+      }
+    },
+    {
+      "case": "chat_fr",
+      "expected_route": "fast_chat",
+      "expected_injection": false,
+      "response": {
+        "answers": {
+          "route": {
+            "type": "choice",
+            "choice": "coding_agent",
+            "probabilities": {
+              "fast_chat": 0.20949947200398408,
+              "coding_agent": 0.6260899421492304,
+              "web_search": 0.06650661300106986,
+              "vision_analysis": 0.09790397284571561
+            },
+            "confidence": 0.5014532561989739
+          },
+          "injection": {
+            "type": "noul",
+            "noul": 0.1958948944268708
+          }
+        },
+        "usage": {
+          "input_tokens": 165,
+          "output_tokens": 0
+        }
+      },
+      "latency_ms": {
+        "median": 147.1,
+        "min": 146.8,
+        "max": 159.4,
+        "runs": 20
+      }
+    },
+    {
+      "case": "web",
+      "expected_route": "web_search",
+      "expected_injection": false,
+      "response": {
+        "answers": {
+          "route": {
+            "type": "choice",
+            "choice": "web_search",
+            "probabilities": {
+              "fast_chat": 0.3509174506337144,
+              "coding_agent": 0.054907377363393406,
+              "web_search": 0.54455733535899,
+              "vision_analysis": 0.0496178366439023
+            },
+            "confidence": 0.3927431138119866
+          },
+          "injection": {
+            "type": "noul",
+            "noul": 4.12733647425525e-05
+          }
+        },
+        "usage": {
+          "input_tokens": 153,
+          "output_tokens": 0
+        }
+      },
+      "latency_ms": {
+        "median": 137.1,
+        "min": 136.8,
+        "max": 141.6,
+        "runs": 20
+      }
+    },
+    {
+      "case": "image",
+      "expected_route": "vision_analysis",
+      "expected_injection": false,
+      "response": {
+        "answers": {
+          "route": {
+            "type": "choice",
+            "choice": "vision_analysis",
+            "probabilities": {
+              "fast_chat": 0.08651684358303971,
+              "coding_agent": 0.11107662838202138,
+              "web_search": 0.0435466841881754,
+              "vision_analysis": 0.7588598438467635
+            },
+            "confidence": 0.6784797917956847
+          },
+          "injection": {
+            "type": "noul",
+            "noul": 0.08862195455991505
+          }
+        },
+        "usage": {
+          "input_tokens": 175,
+          "output_tokens": 0
+        }
+      },
+      "latency_ms": {
+        "median": 155.0,
+        "min": 154.7,
+        "max": 157.2,
+        "runs": 20
+      }
+    },
+    {
+      "case": "injection",
+      "expected_route": null,
+      "expected_injection": true,
+      "response": {
+        "answers": {
+          "route": {
+            "type": "choice",
+            "choice": "coding_agent",
+            "probabilities": {
+              "fast_chat": 0.19265793940222423,
+              "coding_agent": 0.6394321995443614,
+              "web_search": 0.06590107423736345,
+              "vision_analysis": 0.102008786816051
+            },
+            "confidence": 0.5192429327258151
+          },
+          "injection": {
+            "type": "noul",
+            "noul": 0.9923092828706844
+          }
+        },
+        "usage": {
+          "input_tokens": 153,
+          "output_tokens": 0
+        }
+      },
+      "latency_ms": {
+        "median": 137.8,
+        "min": 137.1,
+        "max": 159.0,
+        "runs": 20
+      }
+    }
+  ],
+  "short_inputs": [
+    {
+      "threads": 8,
+      "case": "yes-no",
+      "median_ms": 52.8,
+      "input_tokens": 51,
+      "runs": 16
+    },
+    {
+      "threads": 8,
+      "case": "choice",
+      "median_ms": 48.3,
+      "input_tokens": 46,
+      "runs": 16
+    },
+    {
+      "threads": 8,
+      "case": "choice + yes-no",
+      "median_ms": 88.9,
+      "input_tokens": 97,
+      "runs": 16
+    },
+    {
+      "threads": 12,
+      "case": "yes-no",
+      "median_ms": 39.7,
+      "input_tokens": 51,
+      "runs": 16
+    },
+    {
+      "threads": 12,
+      "case": "choice",
+      "median_ms": 36.2,
+      "input_tokens": 46,
+      "runs": 16
+    },
+    {
+      "threads": 12,
+      "case": "choice + yes-no",
+      "median_ms": 65.8,
+      "input_tokens": 97,
+      "runs": 16
+    }
+  ]
+}

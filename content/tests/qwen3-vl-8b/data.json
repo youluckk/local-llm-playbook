@@ -1,0 +1,103 @@
+{
+  "slug": "qwen3-vl-8b",
+  "kind": "model",
+  "order": 4,
+  "date": "2026-12-24",
+  "verdict": "niche",
+  "uncensored": false,
+  "title": {
+    "fr": "Qwen3-VL 8B",
+    "en": "Qwen3-VL 8B"
+  },
+  "use": {
+    "fr": "Lire des images",
+    "en": "Reading images"
+  },
+  "summary": {
+    "fr": "Pour lire des captures d'écran et des schémas en local. Avec 24 000 jetons de contexte, il occupe déjà 10 Go.",
+    "en": "For reading screenshots and diagrams locally. With a 24,000-token context it already takes 10 GB."
+  },
+  "model": {
+    "publisher": "Qwen",
+    "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+    "params": "8B dense",
+    "quant": "Q6_K + mmproj F16",
+    "license": "apache-2.0",
+    "size_gib": 7.34
+  },
+  "glossary": [],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "Réponse courte",
+        "en": "Short answer"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 24576 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024",
+      "date": "2026-12-24",
+      "gen_tok_s": 68.5,
+      "prompt_tokens": 26,
+      "vram_mib": 10282,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/4/short/gen_tok_s"
+          ],
+          "prompt_tokens": [
+            "/4/short/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/4/vram_loaded_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "17k",
+      "label": {
+        "fr": "Document de 17 000 jetons",
+        "en": "17,000-token document"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 24576 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024",
+      "date": "2026-12-24",
+      "gen_tok_s": 52.6,
+      "prefill_tok_s": 3778.9,
+      "prompt_tokens": 16724,
+      "vram_mib": 10340,
+      "recalled": true,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/4/tests/18k/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/4/tests/18k/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/4/tests/18k/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/4/tests/18k/vram_mib"
+          ],
+          "recalled": [
+            "/4/tests/18k/recalled"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "short",
+  "refusals": [],
+  "lab_id": null,
+  "command": "llama-server -m Qwen3-VL-8B-Instruct-Q6_K.gguf --mmproj Qwen3-VL-8B-mmproj-F16.gguf \\\n  -ngl 99 -c 24576 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF"
+    }
+  ]
+}

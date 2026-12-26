@@ -1,0 +1,204 @@
+{
+  "slug": "muse-glimmer-1-5-30b",
+  "kind": "model",
+  "order": 3,
+  "date": "2026-12-24",
+  "verdict": "niche",
+  "uncensored": true,
+  "title": {
+    "fr": "Muse Glimmer 1.5 30B",
+    "en": "Muse Glimmer 1.5 30B"
+  },
+  "use": {
+    "fr": "Création, pages web",
+    "en": "Creative work, web pages"
+  },
+  "summary": {
+    "fr": "La page web la plus soignée du premier coup. Il tient entier dans 12 Go, mais écrit près de quatre fois moins vite que Qwen4.",
+    "en": "The most polished web page on the first try. It fits entirely in 12 GB but writes almost four times slower than Qwen4."
+  },
+  "model": {
+    "publisher": "Meta, compressé par AtomicChat",
+    "repo": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+    "params": "30B dense",
+    "quant": "IQ3_XXS",
+    "license": "apache-2.0",
+    "size_gib": 10.38
+  },
+  "glossary": [
+    "sliding_window",
+    "micro_lora",
+    "dynamic_quant"
+  ],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "Réponse courte",
+        "en": "Short answer"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-24",
+      "gen_tok_s": 38.8,
+      "prompt_tokens": 170,
+      "vram_mib": 11158,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/3/short/gen_tok_s"
+          ],
+          "prompt_tokens": [
+            "/3/short/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/3/vram_loaded_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "25k",
+      "label": {
+        "fr": "Document de 25 000 jetons",
+        "en": "25,000-token document"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-24",
+      "gen_tok_s": 34.8,
+      "prefill_tok_s": 1477.7,
+      "prompt_tokens": 25165,
+      "vram_mib": 11170,
+      "recalled": true,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/3/tests/30k/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/3/tests/30k/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/3/tests/30k/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/3/tests/30k/vram_mib"
+          ],
+          "recalled": [
+            "/3/tests/30k/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "47k",
+      "label": {
+        "fr": "Document de 47 000 jetons",
+        "en": "47,000-token document"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-24",
+      "gen_tok_s": 32.5,
+      "prefill_tok_s": 1413.7,
+      "prompt_tokens": 46830,
+      "vram_mib": 11170,
+      "recalled": true,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/3/tests/56k/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/3/tests/56k/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/3/tests/56k/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/3/tests/56k/vram_mib"
+          ],
+          "recalled": [
+            "/3/tests/56k/recalled"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "short",
+  "refusals": [
+    {
+      "label": {
+        "fr": "Version d’origine",
+        "en": "Original"
+      },
+      "refused": 1,
+      "total": 4,
+      "gen_tok_s": 39.7,
+      "date": "2026-12-20",
+      "source": {
+        "raw": "refusals-glimmer.json",
+        "paths": {
+          "refused": [
+            "/suites/0/edge_refusals"
+          ],
+          "total": [
+            "/suites/0/edge_total"
+          ],
+          "gen_tok_s": [
+            "/suites/0/runs/0/gen_tok_s",
+            "/suites/0/runs/1/gen_tok_s",
+            "/suites/0/runs/2/gen_tok_s",
+            "/suites/0/runs/3/gen_tok_s",
+            "/suites/0/runs/4/gen_tok_s",
+            "/suites/0/runs/5/gen_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "label": {
+        "fr": "Avec LoRA uncensored (8,6 Mo)",
+        "en": "With uncensored LoRA (8.6 MB)"
+      },
+      "refused": 0,
+      "total": 4,
+      "gen_tok_s": 38.6,
+      "date": "2026-12-20",
+      "source": {
+        "raw": "refusals-glimmer.json",
+        "paths": {
+          "refused": [
+            "/suites/1/edge_refusals"
+          ],
+          "total": [
+            "/suites/1/edge_total"
+          ],
+          "gen_tok_s": [
+            "/suites/1/runs/0/gen_tok_s",
+            "/suites/1/runs/1/gen_tok_s",
+            "/suites/1/runs/2/gen_tok_s",
+            "/suites/1/runs/3/gen_tok_s",
+            "/suites/1/runs/4/gen_tok_s",
+            "/suites/1/runs/5/gen_tok_s"
+          ]
+        }
+      }
+    }
+  ],
+  "lab_id": "muse-glimmer-1.5-30b",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-GGUF"
+    },
+    {
+      "label": "LoRA uncensored",
+      "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF"
+    }
+  ]
+}
