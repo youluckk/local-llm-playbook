@@ -1,0 +1,115 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Gauge from '../components/Gauge.astro';
+import Refusals from '../components/Refusals.astro';
+import Shots from '../components/Shots.astro';
+import { date, href, num, solid, typo, REPO, testHref, ui, type Lang } from '../lib/i18n';
+import { glossaryList, onCpu, type Test } from '../lib/tests';
+interface Props { lang: Lang; test: Test }
+const { lang, test: x } = Astro.props;
+const t = ui[lang];
+const text = await getEntry('texts', `${x.slug}/${lang}`);
+if (!text) throw new Error(`Texte manquant : ${x.slug}/${lang}`);
+await render(text);
+const html = typo(lang, text.rendered?.html ?? '').replace(/href="test:([\w-]+)"/g, (_, s) => `href="${testHref(lang, s)}"`);
+const terms = (await glossaryList()).filter((g) => x.glossary.includes(g.id));
+const engines = new Set(x.measures.map((m) => m.engine));
+// Une colonne n'apparaît que si au moins une mesure la remplit.
+type M = Test['measures'][number];
+const speed = (v?: number, d = 0) => (v === undefined ? undefined : `${num(lang, v, d)} ${t.tokS}`);
+const recallText = (m: M) => {
+  if (m.recalled === undefined) return undefined;
+  return m.recalled ? t.found : (m.recall_note?.[lang] ?? t.missed);
+};
+const all: [string, (m: M) => string | undefined][] = [
+  [t.colEngine, (m) => (engines.size > 1 ? m.engine : undefined)],
+  [t.colWrite, (m) => speed(m.gen_tok_s, 1)],
+  [t.colRead, (m) => speed(m.prefill_tok_s)],
+  [t.colTime, (m) => (m.latency_ms !== undefined ? `${num(lang, m.latency_ms)} ms` : m.elapsed_s !== undefined ? `${num(lang, m.elapsed_s)} s` : undefined)],
+  [t.colTokens, (m) => (m.latency_ms !== undefined && m.prompt_tokens !== undefined ? num(lang, m.prompt_tokens) : undefined)],
+  [t.colWritten, (m) => (m.gen_tokens !== undefined ? num(lang, m.gen_tokens) : undefined)],
+  [t.colMem, (m) => (m.vram_mib !== undefined ? `${num(lang, m.vram_mib / 1024, 1)} ${t.gb}` : undefined)],
+  [t.colRecall, recallText],
+];
+const cols = all.filter(([, get]) => x.measures.some((m) => get(m) !== undefined));
+const recall = x.measures.some((m) => m.recalled !== undefined);
+const raws = [...new Set([...x.measures, ...x.refusals].flatMap((m) => ('raw' in m.source ? [m.source.raw] : [])))];
+const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).values()].filter((m) => m.config.startsWith('-'));
+---
+<Base lang={lang} title={x.title[lang]} description={x.summary[lang]} alternate={testHref(lang === 'fr' ? 'en' : 'fr', x.slug)}>
+  <article class="wrap">
+    <header class="top">
+      <h1>{solid(x.title[lang])}</h1>
+      <p class="lede">{x.summary[lang]}</p>
+      <p class="soft">{t.verdict[x.verdict]}. {t.tested} <time datetime={x.date}>{date(lang, x.date)}</time>.</p>
+    </header>
+
+    {x.model && (
+      <div class="facts">
+        <Gauge lang={lang} size={x.model.size_gib} cpu={onCpu(x)} max={28} verbose />
+        <dl class="small">
+          <div><dt>{t.factPublisher}</dt><dd>{x.model.publisher[lang]}</dd></div>
+          <div><dt>{t.factParams}</dt><dd>{x.model.params[lang]}</dd></div>
+          <div><dt>{t.factQuant}</dt><dd>{x.model.quant}</dd></div>
+          <div><dt>{t.factLicense}</dt><dd>{x.model.license}</dd></div>
+        </dl>
+      </div>
+    )}
+
+    {x.gallery.length > 0 && <section><h2>{t.gallery}</h2><Shots lang={lang} test={x} /></section>}
+
+    <section>
+      <h2>{t.measuresTitle}</h2>
+      <table class="cards">
+        <thead><tr><th scope="col">{t.colCase}</th>{cols.map(([label]) => <th scope="col">{label}</th>)}</tr></thead>
+        <tbody>
+          {x.measures.map((m) => (
+            <tr>
+              <th scope="row">{m.label[lang]}</th>
+              {cols.map(([label, get]) => <td data-l={label} class:list={{ n: /^\d/.test(get(m) ?? '') }}>{get(m) ?? t.noLong}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {recall && <p class="small soft gap">{t.recallHelp}</p>}
+      {configs.length > 0 && <details class="gap"><summary>{t.config}</summary>{configs.map((m) => <div class="cfg"><p class="small">{m.engine}</p><pre><code>{m.config}</code></pre></div>)}</details>}
+      <p class="small gap">{t.rawData} : {raws.map((r, i) => <>{i > 0 && ', '}<a href={`${REPO}/blob/main/content/raw/${r}`}>{r}</a></>)}</p>
+    </section>
+
+    {x.refusals.length > 0 && <section><h2>{t.colRefused}</h2><Refusals lang={lang} tests={[x]} /><p class="small soft gap">{t.uncLimit}</p></section>}
+
+    <div class="body measure" set:html={html} />
+
+    {(x.lab_id || x.command) && (
+      <section class="measure stack"><h2>{t.reproTitle}</h2>
+        {x.lab_id && <><p>{t.reproLab}</p><pre><code>python3 playbook.py download {x.lab_id}{'\n'}python3 playbook.py bench {x.lab_id} --preset quick</code></pre><p class="small soft">{t.reproLabNote}</p></>}
+        {x.command && <><p>{t.reproCmd}</p><pre><code>{x.command}</code></pre></>}
+      </section>
+    )}
+
+    {terms.length > 0 && <section class="measure"><h2>{t.notions}</h2><ul class="terms">{terms.map((g) => <li><a href={href(lang, 'learn', `#${g.id}`)}>{g.name[lang]}</a><p class="small">{g.short[lang]}</p></li>)}</ul></section>}
+    {x.sources.length > 0 && <section class="measure"><h2>{t.sources}</h2><ul>{x.sources.map((s) => <li><a href={s.url}>{s.label.includes(' / ') ? s.label.split(' / ')[lang === 'fr' ? 0 : 1].replace(/^./, (c) => c.toUpperCase()) : s.label}</a></li>)}</ul></section>}
+  </article>
+</Base>
+<style>
+  article { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 5rem; }
+  .top > * + * { margin-top: 1rem; }
+  .top h1 { max-width: 22ch; }
+  .facts { margin-top: 2rem; }
+  dl { display: flex; flex-wrap: wrap; gap: 0.6rem 2.5rem; margin: 1.25rem 0 0; }
+  dt { color: var(--soft); }
+  dd { margin: 0; font-weight: 600; }
+  section { margin-top: 3.25rem; }
+  h2 { margin-bottom: 1.1rem; }
+  .gap { margin-top: 1rem; }
+  summary { cursor: pointer; color: var(--link); }
+  .cfg { margin-top: 0.75rem; }
+  .cfg p { margin-bottom: 0.3rem; }
+  .cfg pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .body :global(h2) { margin: 3.25rem 0 0.9rem; }
+  .body :global(p + p) { margin-top: 0.9rem; }
+  .body :global(ul), section ul { padding-left: 1.2rem; margin: 0; }
+  .body :global(li + li), section li + li { margin-top: 0.6rem; }
+  section .terms { list-style: none; padding: 0; }
+</style>

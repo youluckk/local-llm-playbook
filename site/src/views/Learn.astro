@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, testHref, ui, type Lang } from '../lib/i18n';
+import { allTests, glossaryList } from '../lib/tests';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const terms = await glossaryList();
+const tests = await allTests();
+---
+<Base lang={lang} page="learn" title={t.learn} alternate={href(lang === 'fr' ? 'en' : 'fr', 'learn')}>
+  <div class="wrap page">
+    <h1>{t.learn}</h1>
+    <p class="lede">{t.learnPage}</p>
+    {terms.map((g) => {
+      const seen = tests.filter((x) => x.glossary.includes(g.id));
+      return (
+        <section id={g.id}>
+          <h2>{g.name[lang]}</h2>
+          <div class="stack">
+            <p><strong>{g.short[lang]}</strong></p>
+            <p>{g.explain[lang]}</p>
+            {seen.length > 0 && <p class="small">{t.seenIn} {seen.map((x, i) => <>{i > 0 && ', '}<a href={testHref(lang, x.slug)}>{x.title[lang]}</a></>)}</p>}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</Base>
+<style>
+  .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 5rem; }
+  .lede { margin: 1rem 0 2.5rem; }
+  section { display: grid; grid-template-columns: 18rem minmax(0, 42rem); gap: 0.75rem 3rem; padding-block: 1.75rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+  section:target { background: var(--raised); box-shadow: -1rem 0 0 var(--raised), 1rem 0 0 var(--raised); }
+  h2 { font-size: 1.3rem; }
+  @media (max-width: 46rem) { section { grid-template-columns: 1fr; } }
+</style>

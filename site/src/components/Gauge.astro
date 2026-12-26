@@ -1,0 +1,27 @@
+---
+import { num, ui, type Lang } from '../lib/i18n';
+import { VRAM_GIB } from '../lib/tests';
+interface Props { lang: Lang; size: number; cpu?: boolean; max: number; verbose?: boolean }
+const { lang, size, cpu = false, max, verbose = false } = Astro.props;
+const t = ui[lang];
+const on = cpu ? 0 : Math.min(size, VRAM_GIB);
+const off = size - on;
+const label = t.gaugeAlt(num(lang, size, 1), off > 0 ? num(lang, off, 1) : null, cpu);
+const pct = (v: number) => `${(v / max) * 100}%`;
+---
+<div class="gauge" title={label}>
+  {verbose ? <span>{label}</span> : <><span class="n" aria-hidden="true">{num(lang, size, 1)} {t.gb}</span><span class="sr">{label}</span></>}
+  <span class="track" aria-hidden="true">
+    {on > 0 && <i class="on" style={`width:${pct(on)}`} />}
+    {off > 0 && <i class="off" style={`width:${pct(off)}`} />}
+    <b style={`left:${pct(VRAM_GIB)}`} />
+  </span>
+</div>
+<style>
+  .track { position: relative; display: flex; gap: 2px; height: 14px; margin-top: 0.35rem; }
+  i { display: block; height: 100%; }
+  .on { background: var(--card); }
+  .off { background: var(--spill); }
+  i:last-of-type { border-radius: 0 4px 4px 0; }
+  b { position: absolute; top: -5px; bottom: -5px; border-left: 1.5px dashed var(--soft); }
+</style>

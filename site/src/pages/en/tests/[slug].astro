@@ -1,0 +1,9 @@
+---
+import View from "../../../views/TestPage.astro";
+import { allTests, type Test } from "../../../lib/tests";
+export async function getStaticPaths() {
+  return (await allTests()).map((test) => ({ params: { slug: test.slug }, props: { test } }));
+}
+interface Props { test: Test }
+---
+<View lang="en" test={Astro.props.test} />

@@ -18,9 +18,15 @@
     "en": "For reading screenshots and diagrams locally. With a 24,000-token context it already takes 10 GB."
   },
   "model": {
-    "publisher": "Qwen",
+    "publisher": {
+      "fr": "Qwen",
+      "en": "Qwen"
+    },
     "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
-    "params": "8B dense",
+    "params": {
+      "fr": "8B dense",
+      "en": "8B dense"
+    },
     "quant": "Q6_K + mmproj F16",
     "license": "apache-2.0",
     "size_gib": 7.34

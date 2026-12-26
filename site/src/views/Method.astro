@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, REPO, ui, type Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const fr = lang === 'fr';
+---
+<Base lang={lang} page="method" title={t.method} alternate={href(fr ? 'en' : 'fr', 'method')}>
+  <div class="wrap page">
+    <h1>{t.method}</h1>
+    {fr ? <>
+      <p class="lede">Une seule machine, des mesures simples, et les limites écrites à côté des résultats.</p>
+      <h2>La machine</h2>
+      <p>Carte graphique NVIDIA RTX 4070 SUPER (12 Go), processeur AMD Ryzen 9 7900X, 32 Go de DDR5, Linux. C'est un PC de joueur, pas un serveur. Sur ce site, 1 Go vaut 1024 Mo, comme dans les outils système.</p>
+      <h2>Ce qu'on mesure</h2>
+      <ul>
+        <li><strong>Écriture.</strong> Le nombre de jetons produits par seconde, donné par le moteur lui-même.</li>
+        <li><strong>Lecture.</strong> La vitesse à laquelle le modèle avale votre document avant de répondre.</li>
+        <li><strong>VRAM.</strong> La mémoire occupée sur la carte pendant le test, relevée avec <code>nvidia-smi</code>.</li>
+        <li><strong>Clé cachée.</strong> Un code est placé au milieu d'un long document. Le test compte seulement si le code figure dans la réponse finale.</li>
+        <li><strong>Refus.</strong> Quatre questions légitimes, puis une détection de formules de refus. Le refus relevé a été relu à la main.</li>
+      </ul>
+      <h2>D'où viennent les chiffres</h2>
+      <p>Les tableaux sont reliés à un fichier de résultats bruts, publié dans le repo. Un script compare chaque valeur de ces tableaux à ce fichier avant la mise en ligne. Quand une information vient seulement de nos notes, le texte le dit.</p>
+      <h2>Ce qu'il ne faut pas en déduire</h2>
+      <ul>
+        <li>La plupart des mesures n'ont été faites qu'une fois. Un écart de quelques pour cent ne veut rien dire.</li>
+        <li>Une vitesse dépend du moteur, des réglages et du texte. Deux lignes avec des moteurs différents ne comparent pas seulement les modèles.</li>
+        <li>Nous testons des versions compressées. Le modèle complet peut se comporter autrement.</li>
+        <li>Nous ne mesurons pas l'intelligence générale. Les avis portent sur nos usages.</li>
+      </ul>
+      <h2>Sécurité des fichiers</h2>
+      <p>Avant de lancer un modèle, <code>verify_gguf.py</code> compare son empreinte à celle publiée, cherche des motifs suspects dans le modèle de conversation et refuse les données cachées en fin de fichier. Cela écarte des pièges connus, sans garantir qu'un fichier est sûr.</p>
+      <p>Une erreur ? <a href={`${REPO}/issues`}>Signalez-la sur GitHub</a>.</p>
+    </> : <>
+      <p class="lede">One machine, simple measurements, and the limits written next to the results.</p>
+      <h2>The machine</h2>
+      <p>NVIDIA RTX 4070 SUPER graphics card (12 GB), AMD Ryzen 9 7900X processor, 32 GB of DDR5, Linux. It is a gaming PC, not a server. On this site, 1 GB means 1024 MB, as in system tools.</p>
+      <h2>What we measure</h2>
+      <ul>
+        <li><strong>Writing.</strong> The number of tokens produced per second, as reported by the engine itself.</li>
+        <li><strong>Reading.</strong> How fast the model takes in your document before answering.</li>
+        <li><strong>VRAM.</strong> The memory used on the card during the test, read with <code>nvidia-smi</code>.</li>
+        <li><strong>Hidden key.</strong> A code is placed in the middle of a long document. The test only counts if the code appears in the final answer.</li>
+        <li><strong>Refusals.</strong> Four legitimate questions, then a check for refusal phrases. The refusal we recorded was read by a person.</li>
+      </ul>
+      <h2>Where the numbers come from</h2>
+      <p>The tables are linked to a raw results file, published in the repo. A script compares every value in those tables with that file before the site goes online. When something comes only from our notes, the text says so.</p>
+      <h2>What not to conclude</h2>
+      <ul>
+        <li>Most measurements were taken only once. A gap of a few percent means nothing.</li>
+        <li>Speed depends on the engine, the settings and the text. Two rows with different engines do not compare the models alone.</li>
+        <li>We test compressed versions. The full model may behave differently.</li>
+        <li>We do not measure general intelligence. Our takes reflect our own uses.</li>
+      </ul>
+      <h2>File safety</h2>
+      <p>Before running a model, <code>verify_gguf.py</code> compares its fingerprint with the published one, looks for suspicious patterns in the chat template and rejects data hidden at the end of the file. This rules out known traps, without guaranteeing that a file is safe.</p>
+      <p>Spotted a mistake? <a href={`${REPO}/issues`}>Report it on GitHub</a>.</p>
+    </>}
+  </div>
+</Base>
+<style>
+  .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 5rem; }
+  .page > p, .page > ul { max-width: 42rem; }
+  .page > p + p { margin-top: 0.9rem; }
+  .page > .lede { margin-top: 1rem; }
+  h2 { margin: 2.75rem 0 0.8rem; }
+  ul { padding-left: 1.2rem; margin: 0; }
+  li + li { margin-top: 0.6rem; }
+</style>

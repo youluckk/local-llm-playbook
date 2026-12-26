@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { ui, type Lang } from '../lib/i18n';
+import type { Test } from '../lib/tests';
+interface Props { lang: Lang; test: Test; only?: string[] }
+const { lang, test, only } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../../../content/tests/*/img/*.webp', { eager: true });
+const items = test.gallery.filter((g) => !only || only.some((o) => g.image.includes(o)));
+const src = (image: string) => files[`../../../content/tests/${test.slug}/${image}`].default;
+---
+<ul>
+  {items.map((g) => (
+    <li>
+      <Image src={src(g.image)} alt="" widths={[480, 800, 1280]} sizes="(max-width: 46rem) 100vw, 34rem" />
+      <p class="small"><strong>{ui[lang].status[g.status]}.</strong> {g.caption[lang]}</p>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem; }
+  li :global(img) { border: 1px solid var(--line); }
+  p { margin-top: 0.6rem; }
+</style>

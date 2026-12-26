@@ -18,9 +18,15 @@
     "en": "The most polished web page on the first try. It fits entirely in 12 GB but writes almost four times slower than Qwen4."
   },
   "model": {
-    "publisher": "Meta, compressé par AtomicChat",
+    "publisher": {
+      "fr": "Meta, compressé par AtomicChat",
+      "en": "Meta, compressed by AtomicChat"
+    },
     "repo": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
-    "params": "30B dense",
+    "params": {
+      "fr": "30B dense",
+      "en": "30B dense"
+    },
     "quant": "IQ3_XXS",
     "license": "apache-2.0",
     "size_gib": 10.38

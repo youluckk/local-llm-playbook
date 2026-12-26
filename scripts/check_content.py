@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 PRIVATE = [
     (re.compile(r"/(?:home|Users)/(?!you\b|user\b)\w+"), "chemin personnel"),
-    (re.compile(r"\b(?:100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])|192\.168|10\.\d{1,3})\.\d{1,3}\.?\d{0,3}\b"), "adresse IP privée"),
+    (re.compile(r"\b(?:100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])|192\.168|10\.\d{1,3})\.\d{1,3}\.\d{1,3}\b"), "adresse IP privée"),
     (re.compile(r"\b[\w.+-]+@(?!example\.)[\w-]+\.(?:com|fr|net|org|io)\b"), "adresse e-mail"),
 ]
 TEXT = {".json", ".md", ".astro", ".ts", ".js", ".mjs", ".css", ".html", ".py", ".yml", ".sh"}

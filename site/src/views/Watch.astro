@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { date, href, testHref, ui, type Lang } from '../lib/i18n';
+import { allTests, watchList } from '../lib/tests';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const items = await watchList();
+const tests = await allTests();
+const groups = [['to-test', t.groupTo], ['dismissed', t.groupNo]] as const;
+---
+<Base lang={lang} page="watch" title={t.watch} alternate={href(lang === 'fr' ? 'en' : 'fr', 'watch')}>
+  <div class="wrap page">
+    <h1>{t.watch}</h1>
+    <p class="lede">{t.watchPage}</p>
+    {groups.map(([status, label]) => (
+      <section>
+        <h2>{label}</h2>
+        <ul>{items.filter((w) => w.status === status).map((w) => (
+          <li><h3><a href={w.url}>{w.title}</a></h3><p class="measure">{w.why[lang]}</p><p class="small soft">{t.kind[w.kind]}. {t.added} {date(lang, w.added)}.</p></li>
+        ))}</ul>
+      </section>
+    ))}
+    <section>
+      <h2>{t.groupDone}</h2>
+      <ul>{tests.map((x) => <li><h3><a href={testHref(lang, x.slug)}>{x.title[lang]}</a></h3><p class="measure">{x.summary[lang]}</p><p class="small soft">{t.verdict[x.verdict]}. {t.tested} {date(lang, x.date)}.</p></li>)}</ul>
+    </section>
+  </div>
+</Base>
+<style>
+  .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 5rem; }
+  .lede { margin-top: 1rem; }
+  section { margin-top: 3rem; }
+  ul { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+  li { padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+  li p { margin-top: 0.3rem; }
+</style>

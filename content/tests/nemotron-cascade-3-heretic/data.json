@@ -18,9 +18,15 @@
     "en": "Our pick for coding: it reads 100,000 tokens without filling 12 GB and loses only a fifth of its speed."
   },
   "model": {
-    "publisher": "NVIDIA, modifié par synthetic0x",
+    "publisher": {
+      "fr": "NVIDIA, modifié par synthetic0x",
+      "en": "NVIDIA, modified by synthetic0x"
+    },
     "repo": "synthetic0x/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF",
-    "params": "30B (3B actifs)",
+    "params": {
+      "fr": "30B (3B actifs)",
+      "en": "30B (3B active)"
+    },
     "quant": "IQ4_NL_L",
     "license": "openmdw-1.1",
     "size_gib": 17.6

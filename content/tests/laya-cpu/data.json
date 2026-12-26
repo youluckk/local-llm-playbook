@@ -18,9 +18,15 @@
     "en": "A small model that classifies instead of writing. It answers in 0.05 to 0.16 seconds on the CPU, but still misjudges simple requests in French."
   },
   "model": {
-    "publisher": "convaiinnovations, converti par ggml-org",
+    "publisher": {
+      "fr": "convaiinnovations, converti par ggml-org",
+      "en": "convaiinnovations, converted by ggml-org"
+    },
     "repo": "ggml-org/Laya-GGUF",
-    "params": "classifieur",
+    "params": {
+      "fr": "classifieur",
+      "en": "classifier"
+    },
     "quant": "Q8_0",
     "license": "apache-2.0",
     "size_gib": 0.42

@@ -18,9 +18,15 @@
     "en": "The fastest in our tests, provided you use Betelgeuse. On llama.cpp it drops to Nemotron’s level."
   },
   "model": {
-    "publisher": "Qwen, compressé par Unsloth",
+    "publisher": {
+      "fr": "Qwen, compressé par Unsloth",
+      "en": "Qwen, compressed by Unsloth"
+    },
     "repo": "unsloth/Qwen4-35B-A3B-GGUF",
-    "params": "35B (3B actifs)",
+    "params": {
+      "fr": "35B (3B actifs)",
+      "en": "35B (3B active)"
+    },
     "quant": "UD-IQ3_XXS",
     "license": "apache-2.0",
     "size_gib": 26.76

@@ -1,0 +1,116 @@
+---
+import Base from '../layouts/Base.astro';
+import Gauge from '../components/Gauge.astro';
+import Refusals from '../components/Refusals.astro';
+import Replay from '../components/Replay.astro';
+import Shots from '../components/Shots.astro';
+import { href, num, REPO, solid, testHref, ui, type Lang } from '../lib/i18n';
+import { allTests, headline, longest, onCpu, watchList } from '../lib/tests';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const tests = await allTests();
+const models = tests.filter((x) => x.kind === 'model');
+const writers = models.filter((x) => headline(x)?.gen_tok_s);
+const bySpeed = [...writers].sort((a, b) => headline(a)!.gen_tok_s! - headline(b)!.gen_tok_s!);
+// Le plus lent, le plus rapide et celui du milieu qu'on recommande.
+const replay = [bySpeed[0], writers.find((x) => x.verdict === 'keep' && x !== bySpeed.at(-1)) ?? bySpeed[1], bySpeed.at(-1)!];
+const max = Math.max(...models.map((x) => x.model!.size_gib)) * 1.02;
+const finding = tests.find((x) => x.gallery.length > 0);
+const next = (await watchList()).filter((w) => w.status === 'to-test').slice(0, 4);
+---
+<Base lang={lang} page="home" alternate={href(lang === 'fr' ? 'en' : 'fr', 'home')}>
+  <section class="hero">
+    <div class="wrap">
+      <h1>{t.heroTitle}</h1>
+      <p class="lede">{t.heroText}</p>
+      <Replay lang={lang} tests={replay} />
+    </div>
+  </section>
+
+  <section class="section wrap" id="tests">
+    <div class="stack intro">
+      <h2>{t.compareTitle}</h2>
+      <p class="measure">{t.compareText}</p>
+      <p class="legend small"><span><i class="on"></i>{t.onCard}</span><span><i class="off"></i>{t.offCard}</span><span><b></b>{t.limit}</span></p>
+    </div>
+    <table class="cards compare">
+      <thead><tr><th scope="col">{t.colModel}</th><th scope="col" class="size">{t.colSize}</th><th scope="col">{t.colSpeed}</th><th scope="col">{t.colLongest}</th><th scope="col">{t.colVerdict}</th></tr></thead>
+      <tbody>
+        {models.map((x) => {
+          const h = headline(x)!;
+          const long = longest(x);
+          return (
+            <tr>
+              <th scope="row"><a href={testHref(lang, x.slug)}>{solid(x.title[lang])}</a><span class="use">{x.use[lang]}</span></th>
+              <td class="full"><Gauge lang={lang} size={x.model!.size_gib} cpu={onCpu(x)} max={max} /></td>
+              <td data-l={t.colSpeed} class="n"><span>{h.gen_tok_s
+                ? <><span class="big">{num(lang, h.gen_tok_s)}</span> {t.tokS}</>
+                : <><span class="big">{num(lang, h.latency_ms!)}</span> {t.perAnswer}</>}</span></td>
+              <td data-l={t.colLongest} class="n">{long ? `${num(lang, Math.floor(long / 1000) * 1000)} ${t.tokens}` : h.gen_tok_s ? t.noLong : t.na}</td>
+              <td data-l={t.colVerdict}>{t.verdict[x.verdict]}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section wrap" id="uncensored">
+    <div class="stack intro">
+      <h2>{t.uncTitle}</h2>
+      <p class="measure">{t.uncText}</p>
+      <p class="measure"><strong>{t.uncFinding}</strong></p>
+    </div>
+    <Refusals lang={lang} tests={models} link />
+    <p class="small soft after">{t.uncLimit}</p>
+  </section>
+
+  {finding && (
+    <section class="section wrap">
+      <div class="stack intro">
+        <h2>{finding.title[lang]}</h2>
+        <p class="measure">{finding.summary[lang]}</p>
+        <p><a href={testHref(lang, finding.slug)}>{t.readTest}</a></p>
+      </div>
+      <Shots lang={lang} test={finding} only={['glimmer-web', 'glimmer-3d']} />
+    </section>
+  )}
+
+  <section class="section wrap two">
+    <div>
+      <h2>{t.watchTitle}</h2>
+      <ul class="next">
+        {next.map((w) => <li><a href={w.url}>{w.title}</a><p class="small">{w.why[lang]}</p></li>)}
+      </ul>
+      <p><a href={href(lang, 'watch')}>{t.allWatch}</a></p>
+    </div>
+    <div class="stack">
+      <h2>{t.labTitle}</h2>
+      <p>{t.labText}</p>
+      <pre><code>git clone {REPO}.git{'\n'}cd local-llm-playbook{'\n'}./start.sh</code></pre>
+      <p><a href={REPO}>{t.labLink}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { background: var(--hero); color: #fff; padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) clamp(2.5rem, 2rem + 2vw, 3.5rem); }
+  .hero h1 { max-width: 27ch; }
+  .hero .lede { margin-block: 1.1rem 2.75rem; }
+  .intro { margin-bottom: 1.75rem; }
+  .use { display: block; font-weight: 400; color: var(--soft); font-size: 0.92rem; }
+  .size { width: 34%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .legend i { width: 14px; height: 14px; border-radius: 2px; }
+  .legend .on { background: var(--card); }
+  .legend .off { background: var(--spill); }
+  .legend b { height: 18px; border-left: 1.5px dashed var(--soft); }
+  .after { margin-top: 1rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 4rem; }
+  .two > * { min-width: 0; }
+  .next { list-style: none; padding: 0; margin: 1.25rem 0; }
+  .next li { padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
+  .next a { font-weight: 600; }
+  @media (max-width: 46rem) { .two { grid-template-columns: 1fr; } }
+</style>
