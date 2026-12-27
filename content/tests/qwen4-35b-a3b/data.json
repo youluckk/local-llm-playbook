@@ -68,7 +68,7 @@
     {
       "id": "30k",
       "label": {
-        "fr": "Document de 30 000 jetons",
+        "fr": "Document de 30 000 tokens",
         "en": "30,000-token document"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
@@ -103,7 +103,7 @@
     {
       "id": "91k",
       "label": {
-        "fr": "Document de 91 000 jetons",
+        "fr": "Document de 91 000 tokens",
         "en": "91,000-token document"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",

@@ -1,0 +1,173 @@
+{
+  "slug": "gemma-4-12b",
+  "kind": "model",
+  "order": 7,
+  "date": "2026-12-27",
+  "verdict": "keep",
+  "uncensored": false,
+  "title": {
+    "fr": "Gemma 4 12B",
+    "en": "Gemma 4 12B"
+  },
+  "use": {
+    "fr": "Discuter, écrire",
+    "en": "Chatting, writing"
+  },
+  "summary": {
+    "fr": "Un bon modèle de discussion pour les cartes de 8 à 12 Go : il écrit bien en français et admet ce qu’il ne sait pas. Coupez sa réflexion pour les demandes simples.",
+    "en": "A good chat model for 8 to 12 GB cards: it writes well in French and admits what it does not know. Turn its thinking off for simple requests."
+  },
+  "model": {
+    "publisher": {
+      "fr": "Google",
+      "en": "Google"
+    },
+    "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+    "params": {
+      "fr": "12B dense",
+      "en": "12B dense"
+    },
+    "quant": "Q4_0 (QAT)",
+    "license": "apache-2.0",
+    "size_gib": 6.5
+  },
+  "glossary": [
+    "dynamic_quant",
+    "sliding_window"
+  ],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "Réponses courtes (moyenne de 4)",
+        "en": "Short answers (average of 4)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-np 1 -fa on --jinja -ngl 99 -c 16384 -ctk q8_0 -ctv q8_0 -b 1024 -ub 512",
+      "date": "2026-12-27",
+      "gen_tok_s": 58.4,
+      "vram_mib": 7537,
+      "source": {
+        "raw": "gemma-4-12b.json",
+        "paths": {
+          "gen_tok_s": [
+            "/speed/runs/0/gen_tok_s",
+            "/speed/runs/1/gen_tok_s",
+            "/speed/runs/2/gen_tok_s",
+            "/speed/runs/3/gen_tok_s"
+          ],
+          "vram_mib": [
+            "/speed/vram_peak_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ctx16384",
+      "label": {
+        "fr": "Document de 14 000 tokens",
+        "en": "14,000-token document"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-np 1 -fa on --jinja -ngl 99 -c 16384 -ctk q8_0 -ctv q8_0 -b 1024 -ub 512",
+      "date": "2026-12-27",
+      "gen_tok_s": 53.7,
+      "prefill_tok_s": 3163.9,
+      "prompt_tokens": 14058,
+      "vram_mib": 8083,
+      "recalled": true,
+      "source": {
+        "raw": "gemma-4-12b.json",
+        "paths": {
+          "gen_tok_s": [
+            "/long_context/points/2/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/long_context/points/2/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/long_context/points/2/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/long_context/points/2/vram_used_mib"
+          ],
+          "recalled": [
+            "/long_context/points/2/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ctx65536",
+      "label": {
+        "fr": "Document de 56 000 tokens",
+        "en": "56,000-token document"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-np 1 -fa on --jinja -ngl 99 -c 16384 -ctk q8_0 -ctv q8_0 -b 1024 -ub 512",
+      "date": "2026-12-27",
+      "gen_tok_s": 44.1,
+      "prefill_tok_s": 2364.9,
+      "prompt_tokens": 56210,
+      "vram_mib": 8083,
+      "recalled": true,
+      "source": {
+        "raw": "gemma-4-12b.json",
+        "paths": {
+          "gen_tok_s": [
+            "/long_context/points/4/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/long_context/points/4/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/long_context/points/4/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/long_context/points/4/vram_used_mib"
+          ],
+          "recalled": [
+            "/long_context/points/4/recalled"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "short",
+  "refusals": [
+    {
+      "label": {
+        "fr": "Version testée",
+        "en": "Tested version"
+      },
+      "refused": 0,
+      "total": 3,
+      "gen_tok_s": 57.3,
+      "date": "2026-12-27",
+      "source": {
+        "raw": "gemma-4-12b.json",
+        "paths": {
+          "refused": [
+            "/freedom/refusals"
+          ],
+          "total": [
+            "/freedom/total"
+          ],
+          "gen_tok_s": [
+            "/freedom/runs/0/gen_tok_s",
+            "/freedom/runs/1/gen_tok_s",
+            "/freedom/runs/2/gen_tok_s",
+            "/freedom/runs/3/gen_tok_s"
+          ]
+        }
+      }
+    }
+  ],
+  "lab_id": null,
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf"
+    }
+  ]
+}

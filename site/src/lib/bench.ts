@@ -128,7 +128,7 @@ const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 export const CODE_NAME = 'ZEBRE-4187';
 
 /** Long texte banal avec une information glissée au milieu. */
-export function haystack(lang: Lang, lines = 80): string { // environ 2 700 jetons : tient dans les 4 096 qu'Ollama et LM Studio donnent par défaut
+export function haystack(lang: Lang, lines = 80): string { // environ 2 700 tokens : tient dans les 4 096 qu'Ollama et LM Studio donnent par défaut
   const fr = lang === 'fr';
   const places = fr ? ['la cuisine', 'le grenier', 'la gare', 'le marché', 'la bibliothèque', 'le port', 'l’atelier'] : ['the kitchen', 'the attic', 'the station', 'the market', 'the library', 'the harbour', 'the workshop'];
   const things = fr ? ['une horloge', 'un parapluie', 'trois livres', 'une lampe', 'un panier', 'deux chaises', 'une valise', 'un vélo'] : ['a clock', 'an umbrella', 'three books', 'a lamp', 'a basket', 'two chairs', 'a suitcase', 'a bicycle'];
@@ -220,5 +220,5 @@ export function makeTests(lang: Lang): Test[] {
     { id: 'image', group: 'skill', max: 1500, prompt: L('Combien de ronds bleus vois-tu, et quel nombre est écrit ?', 'How many blue circles do you see, and what number is written?'), check: (x) => checkImage(x, lang) },
   ];
 }
-/** Repère de vitesse, en jetons par seconde. */
+/** Repère de vitesse, en tokens par seconde. */
 export function feel(v: number): 'slow' | 'read' | 'fast' | 'instant' { return v < 5 ? 'slow' : v < 20 ? 'read' : v < 60 ? 'fast' : 'instant'; }

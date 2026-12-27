@@ -213,7 +213,7 @@ PRESETS: dict[str, dict[str, Any]] = {
 }
 
 
-# Un modèle qui réfléchit consomme des jetons avant de répondre. Sans cette marge, il est coupé
+# Un modèle qui réfléchit consomme des tokens avant de répondre. Sans cette marge, il est coupé
 # et sa réponse vide passait à tort pour un échec ou un refus.
 THINK_ROOM = 4000
 

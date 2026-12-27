@@ -222,7 +222,6 @@ VERIFIED_CATALOG: list[dict[str, Any]] = [
                 "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
             }
         ],
-        "extra_engine_args": ["-ot", r"per_layer_token_embd\.weight=CPU"],
         "quant": "UD-IQ3_XXS",
         "params": "35B MoE (3B active)",
         "architecture": "qwen4exp",

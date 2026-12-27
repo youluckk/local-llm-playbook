@@ -1,0 +1,69 @@
+{
+  "source": "Artificial Analysis",
+  "url": "https://artificialanalysis.ai/leaderboards/models",
+  "metric": "Artificial Analysis Intelligence Index v5.1.1",
+  "read_on": "2026-12-27",
+  "note": "Sélection : un modèle par grand laboratoire, deux gros modèles ouverts, deux petits modèles en ligne, trois modèles ouverts qui tiennent sur un PC. Scores recopiés tels quels.",
+  "models": [
+    {
+      "name": "Claude Opus 5.6",
+      "as_listed": "Claude Opus 5.6 Max, Default Fallback",
+      "where": "online",
+      "index": 65
+    },
+    {
+      "name": "GPT-6.3 Astra",
+      "as_listed": "GPT-6.3 Astra Max",
+      "where": "online",
+      "index": 61
+    },
+    {
+      "name": "Gemini 4 Neon",
+      "as_listed": "Gemini 4 Neon Xhigh",
+      "where": "online",
+      "index": 59
+    },
+    {
+      "name": "Kimi K3.1 Pro",
+      "as_listed": "Kimi K3.1 Pro Max",
+      "where": "server",
+      "index": 43
+    },
+    {
+      "name": "DeepSeek V4.1 Flash",
+      "as_listed": "DeepSeek V4.1 Flash 1214 Max",
+      "where": "server",
+      "index": 40
+    },
+    {
+      "name": "Claude Haiku 5.5",
+      "as_listed": "Claude Haiku 5.5 Max",
+      "where": "online",
+      "index": 34
+    },
+    {
+      "name": "Muse Glimmer 1.5 30B",
+      "as_listed": "Muse Glimmer 1.5 Xhigh",
+      "where": "home",
+      "index": 31
+    },
+    {
+      "name": "GPT-6 Luna",
+      "as_listed": "GPT-6 Luna Max",
+      "where": "online",
+      "index": 24
+    },
+    {
+      "name": "Qwen4 35B-A3B",
+      "as_listed": "Qwen4 35B A3B Xhigh",
+      "where": "home",
+      "index": 24
+    },
+    {
+      "name": "Inkling 2 Mini",
+      "as_listed": "Inkling 2 Mini",
+      "where": "home",
+      "index": 19
+    }
+  ]
+}

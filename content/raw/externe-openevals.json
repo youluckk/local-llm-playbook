@@ -1,0 +1,43 @@
+{
+  "source": "OpenEvals, Local LLM Leaderboard",
+  "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+  "metric": "Local AI Intelligence Index v0.1 (DeepSWE + Terminal-Bench 2.1)",
+  "read_on": "2026-12-27",
+  "updated": "2026-12-27 10:02 UTC",
+  "note": "Même modèle, versions compressées par Unsloth. Intervalles à 95 %.",
+  "model": "Qwen4 35B-A3B",
+  "versions": [
+    {
+      "quant": "Q8_0",
+      "as_listed": "Qwen4 Q8_0 (llama.cpp, default)",
+      "index": 62.1,
+      "ci_low": 56.8,
+      "ci_high": 67.4,
+      "file_gb": 59.99
+    },
+    {
+      "quant": "UD-Q4_K_XL",
+      "as_listed": "Qwen4 UD-Q4_K_XL (llama.cpp, default)",
+      "index": 59.2,
+      "ci_low": 52.3,
+      "ci_high": 66.0,
+      "file_gb": 36.24
+    },
+    {
+      "quant": "UD-Q2_K_XL",
+      "as_listed": "Qwen4 UD-Q2_K_XL (llama.cpp, default)",
+      "index": 58.5,
+      "ci_low": 51.7,
+      "ci_high": 65.3,
+      "file_gb": 27.68
+    },
+    {
+      "quant": "UD-IQ1_S",
+      "as_listed": "Qwen4 UD-IQ1_S (llama.cpp, default)",
+      "index": 39.3,
+      "ci_low": 32.7,
+      "ci_high": 46.3,
+      "file_gb": 21.27
+    }
+  ]
+}

@@ -20,6 +20,8 @@ Our advice rests on tests run on a real PC (RTX 4070 SUPER, 12 GB of VRAM), fail
 | Muse Glimmer 1.5 30B | 10.4 GB | 38.8 tokens/s | llama.cpp b13528 | 46,830 tokens | For a specific use |
 | Qwen3-VL 8B | 7.3 GB | 68.5 tokens/s | llama.cpp b13528 | 16,724 tokens | For a specific use |
 | Laya | 0.4 GB | 48 ms per request | llama.cpp b13528 (CPU, 8 threads) | not applicable | For a specific use |
+| Gemma 4 12B | 6.5 GB | 58.4 tokens/s | llama.cpp b13528 | 56,210 tokens | We keep it |
+| Gemma 4 26B | 13.4 GB | 117.5 tokens/s | llama.cpp b13528 | 28,094 tokens | We keep it |
 <!-- tests:end -->
 
 Speed depends on the engine as much as on the model, so rows with different engines are not directly comparable. Every number comes from a file published in [`content/raw`](content/raw), and a script checks that it matches. One machine, often one measurement: your results will differ.
@@ -30,7 +32,7 @@ Speed depends on the engine as much as on the model, so rows with different engi
 - **Watchlist**: what we spotted, tested or set aside, and the sources we follow.
 - **Learn**: five drawn ideas, then the more advanced ones.
 - **Test**: the page connects to the model running on your computer (LM Studio, Ollama or llama.cpp), measures its speed and checks what it can do. Nothing leaves your machine.
-- **Method**: our own measurements, with the pitfalls and the failures.
+- **Measurements**: our experiments in simple charts (speed, electricity, compression, gap with online models), each with the command to repeat it.
 
 To run it yourself (Node 22.23 or newer):
 
@@ -84,6 +86,7 @@ python3 playbook.py download gemma-4-e2b                 # download and verify
 python3 playbook.py chat gemma-4-e2b                     # chat in the terminal
 python3 playbook.py bench gemma-4-e2b --preset quick     # measure
 python3 playbook.py results                              # list your measurements
+python3 playbook.py experiment energy gemma-4-e2b        # speed and power use
 ```
 
 ## Contributing

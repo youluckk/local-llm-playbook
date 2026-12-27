@@ -19,7 +19,7 @@
     "url": "https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata",
     "domain": "text",
     "why": {
-      "fr": "Un utilisateur rapporte environ 70 jetons par seconde avec Qwen4 sur une carte de 8 Go. À comparer à Betelgeuse et llama.cpp sur la même machine.",
+      "fr": "Un utilisateur rapporte environ 70 tokens par seconde avec Qwen4 sur une carte de 8 Go. À comparer à Betelgeuse et llama.cpp sur la même machine.",
       "en": "One user reports about 70 tokens per second with Qwen4 on an 8 GB card. Worth comparing with Betelgeuse and llama.cpp on the same machine."
     }
   },
