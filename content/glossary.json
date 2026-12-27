@@ -1,14 +1,170 @@
 {
-  "token": {"name": {"fr": "Jeton", "en": "Token"}, "short": {"fr": "L'unité de texte d'un modèle, soit environ trois quarts d'un mot.", "en": "A model's unit of text, about three quarters of a word."}, "explain": {"fr": "Un modèle lit et écrit par petits morceaux de mots. Une vitesse de 20 jetons par seconde dépasse déjà la lecture. Au-delà de 80, la réponse semble arriver d'un bloc.", "en": "A model reads and writes in small pieces of words. A speed of 20 tokens per second already outpaces reading. Above 80, the answer seems to arrive all at once."}},
-  "vram": {"name": {"fr": "VRAM", "en": "VRAM"}, "short": {"fr": "La mémoire de la carte graphique, rapide mais limitée.", "en": "The graphics card's memory, fast but limited."}, "explain": {"fr": "Ce qui tient dans la VRAM va vite. Ce qui déborde part dans la RAM de l'ordinateur, bien plus lente. Presque tout ce qui suit sert à faire tenir plus de choses dans la VRAM, ou à limiter le coût du débordement.", "en": "Whatever fits in VRAM runs fast. Whatever spills over goes to the computer's RAM, which is much slower. Almost everything below is a way to fit more into VRAM, or to make the spill cost less."}},
-  "context": {"name": {"fr": "Contexte", "en": "Context"}, "short": {"fr": "La quantité de texte que le modèle garde sous les yeux.", "en": "How much text the model can keep in view."}, "explain": {"fr": "Le contexte contient la conversation et les documents fournis. Il occupe de la mémoire, en plus du modèle. 100 000 jetons représentent à peu près un roman.", "en": "Context holds the conversation and the documents you provide. It takes up memory on top of the model itself. 100,000 tokens is roughly one novel."}},
-  "dynamic_quant": {"name": {"fr": "Quantification", "en": "Quantization"}, "short": {"fr": "Compresser un modèle en arrondissant ses nombres.", "en": "Compressing a model by rounding its numbers."}, "explain": {"fr": "Passer de 16 à 3 ou 4 bits divise la taille par quatre ou cinq, avec une perte de qualité. Les versions dites dynamiques arrondissent moins les parties sensibles. Des noms comme IQ3_XXS ou Q4_K_M indiquent le niveau de compression.", "en": "Going from 16 bits to 3 or 4 divides the size by four or five, with some loss of quality. So-called dynamic versions round the sensitive parts less. Names such as IQ3_XXS or Q4_K_M give the compression level."}},
-  "moe": {"name": {"fr": "Mélange d'experts (MoE)", "en": "Mixture of experts (MoE)"}, "short": {"fr": "Un gros modèle qui n'utilise qu'une petite partie de lui-même à chaque mot.", "en": "A large model that uses only a small part of itself for each word."}, "explain": {"fr": "« 35B-A3B » signifie 35 milliards de paramètres au total, dont 3 actifs à la fois. C'est ce qui permet à un modèle plus gros que la carte graphique de rester rapide : les experts inutilisés attendent en RAM.", "en": "“35B-A3B” means 35 billion parameters in total, 3 of them active at a time. That is how a model larger than the graphics card can stay fast: idle experts wait in RAM."}},
-  "hybrid_mamba": {"name": {"fr": "Hybride Mamba-2", "en": "Mamba-2 hybrid"}, "short": {"fr": "Une architecture dont la mémoire grandit peu avec la longueur du texte.", "en": "An architecture whose memory grows little as the text gets longer."}, "explain": {"fr": "Un modèle classique garde une trace de chaque mot déjà lu. Un hybride remplace la plupart de ces couches par un résumé de taille fixe. Les longs documents coûtent donc beaucoup moins de mémoire.", "en": "A classic model keeps a record of every word it has read. A hybrid replaces most of those layers with a fixed-size summary, so long documents cost far less memory."}},
-  "sliding_window": {"name": {"fr": "Fenêtre glissante", "en": "Sliding window"}, "short": {"fr": "La plupart des couches ne regardent que le texte récent.", "en": "Most layers only look at recent text."}, "explain": {"fr": "Seules quelques couches voient tout le document, les autres se limitent aux derniers milliers de jetons. La mémoire nécessaire baisse, ce qui aide un modèle dense à tenir sur la carte.", "en": "Only a few layers see the whole document, the others stop at the last few thousand tokens. Memory needs drop, which helps a dense model fit on the card."}},
-  "engram_offload": {"name": {"fr": "Tables en RAM", "en": "Tables in RAM"}, "short": {"fr": "Les grandes tables de vocabulaire restent hors de la carte graphique.", "en": "Large vocabulary tables stay off the graphics card."}, "explain": {"fr": "Certains modèles, comme Qwen4, ont d'énormes tables consultées une fois par mot. Les laisser en RAM libère la VRAM pour les calculs lourds.", "en": "Some models, such as Qwen4, have huge tables that are looked up once per word. Leaving them in RAM frees VRAM for the heavy computation."}},
-  "speculative_ngram": {"name": {"fr": "Décodage spéculatif par répétition", "en": "Speculative decoding from repetition"}, "short": {"fr": "Deviner la suite à partir de ce qui est déjà écrit.", "en": "Guessing what comes next from what is already written."}, "explain": {"fr": "Le moteur propose plusieurs jetons déjà vus dans le texte, et le modèle les vérifie d'un coup. Cela aide surtout pour du code, où les mêmes noms reviennent. Sans répétition, il n'y a rien à gagner.", "en": "The engine suggests several tokens already seen in the text and the model checks them in one go. It mostly helps with code, where the same names keep coming back. Without repetition there is nothing to gain."}},
-  "speculative_mtp": {"name": {"fr": "Décodage spéculatif avec petit modèle", "en": "Speculative decoding with a small model"}, "short": {"fr": "Un petit modèle propose, le grand vérifie.", "en": "A small model suggests, the large one checks."}, "explain": {"fr": "Vérifier plusieurs jetons d'un coup coûte moins cher que les écrire un par un. Le gain dépend de la part de propositions acceptées, donc du type de texte. MTP, DFlash et EAGLE sont des variantes de cette idée.", "en": "Checking several tokens at once is cheaper than writing them one by one. The gain depends on how many suggestions are accepted, so on the kind of text. MTP, DFlash and EAGLE are variants of this idea."}},
-  "micro_lora": {"name": {"fr": "LoRA", "en": "LoRA"}, "short": {"fr": "Un petit fichier qui modifie le comportement d'un modèle.", "en": "A small file that changes how a model behaves."}, "explain": {"fr": "On charge la LoRA par-dessus le modèle, sans télécharger une seconde version complète. Son coût varie beaucoup : presque nul sur Muse Glimmer, la moitié de la vitesse sur Qwen4 dans nos tests.", "en": "A LoRA is loaded on top of the model, with no need to download a second full version. Its cost varies a lot: almost nothing on Muse Glimmer, half the speed on Qwen4 in our tests."}},
-  "abliterated": {"name": {"fr": "Uncensored, abliterated, Heretic", "en": "Uncensored, abliterated, Heretic"}, "short": {"fr": "Un modèle modifié pour ne plus refuser de répondre.", "en": "A model modified so that it no longer refuses to answer."}, "explain": {"fr": "On repère dans le modèle ce qui déclenche les refus, puis on l'atténue. Le modèle répond alors à des demandes légitimes qu'il bloquait, mais aussi au reste. Il ne devient pas plus compétent, et l'usage relève de votre responsabilité.", "en": "The part of the model that triggers refusals is located, then weakened. The model then answers legitimate requests it used to block, and everything else too. It does not become more capable, and how you use it is your responsibility."}}
+  "token": {
+    "name": {
+      "fr": "Token",
+      "en": "Token"
+    },
+    "short": {
+      "fr": "L'unité de texte d'un modèle, environ trois quarts d'un mot. On dit aussi « jeton ».",
+      "en": "A model's unit of text, about three quarters of a word."
+    },
+    "explain": {
+      "fr": "Un modèle lit et écrit par petits morceaux de mots. Une vitesse de 20 tokens par seconde dépasse déjà la lecture. Au-delà de 80, la réponse semble arriver d'un bloc.",
+      "en": "A model reads and writes in small pieces of words. A speed of 20 tokens per second already outpaces reading. Above 80, the answer seems to arrive all at once."
+    }
+  },
+  "vram": {
+    "name": {
+      "fr": "VRAM",
+      "en": "VRAM"
+    },
+    "short": {
+      "fr": "La mémoire de la carte graphique, rapide mais limitée.",
+      "en": "The graphics card's memory, fast but limited."
+    },
+    "explain": {
+      "fr": "Ce qui tient dans la VRAM va vite. Ce qui déborde part dans la RAM de l'ordinateur, bien plus lente. Presque tout ce qui suit sert à faire tenir plus de choses dans la VRAM, ou à limiter le coût du débordement.",
+      "en": "Whatever fits in VRAM runs fast. Whatever spills over goes to the computer's RAM, which is much slower. Almost everything below is a way to fit more into VRAM, or to make the spill cost less."
+    }
+  },
+  "context": {
+    "name": {
+      "fr": "Contexte",
+      "en": "Context"
+    },
+    "short": {
+      "fr": "La quantité de texte que le modèle garde sous les yeux.",
+      "en": "How much text the model can keep in view."
+    },
+    "explain": {
+      "fr": "Le contexte contient la conversation et les documents fournis. Il occupe de la mémoire, en plus du modèle. 100 000 tokens représentent à peu près un roman.",
+      "en": "Context holds the conversation and the documents you provide. It takes up memory on top of the model itself. 100,000 tokens is roughly one novel."
+    }
+  },
+  "dynamic_quant": {
+    "name": {
+      "fr": "Quantification",
+      "en": "Quantization"
+    },
+    "short": {
+      "fr": "Compresser un modèle en arrondissant ses nombres.",
+      "en": "Compressing a model by rounding its numbers."
+    },
+    "explain": {
+      "fr": "Passer de 16 à 3 ou 4 bits divise la taille par quatre ou cinq, avec une perte de qualité. Les versions dites dynamiques arrondissent moins les parties sensibles. Des noms comme IQ3_XXS ou Q4_K_M indiquent le niveau de compression.",
+      "en": "Going from 16 bits to 3 or 4 divides the size by four or five, with some loss of quality. So-called dynamic versions round the sensitive parts less. Names such as IQ3_XXS or Q4_K_M give the compression level."
+    }
+  },
+  "moe": {
+    "name": {
+      "fr": "Mélange d'experts (MoE)",
+      "en": "Mixture of experts (MoE)"
+    },
+    "short": {
+      "fr": "Un gros modèle qui n'utilise qu'une petite partie de lui-même à chaque mot.",
+      "en": "A large model that uses only a small part of itself for each word."
+    },
+    "explain": {
+      "fr": "« 35B-A3B » signifie 35 milliards de paramètres au total, dont 3 actifs à la fois. C'est ce qui permet à un modèle plus gros que la carte graphique de rester rapide : les experts inutilisés attendent en RAM.",
+      "en": "“35B-A3B” means 35 billion parameters in total, 3 of them active at a time. That is how a model larger than the graphics card can stay fast: idle experts wait in RAM."
+    }
+  },
+  "hybrid_mamba": {
+    "name": {
+      "fr": "Hybride Mamba-2",
+      "en": "Mamba-2 hybrid"
+    },
+    "short": {
+      "fr": "Une architecture dont la mémoire grandit peu avec la longueur du texte.",
+      "en": "An architecture whose memory grows little as the text gets longer."
+    },
+    "explain": {
+      "fr": "Un modèle classique garde une trace de chaque mot déjà lu. Un hybride remplace la plupart de ces couches par un résumé de taille fixe. Les longs documents coûtent donc beaucoup moins de mémoire.",
+      "en": "A classic model keeps a record of every word it has read. A hybrid replaces most of those layers with a fixed-size summary, so long documents cost far less memory."
+    }
+  },
+  "sliding_window": {
+    "name": {
+      "fr": "Fenêtre glissante",
+      "en": "Sliding window"
+    },
+    "short": {
+      "fr": "La plupart des couches ne regardent que le texte récent.",
+      "en": "Most layers only look at recent text."
+    },
+    "explain": {
+      "fr": "Seules quelques couches voient tout le document, les autres se limitent aux derniers milliers de tokens. La mémoire nécessaire baisse, ce qui aide un modèle dense à tenir sur la carte.",
+      "en": "Only a few layers see the whole document, the others stop at the last few thousand tokens. Memory needs drop, which helps a dense model fit on the card."
+    }
+  },
+  "engram_offload": {
+    "name": {
+      "fr": "Tables en RAM",
+      "en": "Tables in RAM"
+    },
+    "short": {
+      "fr": "Les grandes tables de vocabulaire restent hors de la carte graphique.",
+      "en": "Large vocabulary tables stay off the graphics card."
+    },
+    "explain": {
+      "fr": "Certains modèles, comme Qwen4, ont d'énormes tables consultées une fois par mot. Les laisser en RAM libère la VRAM pour les calculs lourds.",
+      "en": "Some models, such as Qwen4, have huge tables that are looked up once per word. Leaving them in RAM frees VRAM for the heavy computation."
+    }
+  },
+  "speculative_ngram": {
+    "name": {
+      "fr": "Décodage spéculatif par répétition",
+      "en": "Speculative decoding from repetition"
+    },
+    "short": {
+      "fr": "Deviner la suite à partir de ce qui est déjà écrit.",
+      "en": "Guessing what comes next from what is already written."
+    },
+    "explain": {
+      "fr": "Le moteur propose plusieurs tokens déjà vus dans le texte, et le modèle les vérifie d'un coup. Cela aide surtout pour du code, où les mêmes noms reviennent. Sans répétition, il n'y a rien à gagner.",
+      "en": "The engine suggests several tokens already seen in the text and the model checks them in one go. It mostly helps with code, where the same names keep coming back. Without repetition there is nothing to gain."
+    }
+  },
+  "speculative_mtp": {
+    "name": {
+      "fr": "Décodage spéculatif avec petit modèle",
+      "en": "Speculative decoding with a small model"
+    },
+    "short": {
+      "fr": "Un petit modèle propose, le grand vérifie.",
+      "en": "A small model suggests, the large one checks."
+    },
+    "explain": {
+      "fr": "Vérifier plusieurs tokens d'un coup coûte moins cher que les écrire un par un. Le gain dépend de la part de propositions acceptées, donc du type de texte. MTP, DFlash et EAGLE sont des variantes de cette idée.",
+      "en": "Checking several tokens at once is cheaper than writing them one by one. The gain depends on how many suggestions are accepted, so on the kind of text. MTP, DFlash and EAGLE are variants of this idea."
+    }
+  },
+  "micro_lora": {
+    "name": {
+      "fr": "LoRA",
+      "en": "LoRA"
+    },
+    "short": {
+      "fr": "Un petit fichier qui modifie le comportement d'un modèle.",
+      "en": "A small file that changes how a model behaves."
+    },
+    "explain": {
+      "fr": "On charge la LoRA par-dessus le modèle, sans télécharger une seconde version complète. Son coût varie beaucoup : presque nul sur Muse Glimmer, la moitié de la vitesse sur Qwen4 dans nos tests.",
+      "en": "A LoRA is loaded on top of the model, with no need to download a second full version. Its cost varies a lot: almost nothing on Muse Glimmer, half the speed on Qwen4 in our tests."
+    }
+  },
+  "abliterated": {
+    "name": {
+      "fr": "Uncensored, abliterated, Heretic",
+      "en": "Uncensored, abliterated, Heretic"
+    },
+    "short": {
+      "fr": "Un modèle modifié pour ne plus refuser de répondre.",
+      "en": "A model modified so that it no longer refuses to answer."
+    },
+    "explain": {
+      "fr": "On repère dans le modèle ce qui déclenche les refus, puis on l'atténue. Le modèle répond alors à des demandes légitimes qu'il bloquait, mais aussi au reste. Il ne devient pas plus compétent, et l'usage relève de votre responsabilité.",
+      "en": "The part of the model that triggers refusals is located, then weakened. The model then answers legitimate requests it used to block, and everything else too. It does not become more capable, and how you use it is your responsibility."
+    }
+  }
 }

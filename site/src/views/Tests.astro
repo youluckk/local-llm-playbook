@@ -287,7 +287,7 @@ const ids = { speed: ['write', 'read'], skill: ['follow', 'math', 'spell', 'json
     if (done.length >= 6 && !tips.length) tips.push(b.tips.good);
     box.replaceChildren(h('div', { class: 'sum' },
       w ? h('div', { class: 'pace' }, h('p', { class: 'fig' }, h('strong', {}, num(w, 1)), ` ${b.tokS}`), h('p', {}, b.feel[f!]),
-        // Échelle resserrée : 5, 20 et 60 jetons/s tombent au quart, à la moitié et aux trois quarts.
+        // Échelle resserrée : 5, 20 et 60 tokens/s tombent au quart, à la moitié et aux trois quarts.
         h('div', { class: 'scale', 'aria-hidden': 'true' }, h('i', { style: `left:${place(w)}%` }), ...b.scale.map((x) => h('span', {}, x))),
         !!r && h('p', { class: 'small soft' }, `${b.tests.read[0]}${fr ? ' :' : ':'} ${num(r)} ${b.tokS}.`)) : false,
       list(b.can, pass, 'can'), list(b.watch, fail, 'watch')),

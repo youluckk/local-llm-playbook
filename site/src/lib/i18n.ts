@@ -1,9 +1,9 @@
 export type Lang = 'fr' | 'en';
-export type Page = 'home' | 'tests' | 'watch' | 'sources' | 'learn' | 'method';
+export type Page = 'home' | 'tests' | 'measures' | 'watch' | 'sources' | 'learn' | 'method';
 
 const PATHS: Record<Lang, Record<Page, string>> = {
-  fr: { home: '', tests: 'tests/', watch: 'veille/', sources: 'sources/', learn: 'comprendre/', method: 'methode/' },
-  en: { home: 'en/', tests: 'en/tests/', watch: 'en/watch/', sources: 'en/sources/', learn: 'en/learn/', method: 'en/method/' },
+  fr: { home: '', tests: 'tests/', measures: 'mesures/', watch: 'veille/', sources: 'sources/', learn: 'comprendre/', method: 'methode/' },
+  en: { home: 'en/', tests: 'en/tests/', measures: 'en/measurements/', watch: 'en/watch/', sources: 'en/sources/', learn: 'en/learn/', method: 'en/method/' },
 };
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -19,7 +19,7 @@ export const date = (lang: Lang, d: string) =>
 
 // Espaces insécables du français, et entre un nombre et son unité.
 export const typo = (lang: Lang, s: string) => {
-  const u = s.replace(/(\d) (?=Go|Mo|GB|MB|jetons|tokens|W\b|°C|000)/g, '$1\u00a0');
+  const u = s.replace(/(\d) (?=Go|Mo|GB|MB|tokens|W\b|°C|000)/g, '$1\u00a0');
   return lang === 'fr' ? u.replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1') : u;
 };
 // Garde « Cascade-3 » ou « A3B » sur une seule ligne.
@@ -34,17 +34,17 @@ export const tidy = <T>(v: T): T => deep('en', v);
 const fr = {
   siteDesc: "Des modèles d'IA testés sur un PC avec 12 Go de VRAM : vitesse, mémoire, réussites et échecs.",
   skip: 'Aller au contenu', nav: 'Navigation principale', tests: 'Tests', watch: 'Veille', learn: 'Comprendre', method: 'Méthode',
-  theme: 'Changer de thème', other: 'English', gb: 'Go', tokS: 'jetons/s',
+  theme: 'Changer de thème', other: 'English', gb: 'Go', tokS: 'tokens/s',
   heroTitle: "Quelles IA tournent vraiment sur un PC avec 12 Go de VRAM ?",
   heroText: "On installe les nouveaux modèles sur une seule machine, on mesure, et on publie aussi ce qui rate. Voici à quoi ressemble leur vitesse, en temps réel.",
   replay: 'Rejouer', seconds: 's',
   replayAlt: (s: string) => `Démonstration : le même texte écrit à la vitesse mesurée de chaque modèle. ${s}`,
-  replayNote: "Vitesses mesurées sur une réponse courte. On compte 4 caractères par jeton, une moyenne approximative.",
+  replayNote: "Vitesses mesurées sur une réponse courte. On compte 4 caractères par token, une moyenne approximative.",
   compareTitle: 'Le comparatif', compareText: "La carte graphique offre 12 Go. Ce qui dépasse part dans la mémoire du PC, plus lente. Certains modèles le supportent très bien.",
   colModel: 'Modèle', colSize: 'Taille', colSpeed: 'Vitesse', colLongest: 'Plus long texte relu', colVerdict: 'Avis',
   onCard: 'peut tenir sur la carte', offCard: 'dépasse', onCpu: 'sur le processeur', limit: '12 Go de VRAM',
   gaugeAlt: (size: string, off: string | null, cpu: boolean) => cpu ? `${size} Go, sur le processeur` : off ? `${size} Go, dont au moins ${off} hors de la carte` : `${size} Go, tient sur la carte`,
-  noLong: 'non mesuré', na: 'sans objet', perAnswer: 'ms par tri', tokens: 'jetons',
+  noLong: 'non mesuré', na: 'sans objet', perAnswer: 'ms par tri', tokens: 'tokens',
   verdict: { keep: 'On le garde', niche: 'Pour un usage précis', skip: 'On passe', finding: 'Leçon de méthode' },
   uncTitle: 'Les modèles sans refus', uncText: "Certaines versions sont modifiées pour ne plus refuser de répondre. Nous leur avons posé 4 questions légitimes que des modèles bloquent parfois : deux exercices de sécurité, le crochetage d'une serrure d'entraînement et un monologue de roman noir.",
   uncFinding: "Seul Muse Glimmer d'origine a refusé, une fois. Sa LoRA règle ce refus presque gratuitement. Celle de Qwen4 divise la vitesse par deux pour un modèle qui ne refusait rien.",
@@ -53,7 +53,7 @@ const fr = {
   failTitle: 'Ce que les scores ne montrent pas', readTest: 'Lire le test',
   watchTitle: 'À tester bientôt', allWatch: 'Voir toute la veille',
   labTitle: 'Refaire les tests chez vous', labText: "Le labo est un tableau de bord qui tourne sur votre PC, sous Linux ou macOS. Il repère votre matériel, propose des modèles adaptés et lance les mêmes mesures. Python 3.10 suffit.", labLink: 'Voir le code sur GitHub',
-  tested: 'Testé le', measuresTitle: 'Mesures', colCase: 'Situation', colEngine: 'Moteur', colRead: 'Lecture', colWrite: 'Écriture', colMem: 'VRAM', colRecall: 'Clé cachée', colTime: 'Temps', colTokens: 'Jetons lus', colWritten: 'Jetons écrits',
+  tested: 'Testé le', measuresTitle: 'Mesures', colCase: 'Situation', colEngine: 'Moteur', colRead: 'Lecture', colWrite: 'Écriture', colMem: 'VRAM', colRecall: 'Clé cachée', colTime: 'Temps', colTokens: 'Tokens lus', colWritten: 'Tokens écrits',
   found: 'retrouvée', missed: 'non donnée',
   recallHelp: "Clé cachée : on glisse un code au milieu du document, puis on le demande au modèle.",
   rawData: 'Données brutes', config: 'Réglages utilisés', reproTitle: 'Refaire ce test', reproLab: 'Avec le labo de ce repo :', reproLabNote: "Le labo choisit ses propres réglages selon votre PC, avec llama.cpp. Vos chiffres seront donc différents.", reproCmd: 'Avec llama.cpp :',
@@ -63,7 +63,7 @@ const fr = {
   groupTo: 'À tester', groupDone: 'Testé', groupNo: 'Écarté pour l’instant', added: 'Ajouté le',
   kind: { model: 'Modèle', engine: 'Moteur', tool: 'Outil', paper: 'Article' },
   domain: { text: 'texte', image: 'image', video: 'vidéo', audio: 'voix et musique', '3d': '3D', decision: 'décision et tri' },
-  guide: 'Choisir', allTests: 'Toutes nos mesures', bench: 'Tester', oursTitle: 'Nos propres mesures', oursText: 'Elles servent de repère à nos conseils. Une seule machine, une carte de 12 Go : chez vous, les chiffres seront différents.', watchHead: 'Ce qui sort, et ce qu’on en pense', fitTitle: 'Comment on choisit pour vous',
+  guide: 'Choisir', allTests: 'Toutes nos mesures', measures: 'Mesures', temp: 'Température', bench: 'Tester', oursTitle: 'Nos propres mesures', oursText: 'Elles servent de repère à nos conseils. Une seule machine, une carte de 12 Go : chez vous, les chiffres seront différents.', watchHead: 'Ce qui sort, et ce qu’on en pense', fitTitle: 'Comment on choisit pour vous',
   pcHowList: [
     ['Windows', 'Ouvrez le Gestionnaire des tâches (Ctrl + Maj + Échap), onglet Performances. « Mémoire » donne la RAM. « GPU » donne le nom de la carte et sa « mémoire GPU dédiée », c’est la VRAM. Si elle affiche 2 Go ou moins, choisissez « Pas de carte graphique ».'],
     ['Mac', 'Menu Pomme, puis « À propos de ce Mac ». Une puce M1 ou plus récente partage sa mémoire entre le processeur et la partie graphique. Pour un Mac Intel, choisissez « Pas de carte graphique ».'],
@@ -121,7 +121,7 @@ const en: typeof fr = {
   groupTo: 'To test', groupDone: 'Tested', groupNo: 'Set aside for now', added: 'Added on',
   kind: { model: 'Model', engine: 'Engine', tool: 'Tool', paper: 'Paper' },
   domain: { text: 'text', image: 'image', video: 'video', audio: 'voice and music', '3d': '3D', decision: 'decision and sorting' },
-  guide: 'Choose', allTests: 'All our measurements', bench: 'Test', oursTitle: 'Our own measurements', oursText: 'They back up our advice. One machine, a 12 GB card: your numbers will differ.', watchHead: 'What is new, and what we make of it', fitTitle: 'How we choose for you',
+  guide: 'Choose', allTests: 'All our measurements', measures: 'Measurements', temp: 'Temperature', bench: 'Test', oursTitle: 'Our own measurements', oursText: 'They back up our advice. One machine, a 12 GB card: your numbers will differ.', watchHead: 'What is new, and what we make of it', fitTitle: 'How we choose for you',
   pcHowList: [
     ['Windows', 'Open Task Manager (Ctrl + Shift + Esc), Performance tab. “Memory” shows the RAM. “GPU” shows the card name and its “dedicated GPU memory”, which is the VRAM. If it says 2 GB or less, choose “No graphics card”.'],
     ['Mac', 'Apple menu, then “About This Mac”. An M1 chip or newer shares its memory between the processor and graphics. For an Intel Mac, choose “No graphics card”.'],

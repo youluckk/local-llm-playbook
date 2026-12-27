@@ -1,7 +1,7 @@
 // Textes du parcours d'accueil. Français et anglais côte à côte pour rester synchronisés.
 import type { Lang } from './i18n';
 /** Espaces insécables du français, dans les textes et les fonctions qui en renvoient. */
-export const nb = (s: string) => s.replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1').replace(/(\d) (?=Go|jetons|bits|s\b)/g, '$1\u00a0');
+export const nb = (s: string) => s.replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1').replace(/(\d) (?=Go|tokens|bits|s\b)/g, '$1\u00a0');
 export const tidyText = (v: unknown): unknown => (typeof v === 'string' ? nb(v) : typeof v === 'function' ? (...a: unknown[]) => tidyText(v(...a)) : Array.isArray(v) ? v.map(tidyText) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tidyText(x)])) : v);
 const T = {
   title: ['Quelle IA pour votre PC ?', 'Which AI for your PC?'],

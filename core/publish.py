@@ -44,7 +44,7 @@ def _measures(run: dict[str, Any], raw: str) -> list[dict[str, Any]]:
         fr, en = _round_k(pt["prompt_tokens"])
         p = f"/long_context/points/{i}"
         row = {
-            "id": f"ctx{pt['target_ctx']}", "label": {"fr": f"Document de {fr} jetons", "en": f"{en}-token document"}, **base,
+            "id": f"ctx{pt['target_ctx']}", "label": {"fr": f"Document de {fr} tokens", "en": f"{en}-token document"}, **base,
             "gen_tok_s": pt["gen_tok_s"], "prefill_tok_s": pt["prompt_tok_s"], "prompt_tokens": pt["prompt_tokens"],
             "vram_mib": pt.get("vram_used_mib"), "recalled": bool(pt.get("recalled")),
             "source": {"raw": raw, "paths": {"gen_tok_s": [f"{p}/gen_tok_s"], "prefill_tok_s": [f"{p}/prompt_tok_s"],

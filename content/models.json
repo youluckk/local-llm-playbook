@@ -29,9 +29,10 @@
       "name": "Gemma 4 26B",
       "license": "Apache 2.0",
       "moe": true,
+      "test": "gemma-4-26b",
       "why": {
-        "fr": "Un gros modèle qui n’utilise qu’une partie de lui-même à chaque mot. Il reste rapide même s’il déborde de la carte.",
-        "en": "A large model that uses only part of itself for each word. It stays fast even when it spills off the card."
+        "fr": "Un gros modèle qui n’utilise qu’une partie de lui-même à chaque mot. Sur notre PC, il écrit deux fois plus vite que le 12B.",
+        "en": "A large model that uses only part of itself for each word. On our PC, it writes twice as fast as the 12B."
       },
       "builds": [
         {
@@ -41,7 +42,11 @@
               "path": "gemma-4-26B_q4_0-it.gguf",
               "bytes": 14439363584
             }
-          ]
+          ],
+          "tested": {
+            "vram": 12,
+            "ram": 32
+          }
         }
       ]
     },
@@ -50,6 +55,7 @@
       "use": "chat",
       "name": "Gemma 4 12B",
       "license": "Apache 2.0",
+      "test": "gemma-4-12b",
       "why": {
         "fr": "Le bon équilibre : assez malin pour écrire, résumer et expliquer, assez léger pour répondre vite.",
         "en": "A good balance: smart enough to write, summarise and explain, light enough to answer quickly."
@@ -62,7 +68,11 @@
               "path": "gemma-4-12b-it-qat-q4_0.gguf",
               "bytes": 6975879296
             }
-          ]
+          ],
+          "tested": {
+            "vram": 12,
+            "ram": 16
+          }
         }
       ]
     },

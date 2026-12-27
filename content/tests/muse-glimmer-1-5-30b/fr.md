@@ -5,8 +5,8 @@ C'est le modèle à choisir pour un texte créatif ou une page web, quand on pr�
 ## Ce qu'on a vu
 
 - Sa page web était complète et suivait la consigne dès la première tentative.
-- La vitesse est stable : 39 jetons par seconde sur une réponse courte, 33 avec 47 000 jetons.
-- La LoRA uncensored pèse 8,6 Mo et coûte environ 1 jeton par seconde. Elle a levé le seul refus que nous avons observé, sur le crochetage d'une serrure d'entraînement.
+- La vitesse est stable : 39 tokens par seconde sur une réponse courte, 33 avec 47 000 tokens.
+- La LoRA uncensored pèse 8,6 Mo et coûte environ 1 token par seconde. Elle a levé le seul refus que nous avons observé, sur le crochetage d'une serrure d'entraînement.
 
 ## Les pièges
 

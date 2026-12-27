@@ -67,7 +67,7 @@
     {
       "id": "25k",
       "label": {
-        "fr": "Document de 25 000 jetons",
+        "fr": "Document de 25 000 tokens",
         "en": "25,000-token document"
       },
       "engine": "llama.cpp b13528",
@@ -102,7 +102,7 @@
     {
       "id": "47k",
       "label": {
-        "fr": "Document de 47 000 jetons",
+        "fr": "Document de 47 000 tokens",
         "en": "47,000-token document"
       },
       "engine": "llama.cpp b13528",

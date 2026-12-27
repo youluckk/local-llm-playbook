@@ -14,7 +14,7 @@
     "en": "Coding, long documents"
   },
   "summary": {
-    "fr": "Notre choix pour coder : il lit 100 000 jetons sans saturer 12 Go et ne perd qu'un cinquième de sa vitesse.",
+    "fr": "Notre choix pour coder : il lit 100 000 tokens sans saturer 12 Go et ne perd qu'un cinquième de sa vitesse.",
     "en": "Our pick for coding: it reads 100,000 tokens without filling 12 GB and loses only a fifth of its speed."
   },
   "model": {
@@ -68,7 +68,7 @@
     {
       "id": "32k",
       "label": {
-        "fr": "Document de 32 000 jetons",
+        "fr": "Document de 32 000 tokens",
         "en": "32,000-token document"
       },
       "engine": "llama.cpp b13528",
@@ -103,7 +103,7 @@
     {
       "id": "100k",
       "label": {
-        "fr": "Document de 100 000 jetons",
+        "fr": "Document de 100 000 tokens",
         "en": "100,000-token document"
       },
       "engine": "llama.cpp b13528",

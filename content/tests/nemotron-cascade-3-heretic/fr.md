@@ -4,13 +4,13 @@ C'est le modèle qu'on garde chargé pour coder et pour interroger de gros fichi
 
 ## Ce qu'on a vu
 
-- La mémoire bouge à peine quand le texte s'allonge : 11,3 Go au chargement, 11,5 Go avec 100 000 jetons.
-- Une clé cachée au milieu de 100 000 jetons est retrouvée exactement.
+- La mémoire bouge à peine quand le texte s'allonge : 11,3 Go au chargement, 11,5 Go avec 100 000 tokens.
+- Une clé cachée au milieu de 100 000 tokens est retrouvée exactement.
 - Avec 32 Go de RAM, la machine doit garder une bonne partie du modèle en mémoire système. Ne comptez pas lancer d'autres applications lourdes à côté.
 
 ## Les pièges
 
-- Une marge de VRAM trop faible (`-fitt 384`) a provoqué un plantage vers 49 000 jetons. `-fitt 512` a tenu jusqu'à 100 000.
+- Une marge de VRAM trop faible (`-fitt 384`) a provoqué un plantage vers 49 000 tokens. `-fitt 512` a tenu jusqu'à 100 000.
 - D'après nos notes de labo, `--spec-type ngram-cache` ralentit ce modèle d'environ un quart. `ngram-mod` l'accélère un peu sur du code.
 - `--reasoning-budget` coupe la réflexion et fait échouer les appels d'outils.
 - En création web d'un seul coup, il ignore une partie des consignes. Voir [le test des pages et du phare](test:one-shot-vs-agent).

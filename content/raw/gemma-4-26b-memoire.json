@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-27",
+  "engine": "llama.cpp b13528",
+  "note": "Même modèle, deux façons de le répartir entre la carte et la RAM. RAM : mémoire du système avant et après chargement, en Gio.",
+  "configs": [
+    {
+      "id": "expert_cache",
+      "args": "-ngl 99 --fit on --moe-cache-fit -fitt 512 -c 8192 -ctk q4_0 -ctv q4_0 -t 12",
+      "ram_before_gib": 2.3,
+      "ram_after_gib": 16.3,
+      "vram_mib": 11179,
+      "gen_tok_s": [
+        118.9,
+        127.1
+      ]
+    },
+    {
+      "id": "auto",
+      "args": "--fit on -fitt 512 -c 8192 -ctk q4_0 -ctv q4_0 -t 12",
+      "ram_before_gib": 2.3,
+      "ram_after_gib": 2.9,
+      "vram_mib": 11317,
+      "gen_tok_s": [
+        95.6,
+        96.0
+      ]
+    }
+  ]
+}

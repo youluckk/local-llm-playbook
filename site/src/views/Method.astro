@@ -1,13 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import Refusals from '../components/Refusals.astro';
-import { href, REPO, testHref, ui, type Lang } from '../lib/i18n';
-import { allTests } from '../lib/tests';
+import { href, REPO, ui, type Lang } from '../lib/i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const fr = lang === 'fr';
-const tests = await allTests();
 ---
 <Base lang={lang} page="method" title={t.method} alternate={href(fr ? 'en' : 'fr', 'method')}>
   <div class="wrap page">
@@ -18,7 +15,7 @@ const tests = await allTests();
       <p>Carte graphique NVIDIA RTX 4070 SUPER (12 Go), processeur AMD Ryzen 9 7900X, 32 Go de DDR5, Linux. C'est un PC de joueur, pas un serveur. Sur ce site, 1 Go vaut 1024 Mo, comme dans les outils système.</p>
       <h2>Ce qu'on mesure</h2>
       <ul>
-        <li><strong>Écriture.</strong> Le nombre de jetons produits par seconde, donné par le moteur lui-même.</li>
+        <li><strong>Écriture.</strong> Le nombre de tokens produits par seconde, donné par le moteur lui-même.</li>
         <li><strong>Lecture.</strong> La vitesse à laquelle le modèle avale votre document avant de répondre.</li>
         <li><strong>VRAM.</strong> La mémoire occupée sur la carte pendant le test, relevée avec <code>nvidia-smi</code>.</li>
         <li><strong>Clé cachée.</strong> Un code est placé au milieu d'un long document. Le test compte seulement si le code figure dans la réponse finale.</li>
@@ -65,14 +62,9 @@ const tests = await allTests();
       <p>Before running a model, <code>verify_gguf.py</code> compares its fingerprint with the published one, looks for suspicious patterns in the chat template and rejects data hidden at the end of the file. This rules out known traps, without guaranteeing that a file is safe.</p>
       <p>Spotted a mistake? <a href={`${REPO}/issues`}>Report it on GitHub</a>.</p>
     </>}
-    <h2 id="mesures">{t.oursTitle}</h2>
+    <h2>{t.oursTitle}</h2>
     <p>{t.oursText}</p>
-    <ul class="ours">{tests.map((x) => <li><a href={testHref(lang, x.slug)}>{x.title[lang]}</a><span class="soft">{x.summary[lang]}</span></li>)}</ul>
-    <h2 id="uncensored">{t.uncTitle}</h2>
-    <p>{t.uncText}</p>
-    <p><strong>{t.uncFinding}</strong></p>
-    <Refusals lang={lang} tests={tests.filter((x) => x.kind === 'model')} link />
-    <p class="small soft">{t.uncLimit}</p>
+    <p><a href={href(lang, 'measures')}>{t.allTests}</a></p>
   </div>
 </Base>
 <style>
@@ -83,7 +75,4 @@ const tests = await allTests();
   h2 { margin: 2.75rem 0 0.8rem; }
   ul { padding-left: 1.2rem; margin: 0; }
   li + li { margin-top: 0.6rem; }
-  .page > .ours { list-style: none; padding: 0; margin-top: 1.1rem; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0.9rem; }
-  .ours li { margin: 0; background: var(--raised); border-radius: 12px; padding: 1.1rem 1.25rem; } .ours a { font-weight: 650; } .ours span { display: block; margin-top: 0.3rem; font-size: 0.97rem; }
-  .page > :global(table) { margin-block: 1.1rem 0.8rem; }
 </style>

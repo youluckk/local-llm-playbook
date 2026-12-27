@@ -41,13 +41,13 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
 <Base lang={lang} title={x.title[lang]} description={x.summary[lang]} alternate={testHref(lang === 'fr' ? 'en' : 'fr', x.slug)}>
   <article class="wrap">
     <header class="top">
-      <p class="back"><a href={href(lang, 'method', '#mesures')}>{t.allTests}</a></p>
+      <p class="back"><a href={href(lang, 'measures', '#mesures')}>{t.allTests}</a></p>
       <h1>{solid(x.title[lang])}</h1>
       <p class="lede">{x.summary[lang]}</p>
     </header>
     <div class="key">
       <p class="take"><span>{t.colVerdict}</span><strong>{t.verdict[x.verdict]}</strong></p>
-      {h?.gen_tok_s && <p><span>{t.colWrite}</span><strong>{num(lang, h.gen_tok_s)}</strong> {t.tokS}</p>}
+      {h?.gen_tok_s && <p><span>{t.colWrite}</span><strong>{num(lang, h.gen_tok_s, 1)}</strong> {t.tokS}</p>}
       {h?.latency_ms && <p><span>{t.colTime}</span><strong>{num(lang, h.latency_ms)}</strong> ms</p>}
       {x.model && <p><span>{t.colSize}</span><strong>{num(lang, x.model.size_gib, 1)}</strong> {t.gb}</p>}
       {longest(x) > 0 && <p><span>{t.colLongest}</span><strong>{num(lang, Math.floor(longest(x) / 1000) * 1000)}</strong> {t.tokens}</p>}

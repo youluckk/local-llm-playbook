@@ -14,7 +14,7 @@
     "en": "Reading images"
   },
   "summary": {
-    "fr": "Pour lire des captures d'écran et des schémas en local. Avec 24 000 jetons de contexte, il occupe déjà 10 Go.",
+    "fr": "Pour lire des captures d'écran et des schémas en local. Avec 24 000 tokens de contexte, il occupe déjà 10 Go.",
     "en": "For reading screenshots and diagrams locally. With a 24,000-token context it already takes 10 GB."
   },
   "model": {
@@ -63,7 +63,7 @@
     {
       "id": "17k",
       "label": {
-        "fr": "Document de 17 000 jetons",
+        "fr": "Document de 17 000 tokens",
         "en": "17,000-token document"
       },
       "engine": "llama.cpp b13528",

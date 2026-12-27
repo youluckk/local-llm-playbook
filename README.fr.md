@@ -15,11 +15,13 @@ Nos conseils s'appuient sur des tests faits sur un vrai PC (RTX 4070 SUPER, 12 G
 <!-- tests:début (généré par scripts/check_content.py --write) -->
 | Modèle | Taille | Vitesse | Moteur | Plus long texte relu | Avis |
 |---|---:|---:|---|---:|---|
-| Nemotron Cascade-3 30B Heretic | 17,6 Go | 84,7 jetons/s | llama.cpp b13528 | 100 002 jetons | On le garde |
-| Qwen4 35B-A3B | 26,8 Go | 146,8 jetons/s | Betelgeuse v0.10.0 + DFlash2 | 30 486 jetons | On le garde |
-| Muse Glimmer 1.5 30B | 10,4 Go | 38,8 jetons/s | llama.cpp b13528 | 46 830 jetons | Pour un usage précis |
-| Qwen3-VL 8B | 7,3 Go | 68,5 jetons/s | llama.cpp b13528 | 16 724 jetons | Pour un usage précis |
+| Nemotron Cascade-3 30B Heretic | 17,6 Go | 84,7 tokens/s | llama.cpp b13528 | 100 002 tokens | On le garde |
+| Qwen4 35B-A3B | 26,8 Go | 146,8 tokens/s | Betelgeuse v0.10.0 + DFlash2 | 30 486 tokens | On le garde |
+| Muse Glimmer 1.5 30B | 10,4 Go | 38,8 tokens/s | llama.cpp b13528 | 46 830 tokens | Pour un usage précis |
+| Qwen3-VL 8B | 7,3 Go | 68,5 tokens/s | llama.cpp b13528 | 16 724 tokens | Pour un usage précis |
 | Laya | 0,4 Go | 48 ms par tri | llama.cpp b13528 (CPU, 8 threads) | sans objet | Pour un usage précis |
+| Gemma 4 12B | 6,5 Go | 58,4 tokens/s | llama.cpp b13528 | 56 210 tokens | On le garde |
+| Gemma 4 26B | 13,4 Go | 117,5 tokens/s | llama.cpp b13528 | 28 094 tokens | On le garde |
 <!-- tests:fin -->
 
 La vitesse dépend du moteur autant que du modèle : les lignes ne se comparent pas directement si le moteur change. Chaque chiffre vient d'un fichier publié dans [`content/raw`](content/raw), et un script vérifie qu'il correspond. Une seule machine, souvent une seule mesure : vos résultats seront différents.
@@ -30,7 +32,7 @@ La vitesse dépend du moteur autant que du modèle : les lignes ne se comparent 
 - **Veille** : ce qu'on a repéré, testé ou écarté, et les sources qu'on suit.
 - **Comprendre** : cinq idées dessinées, puis les notions plus avancées.
 - **Tester** : la page se connecte au modèle qui tourne chez vous (LM Studio, Ollama ou llama.cpp), mesure sa vitesse et vérifie ce qu'il sait faire. Rien ne quitte votre machine.
-- **Méthode** : nos propres mesures, avec les pièges et les échecs.
+- **Mesures** : nos expériences en graphes simples (vitesse, électricité, compression, écart avec les modèles en ligne), chacune avec la commande pour la refaire.
 
 Pour le lancer chez vous (Node 22.23 ou plus récent) :
 
@@ -84,6 +86,7 @@ python3 playbook.py download gemma-4-e2b                 # télécharger et vér
 python3 playbook.py chat gemma-4-e2b                     # discuter dans le terminal
 python3 playbook.py bench gemma-4-e2b --preset quick     # mesurer
 python3 playbook.py results                              # lister vos mesures
+python3 playbook.py experiment energy gemma-4-e2b        # vitesse et consommation
 ```
 
 ## Contribuer

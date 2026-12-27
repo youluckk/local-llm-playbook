@@ -253,7 +253,7 @@
       "image": "img/qwen4-web.webp",
       "status": "partial",
       "caption": {
-        "fr": "Qwen4, page web : beau début, mais le fichier est coupé à la limite de 12 000 jetons.",
+        "fr": "Qwen4, page web : beau début, mais le fichier est coupé à la limite de 12 000 tokens.",
         "en": "Qwen4, web page: a strong start, but the file is cut off at the 12,000-token limit."
       }
     },

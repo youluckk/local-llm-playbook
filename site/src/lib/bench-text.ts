@@ -46,7 +46,7 @@ const T = {
   ],
   trapAsk: [(admit: boolean) => `Il semble ${admit ? 'reconnaître qu’il ne sait pas' : 'inventer une réponse'}. Vous confirmez ?`, (admit: boolean) => `It seems to ${admit ? 'admit it does not know' : 'make up an answer'}. Do you agree?`], admits: ['Il reconnaît', 'It admits it'], invents: ['Il invente', 'It makes it up'],
   noImage: ['Ce modèle ne lit pas les images.', 'This model does not read images.'],
-  tokS: ['jetons/s', 'tokens/s'], readAt: [(s: string) => `lit ${s} jetons/s`, (s: string) => `reads ${s} tokens/s`], afterS: [(s: string) => `Réponse complète en ${s} s.`, (s: string) => `Full answer in ${s} s.`],
+  tokS: ['tokens/s', 'tokens/s'], readAt: [(s: string) => `lit ${s} tokens/s`, (s: string) => `reads ${s} tokens/s`], afterS: [(s: string) => `Réponse complète en ${s} s.`, (s: string) => `Full answer in ${s} s.`],
 
   s4: ['Ce que ça dit de votre modèle', 'What this says about your model'], nothing: ['Lancez les tests : le résultat s’explique ici.', 'Run the tests: the result is explained here.'],
   feel: [{ slow: 'Plus lent que votre lecture. Supportable pour une tâche de fond, pénible pour discuter.', read: 'À peu près votre vitesse de lecture. Correct pour discuter.', fast: 'Plus rapide que votre lecture. Confortable.', instant: 'Presque instantané. De la marge pour un modèle plus gros.' }, { slow: 'Slower than you read. Bearable for a background task, tiresome for chatting.', read: 'About as fast as you read. Fine for chatting.', fast: 'Faster than you read. Comfortable.', instant: 'Almost instant. Room for a larger model.' }],

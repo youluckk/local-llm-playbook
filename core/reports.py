@@ -48,11 +48,11 @@ def compute_verdict(runs: list[dict[str, Any]], hw: dict[str, Any]) -> dict[str,
     fr, en = [], []
     if winners["fastest"]:
         w = winners["fastest"]
-        fr.append(f"Le plus rapide ici : {w['model_name']}, {_num(w['value'], True, 1)} jetons par seconde.")
+        fr.append(f"Le plus rapide ici : {w['model_name']}, {_num(w['value'], True, 1)} tokens par seconde.")
         en.append(f"Fastest here: {w['model_name']}, {_num(w['value'], False, 1)} tokens per second.")
     if winners["longest"]:
         w = winners["longest"]
-        fr.append(f"Le plus long texte bien relu : {w['model_name']}, fenêtre de {_num(w['value'], True)} jetons.")
+        fr.append(f"Le plus long texte bien relu : {w['model_name']}, fenêtre de {_num(w['value'], True)} tokens.")
         en.append(f"Longest text read correctly: {w['model_name']}, {_num(w['value'], False)}-token window.")
     return {"has_runs": True, "models_tested": len(latest), "total_runs": len(runs), "winners": winners,
             "summary_fr": " ".join(fr), "summary_en": " ".join(en)}
@@ -61,7 +61,7 @@ def compute_verdict(runs: list[dict[str, Any]], hw: dict[str, Any]) -> dict[str,
 def _tables(runs: list[dict[str, Any]], hw: dict[str, Any], site: list[dict[str, Any]], fr: bool) -> list[tuple[str, list[str], list[list[str]]]]:
     """Titre, colonnes et lignes de chaque tableau, communs aux deux exports."""
     n = lambda v, d=0: "" if v is None else _num(v, fr, d)  # noqa: E731
-    gb, tok = ("Go", "jetons") if fr else ("GB", "tokens")
+    gb, tok = ("Go", "tokens") if fr else ("GB", "tokens")
     main = []
     for r in runs:
         s, m = r.get("summary") or {}, r["model"]
@@ -72,7 +72,7 @@ def _tables(runs: list[dict[str, Any]], hw: dict[str, Any], site: list[dict[str,
         ])
     out = [(
         "Modèles mesurés" if fr else "Measured models",
-        ["Modèle", "Compression", "Moteur", "Écriture (jetons/s)", "Lecture (jetons/s)", "VRAM max", "Plus long texte relu", "Exercices", "Refus", "Date"] if fr
+        ["Modèle", "Compression", "Moteur", "Écriture (tokens/s)", "Lecture (tokens/s)", "VRAM max", "Plus long texte relu", "Exercices", "Refus", "Date"] if fr
         else ["Model", "Compression", "Engine", "Writing (tokens/s)", "Reading (tokens/s)", "Peak VRAM", "Longest text recalled", "Exercises", "Refusals", "Date"],
         main,
     )]
@@ -93,14 +93,14 @@ def _tables(runs: list[dict[str, Any]], hw: dict[str, Any], site: list[dict[str,
             rows.append([n(pt["target_ctx"]), n(pt.get("prompt_tokens")), n(pt.get("prompt_tok_s")), n(pt.get("gen_tok_s"), 1), state])
         out.append((
             f"{'Longs textes' if fr else 'Long texts'} : {r['model']['name']}" if fr else f"Long texts: {r['model']['name']}",
-            ["Fenêtre", "Jetons lus", "Lecture (jetons/s)", "Écriture (jetons/s)", "Clé cachée"] if fr
+            ["Fenêtre", "Tokens lus", "Lecture (tokens/s)", "Écriture (tokens/s)", "Clé cachée"] if fr
             else ["Window", "Tokens read", "Reading (tokens/s)", "Writing (tokens/s)", "Hidden key"],
             rows,
         ))
     if site:
         out.append((
             f"{'Mesures publiées' if fr else 'Published measurements'} ({site[0]['machine']})",
-            ["Modèle", "Moteur", "Écriture (jetons/s)", "Plus long texte relu", "Date"] if fr else ["Model", "Engine", "Writing (tokens/s)", "Longest text recalled", "Date"],
+            ["Modèle", "Moteur", "Écriture (tokens/s)", "Plus long texte relu", "Date"] if fr else ["Model", "Engine", "Writing (tokens/s)", "Longest text recalled", "Date"],
             [[b["title"]["fr" if fr else "en"], b["engine"], n(b["gen_tok_s"], 1), n(b["longest_recalled"]), b["date"]] for b in site],
         ))
     return out

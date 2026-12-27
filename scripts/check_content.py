@@ -63,7 +63,7 @@ def bilingual(where: str, obj, errors: list[str]) -> None:
 
 README = {
     "fr": ("README.fr.md", "<!-- tests:début", "<!-- tests:fin -->", ["Modèle", "Taille", "Vitesse", "Moteur", "Plus long texte relu", "Avis"],
-           {"keep": "On le garde", "niche": "Pour un usage précis", "skip": "On passe"}, ("Go", "jetons/s", "jetons", "ms par tri", "non mesuré", "sans objet")),
+           {"keep": "On le garde", "niche": "Pour un usage précis", "skip": "On passe"}, ("Go", "tokens/s", "tokens", "ms par tri", "non mesuré", "sans objet")),
     "en": ("README.md", "<!-- tests:start", "<!-- tests:end -->", ["Model", "Size", "Speed", "Engine", "Longest text recalled", "Our take"],
            {"keep": "We keep it", "niche": "For a specific use", "skip": "We pass"}, ("GB", "tokens/s", "tokens", "ms per request", "not measured", "not applicable")),
 }

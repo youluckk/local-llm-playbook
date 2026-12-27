@@ -1,0 +1,112 @@
+{
+  "experiment": "offload",
+  "date": "2026-12-27",
+  "engine": "llama.cpp b13528",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "vram_total_mib": 12282,
+    "cpu": "AMD Ryzen 9 7900X 12-Core Processor",
+    "ram_total_mib": 31210
+  },
+  "model": "gemma-4-12b-it-qat-q4_0",
+  "layers": 48,
+  "tokens": 128,
+  "prompt": "Raconte la journée d'un boulanger, du réveil à la fermeture, avec beaucoup de détails.",
+  "points": [
+    {
+      "gpu_layers": 0,
+      "share_pct": 0,
+      "gen_tok_s": 9.6,
+      "vram_mib": 463,
+      "launch_args": [
+        "-ngl",
+        "0",
+        "-c",
+        "4096",
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-t",
+        "12"
+      ]
+    },
+    {
+      "gpu_layers": 12,
+      "share_pct": 25,
+      "gen_tok_s": 13.3,
+      "vram_mib": 2739,
+      "launch_args": [
+        "-ngl",
+        "12",
+        "-c",
+        "4096",
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-t",
+        "12"
+      ]
+    },
+    {
+      "gpu_layers": 24,
+      "share_pct": 50,
+      "gen_tok_s": 17.7,
+      "vram_mib": 4335,
+      "launch_args": [
+        "-ngl",
+        "24",
+        "-c",
+        "4096",
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-t",
+        "12"
+      ]
+    },
+    {
+      "gpu_layers": 36,
+      "share_pct": 75,
+      "gen_tok_s": 26.5,
+      "vram_mib": 5929,
+      "launch_args": [
+        "-ngl",
+        "36",
+        "-c",
+        "4096",
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-t",
+        "12"
+      ]
+    },
+    {
+      "gpu_layers": 48,
+      "share_pct": 100,
+      "gen_tok_s": 60.3,
+      "vram_mib": 7653,
+      "launch_args": [
+        "-ngl",
+        "99",
+        "-c",
+        "4096",
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-t",
+        "12"
+      ]
+    }
+  ]
+}

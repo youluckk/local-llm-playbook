@@ -1,0 +1,375 @@
+{
+  "experiment": "energy",
+  "date": "2026-12-27",
+  "engine": "llama.cpp b13528",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "vram_total_mib": 12282,
+    "cpu": "AMD Ryzen 9 7900X 12-Core Processor",
+    "ram_total_mib": 31210
+  },
+  "prompt": "Raconte la journée d'un boulanger, du réveil à la fermeture, avec beaucoup de détails.",
+  "tokens": 500,
+  "thinking": false,
+  "models": [
+    {
+      "model": "Qwen4 35B-A3B",
+      "id": "qwen4-35b-a3b",
+      "load_s": 12.75,
+      "launch_args": [
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-ngl",
+        "99",
+        "--fit",
+        "on",
+        "--moe-cache-fit",
+        "-fitt",
+        "512",
+        "-c",
+        "16384",
+        "-ctk",
+        "q4_0",
+        "-ctv",
+        "q4_0",
+        "-t",
+        "12",
+        "-b",
+        "1024",
+        "-ub",
+        "512"
+      ],
+      "idle_w": 7.7,
+      "runs": [
+        {
+          "tokens": 500,
+          "seconds": 5.47,
+          "gen_tok_s": 93.3,
+          "avg_w": 158.5,
+          "wh": 0.2428
+        },
+        {
+          "tokens": 500,
+          "seconds": 5.46,
+          "gen_tok_s": 93.8,
+          "avg_w": 160.4,
+          "wh": 0.245
+        },
+        {
+          "tokens": 500,
+          "seconds": 5.46,
+          "gen_tok_s": 93.9,
+          "avg_w": 161.0,
+          "wh": 0.246
+        }
+      ],
+      "gen_tok_s": 93.7,
+      "seconds": 5.5,
+      "avg_w": 160.0,
+      "wh_per_1000_tokens": 0.489,
+      "vram_mib": 11409,
+      "ram_used_mib": 17616,
+      "date": "2026-12-27",
+      "engine": "llama.cpp b13528"
+    },
+    {
+      "model": "Nemotron Cascade-3 30B Heretic",
+      "id": "nemotron-cascade-3-heretic",
+      "load_s": 15.11,
+      "launch_args": [
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-ngl",
+        "99",
+        "--fit",
+        "on",
+        "--moe-cache-fit",
+        "-fitt",
+        "512",
+        "-c",
+        "16384",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "-t",
+        "12",
+        "-b",
+        "1024",
+        "-ub",
+        "512",
+        "--spec-type",
+        "ngram-mod"
+      ],
+      "idle_w": 33.9,
+      "runs": [
+        {
+          "tokens": 500,
+          "seconds": 5.23,
+          "gen_tok_s": 100.4,
+          "avg_w": 159.1,
+          "wh": 0.2328
+        },
+        {
+          "tokens": 500,
+          "seconds": 5.17,
+          "gen_tok_s": 102.0,
+          "avg_w": 165.8,
+          "wh": 0.2399
+        },
+        {
+          "tokens": 500,
+          "seconds": 5.22,
+          "gen_tok_s": 100.8,
+          "avg_w": 163.9,
+          "wh": 0.2396
+        }
+      ],
+      "gen_tok_s": 101.1,
+      "seconds": 5.2,
+      "avg_w": 162.9,
+      "wh_per_1000_tokens": 0.475,
+      "vram_mib": 11401,
+      "ram_used_mib": 19807,
+      "date": "2026-12-27",
+      "engine": "llama.cpp b13528"
+    },
+    {
+      "model": "Muse Glimmer 1.5 30B",
+      "id": "muse-glimmer-1.5-30b",
+      "load_s": 10.52,
+      "launch_args": [
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-ctk",
+        "q4_0",
+        "-ctv",
+        "q4_0",
+        "-b",
+        "1024",
+        "-ub",
+        "512"
+      ],
+      "idle_w": 31.5,
+      "runs": [
+        {
+          "tokens": 500,
+          "seconds": 12.73,
+          "gen_tok_s": 39.8,
+          "avg_w": 219.1,
+          "wh": 0.7775
+        },
+        {
+          "tokens": 500,
+          "seconds": 12.74,
+          "gen_tok_s": 39.8,
+          "avg_w": 219.3,
+          "wh": 0.7787
+        },
+        {
+          "tokens": 500,
+          "seconds": 12.75,
+          "gen_tok_s": 39.8,
+          "avg_w": 220.0,
+          "wh": 0.7814
+        }
+      ],
+      "gen_tok_s": 39.8,
+      "seconds": 12.7,
+      "avg_w": 219.5,
+      "wh_per_1000_tokens": 1.558,
+      "vram_mib": 10685,
+      "ram_used_mib": 2779,
+      "date": "2026-12-27",
+      "engine": "llama.cpp b13528"
+    },
+    {
+      "model": "gemma-4-12b-it-qat-q4_0",
+      "id": "local:gemma-4-12b-it-qat-q4_0.gguf",
+      "load_s": 1.28,
+      "launch_args": [
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "-b",
+        "1024",
+        "-ub",
+        "512"
+      ],
+      "idle_w": 38.5,
+      "runs": [
+        {
+          "tokens": 500,
+          "seconds": 8.64,
+          "gen_tok_s": 58.3,
+          "avg_w": 200.6,
+          "wh": 0.4835
+        },
+        {
+          "tokens": 500,
+          "seconds": 8.68,
+          "gen_tok_s": 58.1,
+          "avg_w": 202.3,
+          "wh": 0.4898
+        },
+        {
+          "tokens": 500,
+          "seconds": 8.65,
+          "gen_tok_s": 58.3,
+          "avg_w": 203.1,
+          "wh": 0.4905
+        }
+      ],
+      "gen_tok_s": 58.2,
+      "seconds": 8.7,
+      "avg_w": 202.0,
+      "wh_per_1000_tokens": 0.976,
+      "vram_mib": 7537,
+      "ram_used_mib": 3313,
+      "date": "2026-12-27",
+      "engine": "llama.cpp b13528"
+    },
+    {
+      "model": "gemma-4-26B_q4_0-it",
+      "id": "local:gemma-4-26B_q4_0-it.gguf",
+      "load_s": 11.83,
+      "launch_args": [
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-ngl",
+        "99",
+        "--fit",
+        "on",
+        "--moe-cache-fit",
+        "-fitt",
+        "512",
+        "-c",
+        "16384",
+        "-ctk",
+        "q4_0",
+        "-ctv",
+        "q4_0",
+        "-t",
+        "12",
+        "-b",
+        "1024",
+        "-ub",
+        "512"
+      ],
+      "idle_w": 46.3,
+      "runs": [
+        {
+          "tokens": 500,
+          "seconds": 3.96,
+          "gen_tok_s": 128.2,
+          "avg_w": 179.6,
+          "wh": 0.1993
+        },
+        {
+          "tokens": 500,
+          "seconds": 3.96,
+          "gen_tok_s": 128.9,
+          "avg_w": 182.8,
+          "wh": 0.203
+        },
+        {
+          "tokens": 500,
+          "seconds": 3.96,
+          "gen_tok_s": 128.8,
+          "avg_w": 183.8,
+          "wh": 0.2044
+        }
+      ],
+      "gen_tok_s": 128.6,
+      "seconds": 4.0,
+      "avg_w": 182.1,
+      "wh_per_1000_tokens": 0.404,
+      "vram_mib": 11397,
+      "ram_used_mib": 15987,
+      "date": "2026-12-27",
+      "engine": "llama.cpp b13528"
+    },
+    {
+      "model": "Qwen3-VL-8B-Instruct-Q6_K",
+      "id": "local:Qwen3-VL-8B-Instruct-Q6_K.gguf",
+      "load_s": 6.76,
+      "launch_args": [
+        "-np",
+        "1",
+        "-fa",
+        "on",
+        "--jinja",
+        "-ngl",
+        "99",
+        "-c",
+        "16384",
+        "-ctk",
+        "q8_0",
+        "-ctv",
+        "q8_0",
+        "-b",
+        "1024",
+        "-ub",
+        "512"
+      ],
+      "idle_w": 23.8,
+      "runs": [
+        {
+          "tokens": 500,
+          "seconds": 7.34,
+          "gen_tok_s": 68.2,
+          "avg_w": 212.4,
+          "wh": 0.4357
+        },
+        {
+          "tokens": 500,
+          "seconds": 7.35,
+          "gen_tok_s": 68.2,
+          "avg_w": 215.3,
+          "wh": 0.442
+        },
+        {
+          "tokens": 500,
+          "seconds": 7.35,
+          "gen_tok_s": 68.2,
+          "avg_w": 216.5,
+          "wh": 0.4445
+        }
+      ],
+      "gen_tok_s": 68.2,
+      "seconds": 7.3,
+      "avg_w": 214.7,
+      "wh_per_1000_tokens": 0.881,
+      "vram_mib": 7737,
+      "ram_used_mib": 2882,
+      "date": "2026-12-27",
+      "engine": "llama.cpp b13528"
+    }
+  ]
+}
