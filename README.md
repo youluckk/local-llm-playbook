@@ -29,7 +29,8 @@ Speed depends on the engine as much as on the model, so rows with different engi
 - **Choose**: your hardware is detected in the browser, with nothing sent. Pick a use (chat, code, images, video, voice, sorting), compare two or three options, then follow the steps for Windows, Mac or Linux.
 - **Watchlist**: what we spotted, tested or set aside, and the sources we follow.
 - **Learn**: five drawn ideas, then the more advanced ones.
-- **Tests**: one sheet per model, with the numbers, the pitfalls and the failures.
+- **Test**: the page connects to the model running on your computer (LM Studio, Ollama or llama.cpp), measures its speed and checks what it can do. Nothing leaves your machine.
+- **Method**: our own measurements, with the pitfalls and the failures.
 
 To run it yourself (Node 22.23 or newer):
 

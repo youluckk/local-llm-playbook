@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test tests/fit.test.ts"
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.0",

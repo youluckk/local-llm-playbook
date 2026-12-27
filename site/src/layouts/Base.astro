@@ -12,7 +12,7 @@ const url = (p: string) => new URL(p, Astro.site).href;
 const nav: [string, string, boolean][] = [
   [t.guide, href(lang, 'home'), page === 'home'],
   [t.learn, href(lang, 'learn'), page === 'learn'],
-  [t.tests, href(lang, 'tests'), page === 'tests'],
+  [t.bench, href(lang, 'tests'), page === 'tests'],
   [t.watch, href(lang, 'watch'), page === 'watch' || page === 'sources'],
 ];
 ---

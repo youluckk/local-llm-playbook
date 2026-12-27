@@ -1,10 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import { href, REPO, ui, type Lang } from '../lib/i18n';
+import Refusals from '../components/Refusals.astro';
+import { href, REPO, testHref, ui, type Lang } from '../lib/i18n';
+import { allTests } from '../lib/tests';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
 const fr = lang === 'fr';
+const tests = await allTests();
 ---
 <Base lang={lang} page="method" title={t.method} alternate={href(fr ? 'en' : 'fr', 'method')}>
   <div class="wrap page">
@@ -62,6 +65,14 @@ const fr = lang === 'fr';
       <p>Before running a model, <code>verify_gguf.py</code> compares its fingerprint with the published one, looks for suspicious patterns in the chat template and rejects data hidden at the end of the file. This rules out known traps, without guaranteeing that a file is safe.</p>
       <p>Spotted a mistake? <a href={`${REPO}/issues`}>Report it on GitHub</a>.</p>
     </>}
+    <h2 id="mesures">{t.oursTitle}</h2>
+    <p>{t.oursText}</p>
+    <ul class="ours">{tests.map((x) => <li><a href={testHref(lang, x.slug)}>{x.title[lang]}</a><span class="soft">{x.summary[lang]}</span></li>)}</ul>
+    <h2 id="uncensored">{t.uncTitle}</h2>
+    <p>{t.uncText}</p>
+    <p><strong>{t.uncFinding}</strong></p>
+    <Refusals lang={lang} tests={tests.filter((x) => x.kind === 'model')} link />
+    <p class="small soft">{t.uncLimit}</p>
   </div>
 </Base>
 <style>
@@ -72,4 +83,7 @@ const fr = lang === 'fr';
   h2 { margin: 2.75rem 0 0.8rem; }
   ul { padding-left: 1.2rem; margin: 0; }
   li + li { margin-top: 0.6rem; }
+  .page > .ours { list-style: none; padding: 0; margin-top: 1.1rem; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0.9rem; }
+  .ours li { margin: 0; background: var(--raised); border-radius: 12px; padding: 1.1rem 1.25rem; } .ours a { font-weight: 650; } .ours span { display: block; margin-top: 0.3rem; font-size: 0.97rem; }
+  .page > :global(table) { margin-block: 1.1rem 0.8rem; }
 </style>

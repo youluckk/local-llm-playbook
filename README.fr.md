@@ -29,7 +29,8 @@ La vitesse dépend du moteur autant que du modèle : les lignes ne se comparent 
 - **Choisir** : votre matériel est détecté dans le navigateur, sans rien envoyer. Vous choisissez un usage (discuter, coder, images, vidéo, voix, tri), comparez deux ou trois options, puis suivez les étapes pour Windows, Mac ou Linux.
 - **Veille** : ce qu'on a repéré, testé ou écarté, et les sources qu'on suit.
 - **Comprendre** : cinq idées dessinées, puis les notions plus avancées.
-- **Tests** : une fiche par modèle, avec les chiffres, les pièges et les échecs.
+- **Tester** : la page se connecte au modèle qui tourne chez vous (LM Studio, Ollama ou llama.cpp), mesure sa vitesse et vérifie ce qu'il sait faire. Rien ne quitte votre machine.
+- **Méthode** : nos propres mesures, avec les pièges et les échecs.
 
 Pour le lancer chez vous (Node 22.23 ou plus récent) :
 

@@ -63,7 +63,7 @@ const fr = {
   groupTo: 'À tester', groupDone: 'Testé', groupNo: 'Écarté pour l’instant', added: 'Ajouté le',
   kind: { model: 'Modèle', engine: 'Moteur', tool: 'Outil', paper: 'Article' },
   domain: { text: 'texte', image: 'image', video: 'vidéo', audio: 'voix et musique', '3d': '3D', decision: 'décision et tri' },
-  guide: 'Choisir', allTests: 'Tous les tests', watchHead: 'Ce qui sort, et ce qu’on en pense', testsTitle: 'Ce qu’on a vraiment mesuré', testsText: 'Une seule machine, une carte de 12 Go, les mêmes questions à chaque modèle. Voici d’abord à quoi ressemble leur vitesse, en temps réel.', fitTitle: 'Comment on choisit pour vous',
+  guide: 'Choisir', allTests: 'Toutes nos mesures', bench: 'Tester', oursTitle: 'Nos propres mesures', oursText: 'Elles servent de repère à nos conseils. Une seule machine, une carte de 12 Go : chez vous, les chiffres seront différents.', watchHead: 'Ce qui sort, et ce qu’on en pense', fitTitle: 'Comment on choisit pour vous',
   pcHowList: [
     ['Windows', 'Ouvrez le Gestionnaire des tâches (Ctrl + Maj + Échap), onglet Performances. « Mémoire » donne la RAM. « GPU » donne le nom de la carte et sa « mémoire GPU dédiée », c’est la VRAM. Si elle affiche 2 Go ou moins, choisissez « Pas de carte graphique ».'],
     ['Mac', 'Menu Pomme, puis « À propos de ce Mac ». Une puce M1 ou plus récente partage sa mémoire entre le processeur et la partie graphique. Pour un Mac Intel, choisissez « Pas de carte graphique ».'],
@@ -86,7 +86,7 @@ const fr = {
   rss: 'Flux RSS', srcLang: 'en français',
   learnPage: "Les mots qui reviennent dans les fiches, expliqués sans prérequis. L'ordre va du plus général au plus précis.", seenIn: 'Vu dans',
   notFound: 'Page introuvable', back: "Retour à l'accueil",
-  footer: 'Mesures faites sur une seule machine. Vos résultats varieront.',
+  footer: 'Site gratuit, sans compte ni suivi. Nos conseils sont des repères : vérifiez-les sur votre PC.',
 };
 
 const en: typeof fr = {
@@ -121,7 +121,7 @@ const en: typeof fr = {
   groupTo: 'To test', groupDone: 'Tested', groupNo: 'Set aside for now', added: 'Added on',
   kind: { model: 'Model', engine: 'Engine', tool: 'Tool', paper: 'Paper' },
   domain: { text: 'text', image: 'image', video: 'video', audio: 'voice and music', '3d': '3D', decision: 'decision and sorting' },
-  guide: 'Choose', allTests: 'All tests', watchHead: 'What is new, and what we make of it', testsTitle: 'What we really measured', testsText: 'One machine, a 12 GB card, the same questions for every model. First, here is what their speed looks like, in real time.', fitTitle: 'How we choose for you',
+  guide: 'Choose', allTests: 'All our measurements', bench: 'Test', oursTitle: 'Our own measurements', oursText: 'They back up our advice. One machine, a 12 GB card: your numbers will differ.', watchHead: 'What is new, and what we make of it', fitTitle: 'How we choose for you',
   pcHowList: [
     ['Windows', 'Open Task Manager (Ctrl + Shift + Esc), Performance tab. “Memory” shows the RAM. “GPU” shows the card name and its “dedicated GPU memory”, which is the VRAM. If it says 2 GB or less, choose “No graphics card”.'],
     ['Mac', 'Apple menu, then “About This Mac”. An M1 chip or newer shares its memory between the processor and graphics. For an Intel Mac, choose “No graphics card”.'],
@@ -144,7 +144,7 @@ const en: typeof fr = {
   rss: 'RSS feed', srcLang: 'in French',
   learnPage: 'The words that keep coming up in our tests, explained from scratch. They go from the most general to the most specific.', seenIn: 'Seen in',
   notFound: 'Page not found', back: 'Back to the home page',
-  footer: 'Measured on a single machine. Your results will vary.',
+  footer: 'Free, no account, no tracking. Our advice is a guide: check it on your own PC.',
 };
 
 export const ui = { fr: deep('fr', fr), en: deep('en', en) };

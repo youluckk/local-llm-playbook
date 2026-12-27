@@ -1,94 +1,330 @@
 ---
+import '../styles/bench.css';
 import Base from '../layouts/Base.astro';
-import Gauge from '../components/Gauge.astro';
-import Refusals from '../components/Refusals.astro';
-import Replay from '../components/Replay.astro';
-import Shots from '../components/Shots.astro';
-import { href, num, solid, testHref, ui, type Lang } from '../lib/i18n';
-import { allTests, headline, longest, onCpu } from '../lib/tests';
+import { href, type Lang } from '../lib/i18n';
+import { benchText } from '../lib/bench-text';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const t = ui[lang];
-const tests = await allTests();
-const models = tests.filter((x) => x.kind === 'model');
-const writers = models.filter((x) => headline(x)?.gen_tok_s);
-const bySpeed = [...writers].sort((a, b) => headline(a)!.gen_tok_s! - headline(b)!.gen_tok_s!);
-// Le plus lent, le plus rapide et celui du milieu qu'on recommande.
-const replay = [bySpeed[0], writers.find((x) => x.verdict === 'keep' && x !== bySpeed.at(-1)) ?? bySpeed[1], bySpeed.at(-1)!];
-const max = Math.max(...models.map((x) => x.model!.size_gib)) * 1.02;
-const finding = tests.find((x) => x.gallery.length > 0);
+const b = benchText(lang), fr = lang === 'fr';
+const ids = { speed: ['write', 'read'], skill: ['follow', 'math', 'spell', 'json', 'code', 'trap', 'image'] } as const;
 ---
-<Base lang={lang} page="tests" title={t.tests} alternate={href(lang === 'fr' ? 'en' : 'fr', 'tests')}>
-  <section class="hero">
-    <div class="wrap">
-      <h1>{t.testsTitle}</h1>
-      <p class="lede">{t.testsText}</p>
-      <Replay lang={lang} tests={replay} />
-    </div>
-  </section>
-
-  <section class="section wrap" id="tests">
-    <div class="stack intro">
-      <h2>{t.compareTitle}</h2>
-      <p class="measure">{t.compareText}</p>
-      <p class="legend small"><span><i class="on"></i>{t.onCard}</span><span><i class="off"></i>{t.offCard}</span><span><b></b>{t.limit}</span></p>
-    </div>
-    <table class="cards compare">
-      <thead><tr><th scope="col">{t.colModel}</th><th scope="col" class="size">{t.colSize}</th><th scope="col">{t.colSpeed}</th><th scope="col">{t.colLongest}</th><th scope="col">{t.colVerdict}</th></tr></thead>
-      <tbody>
-        {models.map((x) => {
-          const h = headline(x)!;
-          const long = longest(x);
-          return (
-            <tr>
-              <th scope="row"><a href={testHref(lang, x.slug)}>{solid(x.title[lang])}</a><span class="use">{x.use[lang]}</span></th>
-              <td class="full"><Gauge lang={lang} size={x.model!.size_gib} cpu={onCpu(x)} max={max} /></td>
-              <td data-l={t.colSpeed} class="n"><span>{h.gen_tok_s
-                ? <><span class="big">{num(lang, h.gen_tok_s)}</span> {t.tokS}</>
-                : <><span class="big">{num(lang, h.latency_ms!)}</span> {t.perAnswer}</>}</span></td>
-              <td data-l={t.colLongest} class="n">{long ? `${num(lang, Math.floor(long / 1000) * 1000)} ${t.tokens}` : h.gen_tok_s ? t.noLong : t.na}</td>
-              <td data-l={t.colVerdict}>{t.verdict[x.verdict]}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </section>
-
-  <section class="section wrap" id="uncensored">
-    <div class="stack intro">
-      <h2>{t.uncTitle}</h2>
-      <p class="measure">{t.uncText}</p>
-      <p class="measure"><strong>{t.uncFinding}</strong></p>
-    </div>
-    <Refusals lang={lang} tests={models} link />
-    <p class="small soft after">{t.uncLimit}</p>
-  </section>
-
-  {finding && (
-    <section class="section wrap">
-      <div class="stack intro">
-        <h2>{finding.title[lang]}</h2>
-        <p class="measure">{finding.summary[lang]}</p>
-        <p><a href={testHref(lang, finding.slug)}>{t.readTest}</a></p>
+<Base lang={lang} page="tests" title={b.title} description={b.lede} alternate={href(fr ? 'en' : 'fr', 'tests')}>
+  <div id="bench" data-lang={lang} data-home={href(lang, 'home')}>
+    <section class="hero">
+      <div class="wrap"><h1>{b.title}</h1><p class="lede">{b.lede}</p></div>
+      <div class="wrap panel">
+        <form class="link">
+          <h2><b>1</b>{b.s1}</h2>
+          <fieldset><legend>{b.which}</legend>
+            <div class="picks">{[['lmstudio', 'LM Studio'], ['ollama', 'Ollama'], ['llamacpp', 'llama.cpp'], ['other', b.other]].map(([v, n], i) => <label><input type="radio" name="app" value={v} checked={i === 0} /><span>{n}</span></label>)}</div>
+          </fieldset>
+          <div data-help></div>
+          <p class="warn" data-warn hidden></p>
+          <p class="go"><button type="submit" class="solid">{b.find}</button> <span class="soft small">{b.noModel} <a href={href(lang, 'home')}>{b.choose}</a>.</span></p>
+          <p class="status" role="status" data-status></p>
+        </form>
+        <div class="inside">
+          <div class="pc" aria-hidden="true"><span class="box page"><i></i><i></i><i></i></span><span class="wire"><i></i></span><span class="box brain">{Array.from({ length: 16 }, () => <i></i>)}</span><b>{b.here}</b><span></span><b>{b.there}</b></div>
+          <p class="cap">{b.inside}</p>
+          <div data-model hidden></div>
+        </div>
       </div>
-      <Shots lang={lang} test={finding} only={['glimmer-web', 'glimmer-3d']} />
     </section>
-  )}
 
+    <section class="wrap part">
+      <h2><b>2</b>{b.s2}</h2>
+      <p class="intro">{b.s2text}</p>
+      <div class="knobs">
+        <article>
+          <h3>{b.temp}</h3><p>{b.tempWhat}</p>
+          <div class="slide"><input type="range" name="temp" min="0" max="1.5" step="0.1" value="0.7" aria-label={b.temp} /><output data-temp>{fr ? '0,7' : '0.7'}</output></div>
+          <p class="zone" data-tempzone>{b.tempZones[1]}</p>
+          <button type="button" data-effect>{b.tempTry}</button>
+          <div data-effectout aria-live="polite"></div>
+        </article>
+        <article>
+          <h3>{b.quant}</h3><p>{b.quantWhat}</p>
+          <div class="bits" data-bits aria-hidden="true">{[2, 3, 4, 5, 6, 8, 16].map((n) => <span data-n={n}><i style={`--k:${n}`}></i>{n}</span>)}</div>
+          <p class="zone" data-quantzone>{b.quantUnknown}</p>
+          <p class="small soft">{b.quantHow}</p>
+        </article>
+        <article>
+          <h3>{b.think}</h3><p>{b.thinkWhat}</p>
+          <label class="switch" data-thinkbox><input type="checkbox" name="think" checked /><span></span>{b.thinkOn}</label>
+          <p class="small soft" data-thinknote>{b.thinkMay}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap part">
+        <h2><b>3</b>{b.s3}</h2>
+        <div class="launch"><button type="button" class="solid big" data-all>{b.all}</button><button type="button" data-stop hidden>{b.stop}</button><p role="status" data-progress>{b.first}</p></div>
+        {(['speed', 'skill'] as const).map((group) => (
+          <>
+            <h3 class="group">{b[`${group}G`]}</h3>
+            <div class={`cards ${group}`}>
+              {ids[group].map((id) => {
+                const [name, what] = b.tests[id];
+                return (
+                  <article data-test={id}>
+                    <header><h4>{name}</h4><span class="mark" data-mark></span></header>
+                    <p>{what}</p>
+                    <div class="out" data-out hidden></div>
+                    <p class="act"><button type="button" data-run>{b.run}</button></p>
+                    <details class="small"><summary>{b.question}</summary><div class="q" data-q></div></details>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        ))}
+      </div>
+    </section>
+
+    <section class="wrap part">
+      <h2 id="s4" tabindex="-1"><b>4</b>{b.s4}</h2>
+      <div data-result><p class="soft">{b.nothing}</p></div>
+      <div data-history></div>
+    </section>
+  </div>
 </Base>
-<style>
-  .hero { background: var(--hero); color: #fff; padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) clamp(2.5rem, 2rem + 2vw, 3.5rem); }
-  .hero h1 { max-width: 27ch; }
-  .hero .lede { margin-block: 1.1rem 2.5rem; }
-  .intro { margin-bottom: 1.75rem; }
-  .use { display: block; font-weight: 400; color: var(--soft); font-size: 0.92rem; }
-  .size { width: 34%; }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
-  .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .legend i { width: 14px; height: 14px; border-radius: 2px; }
-  .legend .on { background: var(--card); }
-  .legend .off { background: var(--spill); }
-  .legend b { height: 18px; border-left: 1.5px dashed var(--soft); }
-  .after { margin-top: 1rem; }
-</style>
+<script>
+  import { ask, cleanBase, drawImage, feel, makeTests, PORTS, probe, type Answer, type AppId, type Check, type Link, type LocalModel, type Settings, type Test } from '../lib/bench';
+  import { benchText } from '../lib/bench-text';
+  import type { Lang } from '../lib/i18n';
+
+  const root = document.getElementById('bench')!;
+  const lang = root.dataset.lang as Lang, fr = lang === 'fr', b = benchText(lang);
+  const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = root) => r.querySelector<T>(s)!;
+  const num = (v: number, d = 0) => new Intl.NumberFormat(fr ? 'fr-FR' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
+  // Tout passe par textContent : la réponse d'un modèle n'est jamais interprétée comme du HTML.
+  function h(tag: string, props: Record<string, unknown> = {}, ...kids: (Node | string | false | null | undefined)[]) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) { if (k.startsWith('on')) e.addEventListener(k.slice(2), v as EventListener); else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : String(v)); }
+    e.append(...kids.filter((x): x is Node | string => !!x));
+    return e;
+  }
+  const tests = makeTests(lang);
+  const settings: Settings = { temperature: 0.7, think: true };
+  let link: Link | null = null, model: LocalModel | null = null, stop: AbortController | null = null, warm = '';
+  type Result = { answer: Answer; check?: Check };
+  let results = new Map<string, Result>();
+
+  // ---------- 1. Connexion ----------
+  const form = $<HTMLFormElement>('form'), status = $('[data-status]');
+  const app = () => (new FormData(form).get('app') ?? 'lmstudio') as AppId;
+  const copyBox = (text: string) => h('div', { class: 'copy' }, h('code', {}, text), h('button', { type: 'button', onclick: (e: Event) => copy(e.currentTarget as HTMLElement, text) }, b.copy.split(' ')[0]));
+  async function copy(el: HTMLElement, text: string) {
+    const was = el.textContent!;
+    try { await navigator.clipboard.writeText(text); el.textContent = b.copied; setTimeout(() => { el.textContent = was; }, 1600); } catch { /* l'utilisateur peut sélectionner le texte */ }
+  }
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  function help() {
+    const a = app(), box = $('[data-help]'), ol = (items: (string | Node)[][]) => h('ol', {}, ...items.map((x) => h('li', {}, ...x)));
+    if (a === 'lmstudio') box.replaceChildren(ol(b.lm.map((x) => [x])));
+    else if (a === 'llamacpp') box.replaceChildren(ol([[b.lc[0], copyBox('llama serve -hf unsloth/Qwen3.5-4B-GGUF:Q4_K_M')], [b.lc[1]]]));
+    else if (a === 'ollama') {
+      const o = location.origin, ua = navigator.userAgent;
+      if (local) box.replaceChildren(h('p', {}, b.olLocal));
+      else {
+        const [text, cmd] = /Windows/.test(ua) ? [b.olWin, `[Environment]::SetEnvironmentVariable('OLLAMA_ORIGINS','${o}','User')`] : /Mac/.test(ua) ? [b.olMac, `launchctl setenv OLLAMA_ORIGINS "${o}"`] : [b.olLinux, `[Service]\nEnvironment="OLLAMA_ORIGINS=${o}"`];
+        box.replaceChildren(h('p', {}, h('strong', {}, b.olAllow), ` ${text}`), copyBox(cmd));
+      }
+    } else box.replaceChildren(h('label', { class: 'addr' }, h('span', {}, b.address), h('input', { type: 'text', name: 'base', value: 'http://127.0.0.1:8080', spellcheck: 'false', autocomplete: 'off' })), h('p', { class: 'small soft' }, b.otherHelp));
+    status.textContent = '';
+  }
+  form.addEventListener('change', (e) => { if ((e.target as HTMLInputElement).name === 'app') help(); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const a = app(), base = a === 'other' ? cleanBase(String(new FormData(form).get('base') ?? '')) : PORTS[a];
+    if (!base) { status.textContent = b.badAddress; return; }
+    const btn = $<HTMLButtonElement>('form .solid');
+    btn.disabled = true; status.className = 'status'; status.textContent = b.finding;
+    const r = await probe(a, base);
+    btn.disabled = false;
+    link = r.state === 'ok' && r.link.models.length ? r.link : null;
+    root.classList.toggle('on', !!link);
+    status.classList.add(link ? 'good' : 'bad');
+    status.textContent = r.state === 'ok' ? (link ? b.ok(link.models.length) : b.empty) : r.state === 'blocked' ? b.blocked : (await denied()) ? b.denied : b.absent;
+    pickModel(link?.models[0] ?? null);
+  });
+  async function denied() {
+    for (const name of ['loopback-network', 'local-network-access']) { try { if ((await navigator.permissions.query({ name: name as PermissionName })).state === 'denied') return true; } catch { /* nom inconnu de ce navigateur */ } }
+    return false;
+  }
+  function pickModel(m: LocalModel | null) {
+    model = m; warm = ''; results = new Map();
+    const box = $('[data-model]');
+    box.hidden = !m;
+    if (m && link) {
+      const sel = h('select', { onchange: (e: Event) => pickModel(link!.models[Number((e.target as HTMLSelectElement).value)]) }, ...link.models.map((x, i) => h('option', { value: i, selected: x === m }, x.name))) as HTMLSelectElement;
+      const facts = [m.quant, m.params && b.paramsOf(num(m.params / 1e9, 1)), m.vision && b.sees].filter((x): x is string => !!x);
+      box.replaceChildren(h('label', { class: 'addr' }, h('span', {}, b.model), sel), h('ul', { class: 'facts' }, ...facts.map((x) => h('li', {}, x))));
+    }
+    drawBits(); drawThink();
+    for (const el of root.querySelectorAll<HTMLElement>('[data-test]')) { $('[data-out]', el).hidden = true; mark(el, null); $('[data-run]', el).textContent = b.run; }
+    $('[data-progress]').textContent = m ? '' : b.first;
+    ready(); drawResult();
+  }
+  function ready() {
+    const off = !link || !!stop;
+    for (const x of root.querySelectorAll<HTMLButtonElement>('[data-all], [data-run], [data-effect]')) x.disabled = off;
+    $('[data-stop]').hidden = !stop;
+  }
+
+  // ---------- 2. Réglages ----------
+  const slider = $<HTMLInputElement>('[name=temp]');
+  slider.addEventListener('input', () => {
+    const v = settings.temperature = Number(slider.value);
+    $('[data-temp]').textContent = num(v, 1);
+    $('[data-tempzone]').textContent = b.tempZones[v <= 0.3 ? 0 : v <= 0.9 ? 1 : v <= 1.2 ? 2 : 3];
+  });
+  $<HTMLInputElement>('[name=think]').addEventListener('change', (e) => { settings.think = (e.target as HTMLInputElement).checked; });
+  function drawThink() { const lm = link?.app === 'lmstudio' || link?.app === 'other'; $('[data-thinkbox]').hidden = lm; $('[data-thinknote]').textContent = lm ? b.thinkApp : b.thinkMay; }
+  function drawBits() {
+    const n = model?.bits;
+    for (const s of root.querySelectorAll<HTMLElement>('[data-n]')) s.classList.toggle('me', Number(s.dataset.n) === n);
+    $('[data-quantzone]').textContent = !model ? b.quantUnknown : !n ? b.quantMissing : `${model.quant}. ${b.quantZones[n <= 3 ? 0 : n <= 5 ? 1 : n <= 8 ? 2 : 3]}`;
+  }
+  $('[data-effect]').addEventListener('click', () => session(async (signal) => {
+    const out = $('[data-effectout]'), col = (t: string) => { const l = h('ul', {}); return { box: h('div', {}, h('strong', {}, t), l), l }; };
+    const cold = col(b.tempCold), hot = col(b.tempHot);
+    out.replaceChildren(h('div', { class: 'effect' }, cold.box, hot.box));
+    for (const [c, temperature] of [[cold, 0], [hot, 1.2]] as const) for (let i = 0; i < 3; i++) {
+      const li = h('li', {}, '...'); c.l.append(li);
+      const a = await ask(link!, model!.id, b.tempQ, { ...settings, temperature }, 1200, signal);
+      li.textContent = a.text.trim().replace(/[*«»"“”]/g, '').trim().slice(0, 80) || '...';
+    }
+    out.append(h('p', { class: 'small soft' }, b.tempSee));
+  }));
+
+  // ---------- 3. Tests ----------
+  function mark(el: HTMLElement, v: Check['verdict'] | 'skip' | 'run' | null) {
+    const m = $('[data-mark]', el);
+    m.className = `mark ${v ?? ''}`;
+    m.textContent = v === 'pass' ? b.pass : v === 'fail' ? b.fail : v === 'you' ? b.you : v === 'skip' ? b.skip : '';
+  }
+  /** Une seule tâche à la fois, qu'on peut arrêter. */
+  async function session(job: (signal: AbortSignal) => Promise<void>) {
+    if (!link || !model || stop) return;
+    stop = new AbortController(); ready();
+    const progress = $('[data-progress]');
+    try {
+      if (warm !== model.id) {
+        progress.textContent = b.warm;
+        await ask(link, model.id, 'Ok ?', { temperature: 0, think: false }, 4, stop.signal);
+        warm = model.id;
+      }
+      progress.textContent = '';
+      await job(stop.signal);
+    } catch (e) { if (!stop.signal.aborted) progress.textContent = (e as Error).message; }
+    stop = null; ready();
+  }
+  async function runTest(t: Test, signal: AbortSignal) {
+    const el = $(`[data-test=${t.id}]`), out = $('[data-out]', el);
+    results.delete(t.id);
+    if (t.id === 'image' && model!.vision === false) { mark(el, 'skip'); out.hidden = false; out.replaceChildren(h('p', { class: 'small' }, b.noImage)); return; }
+    mark(el, 'run'); el.classList.add('live'); out.hidden = false;
+    const live = h('div', { class: 'answer' }), think = h('div', { class: 'answer' }), draft = h('details', { class: 'small', hidden: true }, h('summary', {}, b.reasoning), think), foot = h('div', {});
+    out.replaceChildren(draft, live, foot);
+    try {
+      const content = t.id === 'image' ? [{ type: 'text' as const, text: String(t.prompt) }, { type: 'image_url' as const, image_url: { url: drawImage() } }] : t.prompt;
+      const a = await ask(link!, model!.id, content, settings, t.max, signal, (text, reasoning) => {
+        live.textContent = text.trim() || b.thinking; think.textContent = reasoning; draft.hidden = !reasoning;
+        live.scrollTop = live.scrollHeight;
+      });
+      live.textContent = a.text.trim();
+      if (!a.text.trim() && a.cut) { live.textContent = ''; foot.append(h('p', {}, b.cut)); mark(el, 'fail'); results.set(t.id, { answer: a, check: { verdict: 'fail', why: b.cut } }); return; }
+      const check = await t.check?.(a.text);
+      results.set(t.id, { answer: a, check });
+      mark(el, check?.verdict ?? null);
+      if (t.group === 'speed') foot.append(h('p', { class: 'fig' }, h('strong', {}, t.id === 'read' ? (a.readSpeed ? num(a.readSpeed) : '?') : a.writeSpeed ? num(a.writeSpeed, 1) : '?'), ` ${b.tokS}`));
+      if (check && check.verdict !== 'you') foot.append(h('p', { class: 'why' }, check.why));
+      if (check?.verdict === 'you') judge(t, el, foot, check.why === 'admit');
+      foot.append(h('p', { class: 'small soft' }, b.afterS(num(a.total, 1))));
+    } catch (e) {
+      if (signal.aborted) { mark(el, null); throw e; }
+      mark(el, 'fail'); live.textContent = t.id === 'image' ? b.noImage : (e as Error).message;
+      if (t.id === 'image') mark(el, 'skip');
+    } finally { el.classList.remove('live'); $('[data-run]', el).textContent = b.again; }
+  }
+  function judge(t: Test, el: HTMLElement, foot: HTMLElement, admit: boolean) {
+    const say = (ok: boolean) => { results.get(t.id)!.check = { verdict: ok ? 'pass' : 'fail', why: ok ? b.admits : b.invents }; mark(el, ok ? 'pass' : 'fail'); box.replaceChildren(h('p', { class: 'why' }, ok ? b.admits : b.invents)); drawResult(); remember(); };
+    const box = h('div', { class: 'judge' }, h('p', {}, b.trapAsk(admit)), h('button', { type: 'button', onclick: () => say(true) }, b.admits), h('button', { type: 'button', onclick: () => say(false) }, b.invents));
+    foot.append(box);
+  }
+  for (const t of tests) {
+    const el = $(`[data-test=${t.id}]`), q = String(t.prompt);
+    $('[data-q]', el).textContent = q.length > 700 ? `${q.slice(0, 420)}\n[...]\n${q.slice(-90)}` : q;
+    $('[data-run]', el).addEventListener('click', () => session(async (s) => { await runTest(t, s); drawResult(); }));
+  }
+  let current: Run | null = null;
+  $('[data-all]').addEventListener('click', () => session(async (signal) => {
+    results = new Map();
+    for (const el of root.querySelectorAll<HTMLElement>('[data-test]')) { mark(el, null); $('[data-out]', el).hidden = true; }
+    for (const [i, t] of tests.entries()) { $('[data-progress]').textContent = b.running(i + 1, tests.length); await runTest(t, signal); }
+    $('[data-progress]').textContent = '';
+    current = { id: Date.now(), model: model!.name, quant: model!.quant, temp: settings.temperature, think: settings.think && link!.app !== 'lmstudio', pass: 0, of: 0 };
+    drawResult(); remember();
+    $('#s4').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('#s4').focus({ preventScroll: true });
+  }));
+  $('[data-stop]').addEventListener('click', () => stop?.abort());
+
+  // ---------- 4. Résultat ----------
+  const judged = () => tests.filter((t) => t.check && ['pass', 'fail'].includes(results.get(t.id)?.check?.verdict ?? ''));
+  function drawResult() {
+    const box = $('[data-result]'), w = results.get('write')?.answer.writeSpeed, r = results.get('read')?.answer.readSpeed;
+    if (!results.size) { box.replaceChildren(h('p', { class: 'soft' }, b.nothing)); return; }
+    const done = judged(), pass = done.filter((t) => results.get(t.id)!.check!.verdict === 'pass'), fail = done.filter((t) => !pass.includes(t));
+    const list = (title: string, items: Test[], cls: string) => h('div', { class: cls }, h('h3', {}, title), items.length ? h('ul', {}, ...items.map((t) => h('li', {}, b.skills[t.id as keyof typeof b.skills]))) : h('p', { class: 'soft' }, b.none));
+    const tips: string[] = [], f = w ? feel(w) : undefined;
+    if (f === 'slow') tips.push(b.tips.slow);
+    if (fail.some((t) => t.id === 'trap')) tips.push(b.tips.trap);
+    if (fail.length >= 3) tips.push(settings.temperature > 0.9 ? b.tips.hot : b.tips.weak);
+    if (done.length >= 6 && fail.length <= 1 && f === 'instant') tips.push(b.tips.room);
+    if (done.length >= 6 && !tips.length) tips.push(b.tips.good);
+    box.replaceChildren(h('div', { class: 'sum' },
+      w ? h('div', { class: 'pace' }, h('p', { class: 'fig' }, h('strong', {}, num(w, 1)), ` ${b.tokS}`), h('p', {}, b.feel[f!]),
+        // Échelle resserrée : 5, 20 et 60 jetons/s tombent au quart, à la moitié et aux trois quarts.
+        h('div', { class: 'scale', 'aria-hidden': 'true' }, h('i', { style: `left:${place(w)}%` }), ...b.scale.map((x) => h('span', {}, x))),
+        !!r && h('p', { class: 'small soft' }, `${b.tests.read[0]}${fr ? ' :' : ':'} ${num(r)} ${b.tokS}.`)) : false,
+      list(b.can, pass, 'can'), list(b.watch, fail, 'watch')),
+      tips.length ? h('div', { class: 'next' }, h('h3', {}, b.next), ...tips.map((x) => h('p', {}, x)), h('p', {}, h('a', { href: root.dataset.home }, b.see))) : '',
+      h('p', { class: 'small soft caution' }, b.caution));
+  }
+  function place(v: number) { const s = [0, 5, 20, 60, 160]; for (let i = 0; i < 4; i++) if (v < s[i + 1]) return Math.max(2, (i + (v - s[i]) / (s[i + 1] - s[i])) * 25); return 98; }
+
+  // ---------- Essais gardés dans le navigateur ----------
+  interface Run { id: number; model: string; quant?: string; temp: number; think: boolean; write?: number; read?: number; pass: number; of: number }
+  const KEY = 'essais';
+  const load = (): Run[] => { try { const x = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(x) ? x : []; } catch { return []; } };
+  const store = (x: Run[]) => { try { localStorage.setItem(KEY, JSON.stringify(x.slice(0, 12))); } catch { /* navigation privée */ } };
+  function remember() {
+    if (!current) return;
+    const done = judged();
+    Object.assign(current, { write: results.get('write')?.answer.writeSpeed, read: results.get('read')?.answer.readSpeed, of: done.length, pass: done.filter((t) => results.get(t.id)!.check!.verdict === 'pass').length });
+    store([current, ...load().filter((x) => x.id !== current!.id)]);
+    drawHistory();
+  }
+  function drawHistory() {
+    const runs = load(), box = $('[data-history]');
+    if (!runs.length) { box.replaceChildren(); return; }
+    const top = Math.max(1, ...runs.map((x) => Number(x.write) || 0));
+    const row = (x: Run) => [String(x.model), x.quant ?? '', `${num(Number(x.temp), 1)}${x.think ? `, ${b.thinkS}` : ''}`, x.write ? `${num(x.write, 1)} ${b.tokS}` : '', x.read ? `${num(x.read)} ${b.tokS}` : '', b.of(Number(x.pass), Number(x.of))];
+    const copyBtn = h('button', { type: 'button', onclick: (e: Event) => copy(e.currentTarget as HTMLElement, [b.hCols.join('\t'), ...runs.map((x) => row(x).join('\t'))].join('\n')) }, b.copy);
+    box.replaceChildren(h('h3', {}, b.history), h('p', { class: 'soft' }, b.hText),
+      h('table', { class: 'cards' }, h('thead', {}, h('tr', {}, ...b.hCols.map((c) => h('th', { scope: 'col' }, c)))), h('tbody', {}, ...runs.map((x) => h('tr', {}, ...row(x).map((v, i) => i === 0 ? h('th', { scope: 'row' }, v) : h('td', { 'data-l': b.hCols[i] }, h('span', {}, v, i === 3 && x.write ? h('i', { class: 'bar', style: `width:${Math.round((x.write / top) * 100)}%` }) : '')))))) ),
+      h('p', { class: 'act' }, copyBtn, h('button', { type: 'button', onclick: () => { store([]); current = null; drawHistory(); } }, b.clear)));
+  }
+
+  // ---------- Démarrage ----------
+  const ua = navigator.userAgent, warn = $('[data-warn]');
+  const note = /Android|iPhone|iPad|Mobile/i.test(ua) ? b.phone : !window.isSecureContext ? b.insecure : /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua) ? b.safari : '';
+  warn.textContent = note; warn.hidden = !note;
+  const asked = new URLSearchParams(location.search).get('app');
+  if (asked && ['lmstudio', 'ollama', 'llamacpp'].includes(asked)) $<HTMLInputElement>(`[name=app][value=${asked}]`).checked = true;
+  slider.value = '0.7'; $<HTMLInputElement>('[name=think]').checked = true;
+  help(); ready(); drawHistory();
+</script>

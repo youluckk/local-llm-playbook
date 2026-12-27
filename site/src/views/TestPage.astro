@@ -41,7 +41,7 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
 <Base lang={lang} title={x.title[lang]} description={x.summary[lang]} alternate={testHref(lang === 'fr' ? 'en' : 'fr', x.slug)}>
   <article class="wrap">
     <header class="top">
-      <p class="back"><a href={href(lang, 'tests')}>{t.allTests}</a></p>
+      <p class="back"><a href={href(lang, 'method', '#mesures')}>{t.allTests}</a></p>
       <h1>{solid(x.title[lang])}</h1>
       <p class="lede">{x.summary[lang]}</p>
     </header>

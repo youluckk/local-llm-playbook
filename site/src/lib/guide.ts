@@ -1,11 +1,11 @@
 // Fabrique le HTML du parcours. Les mêmes fonctions servent à la construction du site et dans le navigateur.
 import { atOnce, answer, fit, margin, memory, options, staged, total, type Choice, type Model, type Options, type Os, type Pc } from './fit';
-import { guideText, ICONS, USES, type Use } from './guide-text';
+import { guideText, ICONS, nb, USES, type Use } from './guide-text';
 import type { Lang } from './i18n';
 
 export interface SiteModel extends Model { license: string; why: { fr: string; en: string }; test?: string; template?: string }
 export interface Proof { href: string; speed: string }
-export interface Ctx { lang: Lang; models: SiteModel[]; proofs: Record<string, Proof>; learn: string }
+export interface Ctx { lang: Lang; models: SiteModel[]; proofs: Record<string, Proof>; bench: string }
 export interface State { pc: Pc; os: Os; use: Use; model?: string; way: 'app' | 'cli' }
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -98,7 +98,7 @@ const copyBox = (ctx: Ctx, text: string) => { const t = guideText(ctx.lang); ret
 const install = (os: Os) => (os === 'windows' ? 'irm https://llama.app/install.ps1 | iex' : 'curl -LsSf https://llama.app/install.sh | sh');
 
 function steps(ctx: Ctx, s: State, c: Choice): Step[] {
-  const fr = ctx.lang === 'fr', L = (a: string, b: string) => (fr ? a : b), m = c.model as SiteModel, b = c.build;
+  const fr = ctx.lang === 'fr', L = (a: string, b: string) => (fr ? nb(a) : b), m = c.model as SiteModel, b = c.build;
   const main = b.files[0], file = main.path.split('/').at(-1)!, hf = `https://huggingface.co/${main.repo}`, id = `${main.repo}${b.tag ? `:${b.tag}` : ''}`;
   const size = `${num(ctx.lang, total(b))} ${fr ? 'Go' : 'GB'}`, ask = pick(ctx.lang, USES[s.use].ask), box = (x: string) => copyBox(ctx, x);
   const engine: Step = {
@@ -142,20 +142,25 @@ function steps(ctx: Ctx, s: State, c: Choice): Step[] {
     title: image ? L('Envoyez une image', 'Send an image') : L('Posez une première question', 'Ask a first question'),
     body: `<p>${image ? L('Glissez une photo ou une capture dans la conversation, puis demandez par exemple :', 'Drop a photo or screenshot into the conversation, then ask for example:') : L('Par exemple :', 'For example:')}</p>${box(ask)}<p>${L('Vous pouvez couper Internet : le modèle répond toujours. Tout se passe sur votre machine.', 'You can switch off the Internet: the model still answers. Everything happens on your machine.')}</p>`,
   };
+  const bench: Step = {
+    title: L('Testez-le sur votre PC', 'Test it on your PC'),
+    body: `<p>${L('Notre page de tests mesure sa vitesse chez vous et vérifie ce qu’il sait faire.', 'Our test page measures its speed on your machine and checks what it can do.')}</p><p>${ext(`${ctx.bench}?app=${s.way === 'cli' ? 'llamacpp' : 'lmstudio'}`, L('Tester ce modèle', 'Test this model'), 'button')}</p>`,
+  };
   if (s.way === 'cli') return [engine, {
     title: L('Lancez le modèle', 'Start the model'),
     body: `<p>${L(`La première fois, il se télécharge (${size}).`, `The first time, it downloads (${size}).`)}</p>${box(`llama serve -hf ${id}`)}`,
-  }, { title: L('Ouvrez la page de discussion', 'Open the chat page'), body: `<p>${L('Dans votre navigateur, quand le terminal indique que le serveur écoute :', 'In your browser, once the terminal says the server is listening:')}</p>${box('http://localhost:8080')}` }, first];
+  }, { title: L('Ouvrez la page de discussion', 'Open the chat page'), body: `<p>${L('Dans votre navigateur, quand le terminal indique que le serveur écoute :', 'In your browser, once the terminal says the server is listening:')}</p>${box('http://localhost:8080')}` }, first, bench];
   return [
     { title: L('Installez LM Studio', 'Install LM Studio'), body: `<p>${L('Une application gratuite pour discuter avec des modèles, sans ligne de commande.', 'A free app for chatting with models, with no command line.')}${s.os === 'mac' ? L(' Il faut macOS 14 ou plus récent.', ' It needs macOS 14 or newer.') : ''}</p><p>${ext('https://lmstudio.ai/download', L('Télécharger LM Studio', 'Download LM Studio'), 'button')}</p>` },
     { title: L('Trouvez le modèle', 'Find the model'), body: `<p>${L(`Ouvrez l’onglet « Discover » (${s.os === 'mac' ? '⌘ + 2' : 'Ctrl + 2'}) et collez cette adresse dans la recherche :`, `Open the “Discover” tab (${s.os === 'mac' ? '⌘ + 2' : 'Ctrl + 2'}) and paste this address into the search:`)}</p>${box(hf)}` },
     { title: L('Téléchargez la bonne version', 'Download the right version'), body: `<p>${L(`Plusieurs sont proposées. Prenez celle-ci, ${size} :`, `Several are offered. Take this one, ${size}:`)}</p>${box(b.tag ?? file.replace(/\.gguf$/, ''))}${parts > 1 ? `<p>${L(`Elle est découpée en ${parts} fichiers : il les faut tous.`, `It is split into ${parts} files: you need them all.`)}</p>` : ''}${image ? `<p>${L('Gardez aussi le petit fichier « mmproj » : c’est lui qui permet de lire les images.', 'Keep the small “mmproj” file too: it is what lets the model read images.')}</p>` : ''}` },
     first,
+    bench,
   ];
 }
 
 export function guide(ctx: Ctx, s: State, c: Choice): string {
-  const t = guideText(ctx.lang), fr = ctx.lang === 'fr', L = (a: string, b: string) => (fr ? a : b), m = c.model as SiteModel, b = c.build;
+  const t = guideText(ctx.lang), fr = ctx.lang === 'fr', L = (a: string, b: string) => (fr ? nb(a) : b), m = c.model as SiteModel, b = c.build;
   const text = ['chat', 'work', 'see'].includes(s.use);
   const list = steps(ctx, s, c);
   const p = m.test ? ctx.proofs[m.test] : undefined;

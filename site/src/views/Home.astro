@@ -15,7 +15,7 @@ const proofs: Record<string, Proof> = Object.fromEntries(tests.filter((x) => hea
   const speed = h.gen_tok_s ? `${num(lang, h.gen_tok_s)} ${t.tokS}` : `${num(lang, h.latency_ms!)} ${t.perAnswer}`;
   return [x.slug, { href: testHref(lang, x.slug), speed: `${speed}, ${fr ? 'avec' : 'with'} ${engineName(h.engine)}` }];
 }));
-const ctx: Ctx = { lang, models: (await modelList()).map(({ order: _, ...m }) => m), proofs, learn: href(lang, 'learn') };
+const ctx: Ctx = { lang, models: (await modelList()).map(({ order: _, ...m }) => m), proofs, bench: href(lang, 'tests') };
 // Un PC courant sert d'exemple tant que le navigateur n'a rien dit.
 const s: State = { pc: { kind: 'nvidia', vram: 8, ram: 16 }, os: 'windows', use: 'chat', way: 'app' };
 const { o, c } = current(ctx, s);
@@ -82,8 +82,8 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
       </a>
       <a href={href(lang, 'tests')}>
         <span class="draw race" aria-hidden="true">{bars.map((w) => <i style={w}></i>)}</span>
-        <h2>{fr ? 'Voir nos tests' : 'See our tests'}</h2>
-        <p>{fr ? `${tests.length} fiches mesurées sur un vrai PC, avec ce qui rate.` : `${tests.length} sheets measured on a real PC, failures included.`}</p>
+        <h2>{fr ? 'Tester votre modèle' : 'Test your model'}</h2>
+        <p>{fr ? 'Mesurez sa vitesse chez vous, et voyez ce qu’il sait faire.' : 'Measure its speed at home, and see what it can do.'}</p>
       </a>
       <a href={href(lang, 'watch')}>
         <span class="draw list" aria-hidden="true">{next.map((w) => <i>{w.title}</i>)}</span>
