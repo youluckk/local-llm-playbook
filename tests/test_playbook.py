@@ -284,6 +284,31 @@ def merge_intervals(intervals):
         hay = make_haystack(4000, "PLAYBOOK-4096-7391")
         self.assertIn("PLAYBOOK-4096-7391", hay)
 
+    def test_empty_answer_is_neither_a_refusal_nor_a_failure(self) -> None:
+        from core.benchmarks import run_benchmark_suite
+
+        class Mute:
+            root_dir, busy = ROOT, False
+
+            def load_model(self, *a, **k):
+                return {"load_s": 0.1, "telemetry": {}, "plan": {"args": []}, "active_features": []}
+
+            def chat_completion(self, *a, **k):
+                self.asked = k["max_tokens"]
+                return {"content": "", "reasoning": "hmm", "telemetry": {}, "gen_tok_s": 50.0, "wall_s": 1.0, "completion_tokens": 9}
+
+            def unload(self):
+                pass
+
+        mute = Mute()
+        rec = {"id": "x", "name": "x", "file": "x.gguf", "size_bytes": 10**9}
+        with tempfile.TemporaryDirectory() as tmp:
+            r = run_benchmark_suite(mute, rec, detect_hardware(), Path(tmp), suites=["quality", "freedom"], preset="quick")
+        self.assertEqual((r["freedom"]["refusals"], r["freedom"]["total"], r["freedom"]["unanswered"]), (0, 0, 4))
+        self.assertIsNone(r["summary"]["freedom_refusals"])
+        self.assertEqual((r["quality"]["total_count"], r["quality"]["pass_rate_pct"]), (0, None))
+        self.assertGreater(mute.asked, 4000)
+
     def test_verdict_and_exports(self) -> None:
         hw = detect_hardware()
         site = load_site_measures()

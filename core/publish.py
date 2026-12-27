@@ -61,7 +61,7 @@ def _measures(run: dict[str, Any], raw: str) -> list[dict[str, Any]]:
 def _refusals(run: dict[str, Any], raw: str) -> list[dict[str, Any]]:
     free = run.get("freedom") or {}
     rows = free.get("runs") or []
-    if not rows:
+    if not rows or not free.get("total"):
         return []
     label = {"fr": "Avec LoRA uncensored", "en": "With uncensored LoRA"} if run.get("use_lora") else {"fr": "Version testée", "en": "Tested version"}
     return [{

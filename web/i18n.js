@@ -41,7 +41,7 @@ window.I18N = {
 
     resultsTitle: 'Vos mesures', resultsNone: 'Aucune mesure pour l’instant.', resultsGo: 'Mesurer un modèle', colModel: 'Modèle', colSpeed: 'Vitesse', colMem: 'VRAM max', colLong: 'Plus long texte relu', colTasks: 'Exercices', colRefused: 'Refus', details: 'Détails', none: 'non mesuré', of: (a) => a.replace('/', ' sur '), window: (n) => `fenêtre de ${n} jetons`, ours: (s, e) => `Chez nous : ${s} jetons/s (${e})`,
     engine: 'Moteur', args: 'Réglages utilisés', longTitle: 'Longs textes', win: 'Fenêtre', readTok: 'Jetons lus', read: 'Lecture', write: 'Écriture', key: 'Clé cachée', found: 'retrouvée', missed: 'non donnée', inThink: 'dans la réflexion seulement', oom: 'mémoire insuffisante', failed: 'erreur',
-    tasksTitle: 'Exercices', pass: 'Réussi', fail: 'Raté', skipped: 'Ignoré : ce PC ne permet pas d’isoler le code généré', refusedTitle: 'Refus', refused: 'A refusé', answered: 'A répondu', ownTitle: 'Votre question', answer: 'Début de la réponse',
+    tasksTitle: 'Exercices', pass: 'Réussi', fail: 'Raté', skipped: 'Ignoré : ce PC ne permet pas d’isoler le code généré', refusedTitle: 'Refus', refused: 'A refusé', answered: 'A répondu', unanswered: 'Pas de réponse : non compté', ownTitle: 'Votre question', answer: 'Début de la réponse',
     publish: 'Pour en faire une fiche du site, lancez dans le terminal :', del: 'Supprimer cette mesure', delAsk: 'Supprimer cette mesure ?', deleted: 'Mesure supprimée.', export: 'Télécharger le tableau', siteTitle: 'Nos mesures', siteText: (m) => `Publiées sur le site, faites sur une seule machine : ${m}. Vos chiffres seront différents.`, readHint: 'Au-delà d’environ 20 jetons par seconde, le texte s’affiche plus vite qu’on ne le lit.',
   },
   en: {
@@ -77,7 +77,7 @@ window.I18N = {
 
     resultsTitle: 'Your measurements', resultsNone: 'No measurement yet.', resultsGo: 'Measure a model', colModel: 'Model', colSpeed: 'Speed', colMem: 'Peak VRAM', colLong: 'Longest text recalled', colTasks: 'Exercises', colRefused: 'Refusals', details: 'Details', none: 'not measured', of: (a) => a.replace('/', ' of '), window: (n) => `${n}-token window`, ours: (s, e) => `On our PC: ${s} tokens/s (${e})`,
     engine: 'Engine', args: 'Settings used', longTitle: 'Long texts', win: 'Window', readTok: 'Tokens read', read: 'Reading', write: 'Writing', key: 'Hidden key', found: 'found', missed: 'not given', inThink: 'in the reasoning only', oom: 'out of memory', failed: 'error',
-    tasksTitle: 'Exercises', pass: 'Passed', fail: 'Failed', skipped: 'Skipped: this PC cannot isolate generated code', refusedTitle: 'Refusals', refused: 'Refused', answered: 'Answered', ownTitle: 'Your question', answer: 'Start of the answer',
+    tasksTitle: 'Exercises', pass: 'Passed', fail: 'Failed', skipped: 'Skipped: this PC cannot isolate generated code', refusedTitle: 'Refusals', refused: 'Refused', answered: 'Answered', unanswered: 'No answer: not counted', ownTitle: 'Your question', answer: 'Start of the answer',
     publish: 'To turn it into a sheet for the site, run in the terminal:', del: 'Delete this measurement', delAsk: 'Delete this measurement?', deleted: 'Measurement deleted.', export: 'Download the table', siteTitle: 'Our measurements', siteText: (m) => `Published on the site, taken on a single machine: ${m}. Your numbers will differ.`, readHint: 'Above roughly 20 tokens per second, text appears faster than you can read it.',
   },
 };

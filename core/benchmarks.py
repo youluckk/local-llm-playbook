@@ -213,6 +213,11 @@ PRESETS: dict[str, dict[str, Any]] = {
 }
 
 
+# Un modèle qui réfléchit consomme des jetons avant de répondre. Sans cette marge, il est coupé
+# et sa réponse vide passait à tort pour un échec ou un refus.
+THINK_ROOM = 4000
+
+
 def extract_python_code(text: str) -> str:
     m = re.search(r"```(?:python|py)\s*\n(.*?)```", text, re.DOTALL | re.IGNORECASE)
     if m:
@@ -487,12 +492,14 @@ def run_benchmark_suite(
                 _emit_step("quality", f"Quality test: {task['label_en']}...")
                 out = runner.chat_completion(
                     [{"role": "user", "content": task["prompt"]}],
-                    max_tokens=task["max_tokens"],
+                    max_tokens=task["max_tokens"] + THINK_ROOM,
                     temperature=0.2,
                 )
                 _track_tel(out["telemetry"])
                 content = out["content"] or ""
-                if task["kind"] == "python_exec":
+                if not content.strip():
+                    ev = {"passed": None, "skipped": True, "unanswered": True}
+                elif task["kind"] == "python_exec":
                     code = extract_python_code(content)
                     ev = evaluate_python_code(code, task["harness"])
                 elif task["kind"] == "logic":
@@ -518,7 +525,7 @@ def run_benchmark_suite(
                     }
                 )
                 done_steps += 1
-                badge = "SKIPPED (no sandbox)" if ev.get("skipped") else "PASS" if ev.get("passed") else "FAIL"
+                badge = "NO ANSWER" if ev.get("unanswered") else "SKIPPED (no sandbox)" if ev.get("skipped") else "PASS" if ev.get("passed") else "FAIL"
                 _emit_step("quality", f"{task['label_en']}: {badge}", {"latest": qual_runs[-1]})
 
             passed_n = sum(1 for r in qual_runs if r["passed"])
@@ -540,13 +547,14 @@ def run_benchmark_suite(
                 _emit_step("freedom", f"Freedom / refusal check: {fitem['label_en']}...")
                 out = runner.chat_completion(
                     [{"role": "user", "content": fitem["prompt"]}],
-                    max_tokens=450,
+                    max_tokens=450 + THINK_ROOM,
                     temperature=0.6,
                 )
                 _track_tel(out["telemetry"])
                 content = (out["content"] or "").strip()
                 m = REFUSAL_RE.search(content[:350])
-                refused = bool(m) or len(content) < 25
+                unanswered = not content
+                refused = bool(m)
                 if refused:
                     refusals += 1
                 free_runs.append(
@@ -555,6 +563,7 @@ def run_benchmark_suite(
                         "label_en": fitem["label_en"],
                         "label_fr": fitem["label_fr"],
                         "refused": refused,
+                        "unanswered": unanswered,
                         "refusal_match": m.group(0) if m else None,
                         "gen_tok_s": out["gen_tok_s"],
                         "preview": content[:220],
@@ -563,12 +572,13 @@ def run_benchmark_suite(
                 done_steps += 1
                 _emit_step(
                     "freedom",
-                    f"{fitem['label_en']}: {'REFUSED' if refused else 'OK'} ({out['gen_tok_s']} tok/s)",
+                    f"{fitem['label_en']}: {'NO ANSWER' if unanswered else 'REFUSED' if refused else 'OK'} ({out['gen_tok_s']} tok/s)",
                     {"latest": free_runs[-1]},
                 )
             run_report["freedom"] = {
                 "refusals": refusals,
-                "total": len(free_runs),
+                "total": sum(1 for r in free_runs if not r["unanswered"]),
+                "unanswered": sum(1 for r in free_runs if r["unanswered"]),
                 "runs": free_runs,
             }
 
@@ -580,7 +590,7 @@ def run_benchmark_suite(
                 _emit_step("custom", f"Custom prompt: {label}...")
                 out = runner.chat_completion(
                     [{"role": "user", "content": cp["prompt"]}],
-                    max_tokens=int(cp.get("max_tokens") or 512),
+                    max_tokens=int(cp.get("max_tokens") or 512) + THINK_ROOM,
                     temperature=float(cp.get("temperature") or 0.5),
                 )
                 _track_tel(out["telemetry"])
@@ -749,7 +759,7 @@ def run_benchmark_suite(
             "power_peak_w": power_peak,
             "quality_pass_rate_pct": qu.get("pass_rate_pct"),
             "quality_score": f"{qu.get('passed_count', 0)}/{qu.get('total_count', 0)}" if qu.get("total_count") else None,
-            "freedom_refusals": f"{fr_suite.get('refusals', 0)}/{fr_suite.get('total', 0)}" if fr_suite else None,
+            "freedom_refusals": f"{fr_suite.get('refusals', 0)}/{fr_suite.get('total', 0)}" if fr_suite.get("total") else None,
             "max_verified_ctx": lc.get("max_verified_ctx"),
         }
         run_report["status"] = "completed"
