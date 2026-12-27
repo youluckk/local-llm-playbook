@@ -14,6 +14,7 @@ Usage:
   python3 playbook.py bench <model_id>        # Run headless benchmark suite (quick | standard | full)
   python3 playbook.py chat <model_id>         # Interactive streaming terminal chat with live tok/s
   python3 playbook.py results                 # List saved runs
+  python3 playbook.py experiment energy <ids> # Speed and energy for the same job (also: offload, temperature)
   python3 playbook.py publish <run> --slug x  # Turn a run into a draft test sheet for the site
   python3 playbook.py report [--format md]    # Export a comparison of your runs
 """
@@ -429,6 +430,30 @@ def cmd_results(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_experiment(args: argparse.Namespace) -> int:
+    from core import experiments
+
+    hw = detect_hardware()
+    try:
+        if args.kind == "energy":
+            res = experiments.energy(ROOT, hw, args.models, tokens=args.tokens or 500, port=args.llama_port)
+        elif args.kind == "offload":
+            res = experiments.offload(ROOT, hw, args.models[0], layers=args.layers, tokens=args.tokens or 128, port=args.llama_port)
+        else:
+            res = experiments.temperature(ROOT, hw, args.models[0], port=args.llama_port)
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(f"[experiment] {exc}", file=sys.stderr)
+        return 1
+    print(f"Saved: {res['saved_path']}")
+    if args.publish:
+        try:
+            print(f"Published: {experiments.publish_experiment(ROOT, res).relative_to(ROOT)}")
+        except ValueError as exc:
+            print(f"[experiment] {exc}", file=sys.stderr)
+            return 1
+    return 0
+
+
 def cmd_publish(args: argparse.Namespace) -> int:
     try:
         files = publish_run(ROOT, args.run_id, args.slug)
@@ -628,6 +653,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_res = sub.add_parser("results", help="List saved benchmark runs")
     p_res.set_defaults(func=cmd_results)
+
+    p_exp = sub.add_parser("experiment", help="Run a small reproducible experiment: energy, offload or temperature")
+    p_exp.add_argument("kind", choices=["energy", "offload", "temperature"])
+    p_exp.add_argument("models", nargs="+", help="Model IDs from `playbook.py models` (offload and temperature use the first one)")
+    p_exp.add_argument("--tokens", type=int, default=None, help="Tokens to write per run")
+    p_exp.add_argument("--layers", type=int, default=48, help="Number of layers of the model (offload)")
+    p_exp.add_argument("--publish", action="store_true", help="Also update content/raw/, shown on the site's Measurements page")
+    p_exp.add_argument("--llama-port", type=int, default=8191)
+    p_exp.set_defaults(func=cmd_experiment)
 
     p_pub = sub.add_parser("publish", help="Turn a saved run into a draft test sheet for the site")
     p_pub.add_argument("run_id", help="Run ID from `playbook.py results`")
