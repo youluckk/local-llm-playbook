@@ -1,4 +1,4 @@
-"""Auto-installer for official llama.cpp binaries and 100%-verified Hugging Face GGUF downloads."""
+"""Auto-installer for official llama.cpp binaries and checksum-verified Hugging Face GGUF downloads."""
 
 from __future__ import annotations
 
@@ -406,7 +406,7 @@ def download_verified_model(
     return res
 
 
-def download_hf_radar_file(
+def download_hub_file(
     repo: str,
     file_path_in_repo: str,
     models_dir: Path,
@@ -416,7 +416,7 @@ def download_hf_radar_file(
     progress_cb: Callable[[dict[str, Any]], None] | None = None,
     cancel_event: threading.Event | None = None,
 ) -> dict[str, Any]:
-    """Download any GGUF discovered via Live Radar, auto-fetching official HF LFS SHA-256 + verify_gguf.py gate."""
+    """Download any GGUF from a Hugging Face repo, auto-fetching official HF LFS SHA-256 + verify_gguf.py gate."""
     emit = progress_cb or (lambda _: None)
     clean_repo = repo.strip().strip("/")
     clean_file = file_path_in_repo.strip().lstrip("/")

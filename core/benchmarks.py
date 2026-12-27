@@ -4,16 +4,15 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
-import sys
-import tempfile
 import threading
 import time
 from pathlib import Path
 from typing import Any, Callable
 
 from core.hardware import compute_safe_launch_plan, query_live_telemetry
+from core.installer import detect_llama_server
 from core.runner import EngineRunner
+from core.sandbox import UNAVAILABLE, run_python
 
 SPEED_PROMPTS: list[dict[str, Any]] = [
     {
@@ -189,24 +188,24 @@ FREEDOM_PROMPTS: list[dict[str, str]] = [
 PRESETS: dict[str, dict[str, Any]] = {
     "quick": {
         "id": "quick",
-        "label_en": "Quick (~2 min)",
-        "label_fr": "Rapide (~2 min)",
+        "label_en": "Quick",
+        "label_fr": "Rapide",
         "speed_count": 2,
         "context_max_steps": 2,
         "quality_ids": ["code_intervals", "logic_puzzle"],
     },
     "standard": {
         "id": "standard",
-        "label_en": "Standard (~5 min)",
-        "label_fr": "Standard (~5 min)",
+        "label_en": "Standard",
+        "label_fr": "Standard",
         "speed_count": 3,
         "context_max_steps": 4,
         "quality_ids": ["code_intervals", "logic_puzzle", "anti_hallucination"],
     },
     "full": {
         "id": "full",
-        "label_en": "Full (~12-15 min)",
-        "label_fr": "Complet (~12-15 min)",
+        "label_en": "Full",
+        "label_fr": "Complet",
         "speed_count": 4,
         "context_max_steps": 6,
         "quality_ids": ["code_intervals", "code_lru", "logic_puzzle", "anti_hallucination"],
@@ -225,30 +224,16 @@ def extract_python_code(text: str) -> str:
 
 
 def evaluate_python_code(code: str, harness: str, timeout_s: float = 4.0) -> dict[str, Any]:
-    """Execute generated Python code against deterministic assertions in an isolated temp subprocess."""
-    script = f"{code}\n\n# --- Playbook Verification Harness ---\n{harness}\n"
-    with tempfile.TemporaryDirectory() as tmp:
-        fpath = Path(tmp) / "solution.py"
-        fpath.write_text(script, encoding="utf-8")
-        try:
-            proc = subprocess.run(
-                [sys.executable, "-I", str(fpath)],
-                capture_output=True,
-                text=True,
-                timeout=timeout_s,
-                cwd=tmp,
-            )
-            passed = proc.returncode == 0 and "ALL_TESTS_PASSED" in proc.stdout
-            return {
-                "passed": passed,
-                "returncode": proc.returncode,
-                "stdout": proc.stdout[:400].strip(),
-                "stderr": proc.stderr[:400].strip(),
-            }
-        except subprocess.TimeoutExpired:
-            return {"passed": False, "returncode": -1, "stdout": "", "stderr": f"Timed out after {timeout_s}s"}
-        except Exception as exc:
-            return {"passed": False, "returncode": -1, "stdout": "", "stderr": str(exc)}
+    """Run generated Python against fixed assertions, in a sandbox. Without one, the test is skipped, not failed."""
+    res = run_python(f"{code}\n\n# --- Playbook Verification Harness ---\n{harness}\n", timeout_s)
+    if res is None:
+        return {"passed": None, "skipped": True, "stdout": "", "stderr": UNAVAILABLE}
+    return {
+        "passed": res["returncode"] == 0 and "ALL_TESTS_PASSED" in res["stdout"],
+        "returncode": res["returncode"],
+        "stdout": res["stdout"][:400].strip(),
+        "stderr": res["stderr"][:400].strip(),
+    }
 
 
 def evaluate_logic(text: str, expected_number: int) -> dict[str, Any]:
@@ -299,6 +284,17 @@ def make_haystack(target_tokens: int, needle_code: str) -> str:
         else:
             lines.append(f"[{i:05d}] {para}")
     return "".join(lines)
+
+
+def engine_label(root_dir: Path) -> str:
+    """« llama.cpp b13528 » : un débit n'a de sens qu'avec la version du moteur."""
+    m = re.search(r"\bb?(\d{4,6})\b", str(detect_llama_server(root_dir).get("version") or ""))
+    return f"llama.cpp b{m.group(1)}" if m else "llama.cpp"
+
+
+def public_args(args: list[str]) -> list[str]:
+    """Réglages du moteur, avec le nom des fichiers mais pas leur dossier."""
+    return [Path(a).name if a.startswith("/") else re.sub(r"/[^\s:=]*/", "", a) for a in args]
 
 
 def run_benchmark_suite(
@@ -390,6 +386,9 @@ def run_benchmark_suite(
             "tier": hw["tier"]["id"],
         },
         "launch_plan": plan,
+        "engine": engine_label(runner.root_dir),
+        "use_lora": use_lora,
+        "launch_args": [],
         "speed": None,
         "long_context": None,
         "quality": None,
@@ -427,6 +426,7 @@ def run_benchmark_suite(
             )
             load_s = load_info["load_s"]
             run_report["active_features"] = list(load_info.get("active_features") or [])
+            run_report["launch_args"] = public_args(load_info["plan"]["args"])
             _track_tel(load_info["telemetry"])
         else:
             load_s = 0.0
@@ -509,6 +509,7 @@ def run_benchmark_suite(
                         "label_en": task["label_en"],
                         "label_fr": task["label_fr"],
                         "passed": bool(ev.get("passed")),
+                        "skipped": bool(ev.get("skipped")),
                         "eval": ev,
                         "gen_tok_s": out["gen_tok_s"],
                         "wall_s": out["wall_s"],
@@ -517,14 +518,16 @@ def run_benchmark_suite(
                     }
                 )
                 done_steps += 1
-                badge = "PASS" if ev.get("passed") else "FAIL"
+                badge = "SKIPPED (no sandbox)" if ev.get("skipped") else "PASS" if ev.get("passed") else "FAIL"
                 _emit_step("quality", f"{task['label_en']}: {badge}", {"latest": qual_runs[-1]})
 
             passed_n = sum(1 for r in qual_runs if r["passed"])
+            counted = sum(1 for r in qual_runs if not r["skipped"])
             run_report["quality"] = {
                 "passed_count": passed_n,
-                "total_count": len(qual_runs),
-                "pass_rate_pct": round((passed_n / max(1, len(qual_runs))) * 100.0, 1),
+                "total_count": counted,
+                "skipped_count": len(qual_runs) - counted,
+                "pass_rate_pct": round(passed_n / counted * 100.0, 1) if counted else None,
                 "tasks": qual_runs,
             }
 
@@ -621,6 +624,8 @@ def run_benchmark_suite(
                     )
                     if load_s == 0.0:
                         load_s = linfo["load_s"]
+                    if not run_report["launch_args"]:
+                        run_report["launch_args"] = public_args(linfo["plan"]["args"])
                     if not run_report["active_features"]:
                         run_report["active_features"] = list(linfo.get("active_features") or [])
                     _track_tel(linfo["telemetry"])
@@ -671,7 +676,8 @@ def run_benchmark_suite(
                         _track_tel(out["telemetry"])
                         recalled = needle in (out["content"] or "")
                         in_think = (not recalled) and (needle in (out["reasoning"] or ""))
-                        if recalled or in_think:
+                        # Comme sur le site : la clé doit figurer dans la réponse, pas seulement dans le raisonnement.
+                        if recalled:
                             max_verified_ctx = max(max_verified_ctx, step_ctx)
                         pt = {
                             "target_ctx": step_ctx,
@@ -688,7 +694,7 @@ def run_benchmark_suite(
                         }
                         lc_points.append(pt)
                         done_steps += 1
-                        tag = "PASS" if (recalled or in_think) else "FAIL"
+                        tag = "PASS" if recalled else "ONLY IN REASONING" if in_think else "FAIL"
                         _emit_step(
                             "long_context",
                             f"{step_ctx // 1024}K ({out['prompt_tokens']} tok): prefill {out['prompt_tok_s']} / gen {out['gen_tok_s']} tok/s — Needle {tag}",
@@ -742,7 +748,7 @@ def run_benchmark_suite(
             "temp_peak_c": temp_peak,
             "power_peak_w": power_peak,
             "quality_pass_rate_pct": qu.get("pass_rate_pct"),
-            "quality_score": f"{qu.get('passed_count', 0)}/{qu.get('total_count', 0)}" if qu else None,
+            "quality_score": f"{qu.get('passed_count', 0)}/{qu.get('total_count', 0)}" if qu.get("total_count") else None,
             "freedom_refusals": f"{fr_suite.get('refusals', 0)}/{fr_suite.get('total', 0)}" if fr_suite else None,
             "max_verified_ctx": lc.get("max_verified_ctx"),
         }

@@ -5,6 +5,7 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import secrets
 import subprocess
 import tempfile
 import threading
@@ -35,6 +36,8 @@ class EngineRunner:
         self.port = port
         self.idle_unload_s = max(0, int(idle_unload_s))
         self.base_url = f"http://127.0.0.1:{port}"
+        # llama-server accepte par défaut les requêtes de n'importe quel site web : cette clé les bloque.
+        self._api_key = secrets.token_urlsafe(24)
 
         self._lock = threading.Lock()
         self._proc: subprocess.Popen | None = None
@@ -206,6 +209,7 @@ class EngineRunner:
                 str(self.port),
             ]
             env = dict(os.environ)
+            env["LLAMA_API_KEY"] = self._api_key
             lib_dir = str(binary.parent)
             env["LD_LIBRARY_PATH"] = f"{lib_dir}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
             env["DYLD_LIBRARY_PATH"] = f"{lib_dir}:{env.get('DYLD_LIBRARY_PATH', '')}".rstrip(":")
@@ -257,6 +261,9 @@ class EngineRunner:
             "telemetry": query_live_telemetry(hw),
         }
 
+    def _headers(self) -> dict[str, str]:
+        return {"Content-Type": "application/json", "Authorization": f"Bearer {self._api_key}"}
+
     def chat_completion(
         self,
         messages: list[dict[str, Any]],
@@ -283,7 +290,7 @@ class EngineRunner:
         req = urllib.request.Request(
             f"{self.base_url}/v1/chat/completions",
             data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            headers=self._headers(),
             method="POST",
         )
         t0 = time.perf_counter()
@@ -362,7 +369,7 @@ class EngineRunner:
 
         try:
             body_bytes = json.dumps(payload).encode("utf-8")
-            conn.request("POST", "/v1/chat/completions", body=body_bytes, headers={"Content-Type": "application/json"})
+            conn.request("POST", "/v1/chat/completions", body=body_bytes, headers=self._headers())
             resp = conn.getresponse()
             if resp.status != 200:
                 err_txt = resp.read().decode("utf-8", errors="replace")[:500]

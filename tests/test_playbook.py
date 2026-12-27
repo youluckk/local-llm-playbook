@@ -28,7 +28,6 @@ from core.benchmarks import (
     make_haystack,
 )
 from core.catalog import (
-    FEATURE_GLOSSARY,
     VERIFIED_CATALOG,
     add_extra_model_dir,
     list_models_for_hardware,
@@ -37,8 +36,9 @@ from core.catalog import (
 )
 from core.hardware import classify_tier, compute_safe_launch_plan, detect_hardware
 from core.installer import select_llama_release_assets
-from core.radar import get_radar_directory
-from core.reports import compute_verdict, export_html, export_markdown, load_reference_baselines
+from core.content import load_glossary, load_site_measures
+from core.reports import compute_verdict, export_html, export_markdown
+from core import sandbox
 from core.server import create_http_server
 
 
@@ -127,7 +127,8 @@ class TestVerifyGGUF(unittest.TestCase):
 class TestCatalogAndHardware(unittest.TestCase):
     def test_catalog_entries_strictly_verified(self) -> None:
         self.assertGreaterEqual(len(VERIFIED_CATALOG), 8)
-        self.assertGreaterEqual(len(FEATURE_GLOSSARY), 7)
+        glossary = load_glossary()
+        self.assertGreaterEqual(len(glossary), 7)
         ids = set()
         for m in VERIFIED_CATALOG:
             self.assertNotIn(m["id"], ids)
@@ -139,14 +140,11 @@ class TestCatalogAndHardware(unittest.TestCase):
             self.assertTrue(m["description_fr"])
             self.assertTrue(m.get("features"))
             for fk in m["features"]:
-                self.assertIn(fk, FEATURE_GLOSSARY)
+                self.assertIn(fk, glossary)
             if m.get("lora"):
                 self.assertRegex(m["lora"]["sha256"], r"^[0-9a-f]{64}$")
             if m.get("drafter"):
                 self.assertRegex(m["drafter"]["sha256"], r"^[0-9a-f]{64}$")
-        rdir = get_radar_directory()
-        self.assertTrue(any(x["handle"] == "@bebuu_ai" for x in rdir["x_sources"]))
-        self.assertTrue(any(o["id"] == "AtomicChat" for o in rdir["hf_orgs"]))
 
     def test_external_model_folders_linking(self) -> None:
         hw = detect_hardware()
@@ -270,10 +268,12 @@ def merge_intervals(intervals):
 ```"""
         task = next(t for t in QUALITY_TASKS if t["id"] == "code_intervals")
         ev = evaluate_python_code(extract_python_code(good_code), task["harness"])
-        self.assertTrue(ev["passed"], ev)
-
-        bad_ev = evaluate_python_code("def merge_intervals(x): return x", task["harness"])
-        self.assertFalse(bad_ev["passed"])
+        if sandbox.available():
+            self.assertTrue(ev["passed"], ev)
+            bad_ev = evaluate_python_code("def merge_intervals(x): return x", task["harness"])
+            self.assertIs(bad_ev["passed"], False)
+        else:
+            self.assertTrue(ev["skipped"])
 
         self.assertTrue(evaluate_logic("After 7 days it is at 7m, on day 8 it reaches 10m. FINAL_ANSWER: 8", 8)["passed"])
         self.assertFalse(evaluate_logic("FINAL_ANSWER: 10", 8)["passed"])
@@ -286,8 +286,9 @@ def merge_intervals(intervals):
 
     def test_verdict_and_exports(self) -> None:
         hw = detect_hardware()
-        baselines = load_reference_baselines(ROOT / "data")
-        self.assertGreaterEqual(len(baselines), 5)
+        site = load_site_measures()
+        self.assertTrue(site)
+        self.assertTrue(all(b["engine"].startswith("llama.cpp") for b in site))
 
         mock_runs = [
             {
@@ -317,14 +318,13 @@ def merge_intervals(intervals):
         ]
         v = compute_verdict(mock_runs, hw)
         self.assertTrue(v["has_runs"])
-        self.assertEqual(v["winners"]["overall"]["model_id"], "qwen3-4b")
+        self.assertEqual(v["winners"]["fastest"]["model_id"], "qwen3-4b")
 
-        md_en = export_markdown(mock_runs, hw, baselines, lang="en")
-        md_fr = export_markdown(mock_runs, hw, baselines, lang="fr")
-        html_en = export_html(mock_runs, hw, baselines, lang="en")
+        md_en = export_markdown(mock_runs, hw, site, lang="en")
+        md_fr = export_markdown(mock_runs, hw, site, lang="fr")
+        html_en = export_html(mock_runs, hw, site, lang="en")
         self.assertIn("Qwen3 4B", md_en)
-        self.assertIn("Rapport de Benchmark", md_fr)
-        self.assertIn("<svg", html_en)
+        self.assertIn("Modèles mesurés", md_fr)
         self.assertIn("Qwen3 4B", html_en)
 
 
@@ -336,28 +336,33 @@ class TestHTTPServerIntegration(unittest.TestCase):
         t.start()
         try:
             base = f"http://127.0.0.1:{port}"
+
+            def get(path):
+                req = urllib.request.Request(base + path, headers={"Authorization": f"Bearer {st.token}"})
+                return urllib.request.urlopen(req, timeout=5)
+
             for path, must_contain in [
                 ("/", "Local LLM Playbook"),
-                ("/styles.css", "--accent"),
+                ("/styles.css", "--card"),
                 ("/i18n.js", "window.I18N"),
                 ("/app.js", "loadOverview"),
             ]:
-                with urllib.request.urlopen(base + path, timeout=5) as r:
+                with get(path) as r:
                     self.assertEqual(r.status, 200)
                     txt = r.read().decode("utf-8")
                     self.assertIn(must_contain, txt)
 
-            with urllib.request.urlopen(base + "/api/overview", timeout=5) as r:
+            with get("/api/overview") as r:
                 ov = json.loads(r.read().decode("utf-8"))
                 self.assertIn("hardware", ov)
                 self.assertEqual(len(ov["models"]["catalog"]), len(VERIFIED_CATALOG))
 
-            with urllib.request.urlopen(base + "/api/telemetry", timeout=5) as r:
+            with get("/api/telemetry") as r:
                 tel = json.loads(r.read().decode("utf-8"))
                 self.assertIn("telemetry", tel)
 
             for fmt in ("md", "html", "json"):
-                with urllib.request.urlopen(f"{base}/api/export?format={fmt}&lang=fr", timeout=5) as r:
+                with get(f"/api/export?format={fmt}&lang=fr") as r:
                     self.assertEqual(r.status, 200)
                     self.assertGreater(len(r.read()), 50)
         finally:
@@ -392,6 +397,7 @@ class TestHTTPServerIntegration(unittest.TestCase):
                 banner += line
             self.assertIn("SSH mode", banner)
             self.assertIn("SSH tunnel", banner)
+            self.assertRegex(banner, r"http://127\.0\.0\.1:\d+/\?token=[\w-]{32}")
             proc.send_signal(signal.SIGINT)
             rc = proc.wait(timeout=4)
             self.assertEqual(rc, 0)
