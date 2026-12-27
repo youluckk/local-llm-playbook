@@ -19,10 +19,10 @@
   },
   "model": {
     "publisher": {
-      "fr": "Qwen",
-      "en": "Qwen"
+      "fr": "Qwen, compressé par Unsloth",
+      "en": "Qwen, compressed by Unsloth"
     },
-    "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+    "repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
     "params": {
       "fr": "8B dense",
       "en": "8B dense"
@@ -99,11 +99,11 @@
   "headline": "short",
   "refusals": [],
   "lab_id": null,
-  "command": "llama-server -m Qwen3-VL-8B-Instruct-Q6_K.gguf --mmproj Qwen3-VL-8B-mmproj-F16.gguf \\\n  -ngl 99 -c 24576 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024",
+  "command": "llama-server -m Qwen3-VL-8B-Instruct-Q6_K.gguf --mmproj mmproj-F16.gguf \\\n  -ngl 99 -c 24576 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024",
   "sources": [
     {
       "label": "GGUF testé / tested GGUF",
-      "url": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF"
+      "url": "https://huggingface.co/unsloth/Qwen3-VL-8B-Instruct-GGUF"
     }
   ]
 }

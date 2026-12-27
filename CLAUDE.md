@@ -2,29 +2,39 @@
 
 Veille sur l'IA locale : on repère des modèles, moteurs et repos, on les teste sur un vrai PC (RTX 4070 SUPER 12 Go), on publie ce qu'on a mesuré. Le site est le produit. Le labo (dashboard + CLI) sert à refaire les tests.
 
+Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que soit leur type : texte, image, vidéo, voix, 3D, modèles de décision (Jev, Laya). Le lecteur type débute : il doit comprendre les notions, savoir ce que son propre PC peut faire, et pouvoir aller en profondeur s'il le veut. Expliquer chaque terme technique ou le relier au glossaire.
+
 ## Où est quoi
 
 - `content/` : source unique du contenu, lue par le site et par le labo.
   - `tests/<slug>/data.json` + `fr.md` + `en.md` : une fiche de test.
   - `raw/*.json` : sorties brutes des benchmarks, nettoyées. Les fiches pointent dedans.
   - `watch.json` : la veille (`to-test`, `tested`, `dismissed`).
+  - `models.json` : les modèles de la page « Que peut faire mon PC ? », avec leurs fichiers exacts. Le calcul est dans `site/src/lib/fit.ts` ; `tested` est réservé à ce qui a une fiche.
+  - `sources.json` : les sources suivies, lues par `scripts/veille.py`.
   - `glossary.json` : les notions expliquées simplement.
 - `site/` : site Astro statique, FR sur `/`, EN sur `/en/`.
-- `core/`, `web/`, `playbook.py`, `verify_gguf.py` : le labo. Python stdlib et JS sans dépendance, à garder ainsi.
+- `core/`, `web/`, `playbook.py`, `verify_gguf.py` : le labo. Python stdlib et JS sans dépendance, à garder ainsi. Trois vues : Modèles, Essayer, Résultats. Il lit le glossaire et nos mesures dans `content/`. Dans `web/app.js`, jamais de `innerHTML` : le texte d'un modèle passe par `textContent`. Accès par clé (`core/security.py`), code généré isolé (`core/sandbox.py`).
+
+- `docs/` : captures des README. `.github/workflows/` : vérifications à chaque push, mise en ligne manuelle uniquement.
 
 ## Commandes
 
 ```bash
 python3 scripts/check_content.py              # chiffres vs données brutes, données perso, FR/EN
-python3 -m unittest discover tests            # labo
+python3 scripts/check_content.py --write      # régénère aussi le comparatif des README après une nouvelle fiche
+python3 -m unittest discover tests            # labo et veille
+python3 scripts/veille.py --days 7            # nouveautés ; --check pour l'état des sources
 npm --prefix site run dev                     # site en local
-npm --prefix site run check && npm --prefix site run build
+python3 scripts/check_models.py               # tailles vs Hugging Face ; --write pour les mettre à jour
+npm --prefix site run check && npm --prefix site test && npm --prefix site run build
 ./start.sh                                    # labo
+python3 playbook.py publish <run_id> --slug x # mesure du labo -> brouillon de fiche
 ```
 
 ## Règles
 
-1. **Aucun chiffre sans source.** Une mesure porte `source.raw` + `source.path` (pointeur JSON vers `content/raw/`), ou `source.note` si seule une note de labo existe. Ne jamais arrondir vers le haut, estimer ou compléter de mémoire.
+1. **Aucun chiffre sans source.** Une mesure porte `source.raw` + `source.paths` (pointeurs JSON vers `content/raw/`), ou `source.note` si seule une note de labo existe. Ne jamais arrondir vers le haut, estimer ou compléter de mémoire.
 2. **Un débit va toujours avec son moteur, sa config et son contexte.** Deux moteurs donnent deux lignes.
 3. **Regarder le résultat avant d'écrire « réussi ».** Une page ou une scène générée se vérifie avec une capture dans un vrai navigateur. Un validateur sans rendu ne suffit pas : voir `content/tests/one-shot-vs-agent`.
 4. **Aucune donnée personnelle** : IP, chemins `/home/...`, e-mail, nom de machine.

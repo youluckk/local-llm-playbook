@@ -61,6 +61,49 @@ def bilingual(where: str, obj, errors: list[str]) -> None:
             bilingual(f"{where}[{i}]", v, errors)
 
 
+README = {
+    "fr": ("README.fr.md", "<!-- tests:début", "<!-- tests:fin -->", ["Modèle", "Taille", "Vitesse", "Moteur", "Plus long texte relu", "Avis"],
+           {"keep": "On le garde", "niche": "Pour un usage précis", "skip": "On passe"}, ("Go", "jetons/s", "jetons", "ms par tri", "non mesuré", "sans objet")),
+    "en": ("README.md", "<!-- tests:start", "<!-- tests:end -->", ["Model", "Size", "Speed", "Engine", "Longest text recalled", "Our take"],
+           {"keep": "We keep it", "niche": "For a specific use", "skip": "We pass"}, ("GB", "tokens/s", "tokens", "ms per request", "not measured", "not applicable")),
+}
+
+
+def readme_table(lang: str, sheets: list[dict]) -> str:
+    """Comparatif du README, construit depuis les fiches."""
+    _, _, _, cols, verdicts, (gb, tok_s, tok, ms, none, na) = README[lang]
+
+    def n(v: float, d: int = 0) -> str:
+        s = f"{v:,.{d}f}"
+        return s.replace(",", "\u00a0").replace(".", ",") if lang == "fr" else s
+
+    rows = ["| " + " | ".join(cols) + " |", "|---|---:|---:|---|---:|---|"]
+    for d in sorted(sheets, key=lambda d: d["order"]):
+        if d["kind"] != "model" or d.get("draft"):
+            continue
+        h = next(m for m in d["measures"] if m["id"] == d["headline"])
+        longest = max((m.get("prompt_tokens") or 0 for m in d["measures"] if m.get("recalled")), default=0)
+        speed = f"{n(h['gen_tok_s'], 1)} {tok_s}" if h.get("gen_tok_s") else f"{n(h['latency_ms'])} {ms}"
+        rows.append(f"| {d['title'][lang]} | {n(d['model']['size_gib'], 1)} {gb} | {speed} | {h['engine']} | "
+                    f"{n(longest) + ' ' + tok if longest else none if h.get('gen_tok_s') else na} | {verdicts[d['verdict']]} |")
+    return "\n".join(rows)
+
+
+def check_readme(sheets: list[dict], write: bool, errors: list[str]) -> None:
+    for lang, (name, start, end, *_rest) in README.items():
+        path = ROOT / name
+        text = path.read_text(encoding="utf-8")
+        i = text.index("\n", text.index(start)) + 1
+        j = text.index(end)
+        new = text[:i] + readme_table(lang, sheets) + "\n" + text[j:]
+        if new == text:
+            continue
+        if write:
+            path.write_text(new, encoding="utf-8")
+        else:
+            errors.append(f"{name} : comparatif périmé, lancer scripts/check_content.py --write")
+
+
 def scan_private(paths, errors: list[str]) -> None:
     for p in paths:
         if p.suffix not in TEXT or p == Path(__file__).resolve():
@@ -84,6 +127,16 @@ def main() -> int:
             errors.append(f"watch : entrée invalide « {e['title']} »")
         if e["status"] == "tested" and e.get("slug") not in slugs:
             errors.append(f"watch : « {e['title']} » testé mais sans fiche")
+    sources = json.loads((CONTENT / "sources.json").read_text(encoding="utf-8"))["sources"]
+    bilingual("sources", sources, errors)
+    for s in sources:
+        if s["channel"] == "x" and not s.get("proof"):
+            errors.append(f"sources : compte X sans preuve d'identité « {s['name']['fr']} »")
+    models = json.loads((CONTENT / "models.json").read_text(encoding="utf-8"))["models"]
+    bilingual("models", models, errors)
+    errors += [f"models : fiche inconnue « {m['test']} »" for m in models if m.get("test") and m["test"] not in slugs]
+    urls = [s["url"] for s in sources]
+    errors += [f"sources : doublon {u}" for u in sorted({u for u in urls if urls.count(u) > 1})]
     for slug in sorted(slugs):
         d = CONTENT / "tests" / slug
         data = json.loads((d / "data.json").read_text(encoding="utf-8"))
@@ -110,6 +163,9 @@ def main() -> int:
         for g in data.get("gallery", []):
             if not (d / g["image"]).is_file():
                 errors.append(f"{slug} : image absente {g['image']}")
+
+    sheets = [json.loads((CONTENT / "tests" / s / "data.json").read_text(encoding="utf-8")) for s in slugs]
+    check_readme(sheets, "--write" in sys.argv, errors)
 
     skip = {"node_modules", ".astro", ".git", "__pycache__", "results", "models", "bin"}
     scan_private((p for p in ROOT.rglob("*") if p.is_file() and not skip & set(p.relative_to(ROOT).parts)

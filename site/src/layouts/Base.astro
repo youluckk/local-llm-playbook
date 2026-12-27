@@ -10,8 +10,9 @@ const other: Lang = lang === 'fr' ? 'en' : 'fr';
 const full = title ? `${title} | Local LLM Playbook` : 'Local LLM Playbook';
 const url = (p: string) => new URL(p, Astro.site).href;
 const nav: [string, string, boolean][] = [
+  [t.pc, href(lang, 'pc'), page === 'pc'],
   [t.tests, href(lang, 'home', '#tests'), false],
-  [t.watch, href(lang, 'watch'), page === 'watch'],
+  [t.watch, href(lang, 'watch'), page === 'watch' || page === 'sources'],
   [t.learn, href(lang, 'learn'), page === 'learn'],
   [t.method, href(lang, 'method'), page === 'method'],
 ];
@@ -79,6 +80,8 @@ const nav: [string, string, boolean][] = [
   footer { border-top: 1px solid var(--line); color: var(--soft); }
   .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.75rem; }
   @media (max-width: 46rem) {
-    nav { order: 3; width: 100%; justify-content: space-between; gap: 0.75rem; }
+    .bar { gap: 0.2rem 1rem; }
+    .tools { gap: 0.3rem; }
+    nav { order: 3; width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5rem; font-size: 0.95rem; }
   }
 </style>

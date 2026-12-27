@@ -24,6 +24,7 @@ const next = (await watchList()).filter((w) => w.status === 'to-test').slice(0, 
     <div class="wrap">
       <h1>{t.heroTitle}</h1>
       <p class="lede">{t.heroText}</p>
+      <a class="cta" href={href(lang, 'pc')}>{t.pcTitle}</a>
       <Replay lang={lang} tests={replay} />
     </div>
   </section>
@@ -96,7 +97,9 @@ const next = (await watchList()).filter((w) => w.status === 'to-test').slice(0, 
 <style>
   .hero { background: var(--hero); color: #fff; padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) clamp(2.5rem, 2rem + 2vw, 3.5rem); }
   .hero h1 { max-width: 27ch; }
-  .hero .lede { margin-block: 1.1rem 2.75rem; }
+  .hero .lede { margin-block: 1.1rem 1.6rem; }
+  .cta { display: inline-block; margin-bottom: 2.75rem; padding: 0.7rem 1.3rem; border-radius: 4px; background: #fff; color: #14233c; font-weight: 600; text-decoration: none; }
+  .cta:hover { background: #dfe8ff; }
   .intro { margin-bottom: 1.75rem; }
   .use { display: block; font-weight: 400; color: var(--soft); font-size: 0.92rem; }
   .size { width: 34%; }

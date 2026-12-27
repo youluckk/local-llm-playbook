@@ -27,3 +27,9 @@ export async function watchList() {
 export async function glossaryList() {
   return (await getCollection('glossary')).map((g) => tidy(g.data)).sort((a, b) => a.order - b.order);
 }
+export async function sourceList() {
+  return (await getCollection('sources')).map((s) => tidy(s.data)).sort((a, b) => a.order - b.order);
+}
+export async function modelList() {
+  return (await getCollection('models')).map((m) => tidy(m.data)).sort((a, b) => a.order - b.order);
+}

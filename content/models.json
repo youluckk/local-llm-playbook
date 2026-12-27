@@ -1,0 +1,489 @@
+{
+  "checked": "2026-12-27",
+  "models": [
+    {
+      "id": "qwen3.5-2b",
+      "use": "chat",
+      "name": "Qwen3.5 2B",
+      "license": "Apache 2.0",
+      "cpu": true,
+      "why": {
+        "fr": "Le plus léger de la liste, pour un PC modeste. Il se trompe plus souvent que les gros.",
+        "en": "The lightest one here, for a modest PC. It makes more mistakes than larger ones."
+      },
+      "files": [
+        {
+          "repo": "unsloth/Qwen3.5-2B-GGUF",
+          "path": "Qwen3.5-2B-Q4_K_M.gguf",
+          "bytes": 1280835840
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-e2b",
+      "use": "chat",
+      "name": "Gemma 4 E2B",
+      "license": "Apache 2.0",
+      "cpu": true,
+      "why": {
+        "fr": "Un petit modèle de Google prévu pour les ordinateurs portables.",
+        "en": "A small Google model meant for laptops."
+      },
+      "files": [
+        {
+          "repo": "ggml-org/gemma-4-E2B-it-GGUF",
+          "path": "gemma-4-E2B-it-Q4_0.gguf",
+          "bytes": 2841481184
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-e4b",
+      "use": "chat",
+      "name": "Gemma 4 E4B",
+      "license": "Apache 2.0",
+      "why": {
+        "fr": "Le cran au-dessus du E2B, pour questions courantes et résumés.",
+        "en": "One step up from E2B, for everyday questions and summaries."
+      },
+      "files": [
+        {
+          "repo": "unsloth/gemma-4-E4B-it-GGUF",
+          "path": "gemma-4-E4B-it-Q4_K_M.gguf",
+          "bytes": 4977171584
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-12b",
+      "use": "chat",
+      "name": "Gemma 4 12B",
+      "license": "Apache 2.0",
+      "why": {
+        "fr": "Taille moyenne. Google l’a entraîné pour supporter cette compression.",
+        "en": "Medium size. Google trained it to withstand this compression."
+      },
+      "files": [
+        {
+          "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+          "path": "gemma-4-12b-it-qat-q4_0.gguf",
+          "bytes": 6975879296
+        }
+      ]
+    },
+    {
+      "id": "gemma-4-26b",
+      "use": "chat",
+      "name": "Gemma 4 26B",
+      "license": "Apache 2.0",
+      "moe": true,
+      "why": {
+        "fr": "Gros sur le disque, mais n’active qu’une partie de lui-même à chaque mot. Il supporte donc de déborder.",
+        "en": "Large on disk, but only uses part of itself for each word. It therefore copes with spilling over."
+      },
+      "files": [
+        {
+          "repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+          "path": "gemma-4-26B_q4_0-it.gguf",
+          "bytes": 14439363584
+        }
+      ]
+    },
+    {
+      "id": "qwen3.5-9b",
+      "use": "work",
+      "name": "Qwen3.5 9B",
+      "license": "Apache 2.0",
+      "why": {
+        "fr": "Un modèle polyvalent de taille moyenne. Nous ne l’avons pas testé en code.",
+        "en": "A general-purpose medium model. We have not tested it on code."
+      },
+      "files": [
+        {
+          "repo": "unsloth/Qwen3.5-9B-GGUF",
+          "path": "Qwen3.5-9B-Q4_K_M.gguf",
+          "bytes": 5680522464
+        }
+      ]
+    },
+    {
+      "id": "glimmer",
+      "use": "work",
+      "name": "Muse Glimmer 1.5 30B",
+      "license": "Apache 2.0",
+      "test": "muse-glimmer-1-5-30b",
+      "tested": {
+        "vram": 12,
+        "ram": 16
+      },
+      "why": {
+        "fr": "Notre préféré pour créer des pages web. Il tient tout juste dans 12 Go.",
+        "en": "Our favourite for making web pages. It just fits in 12 GB."
+      },
+      "files": [
+        {
+          "repo": "AtomicChat/Muse-Glimmer-1.5-30B-GGUF",
+          "path": "Muse-Glimmer-1.5-30B-IQ3_XXS.gguf",
+          "bytes": 11142406176
+        }
+      ]
+    },
+    {
+      "id": "nemotron",
+      "use": "work",
+      "name": "Nemotron Cascade-3 30B Heretic",
+      "license": "OpenMDW 1.1",
+      "moe": true,
+      "test": "nemotron-cascade-3-heretic",
+      "tested": {
+        "vram": 12,
+        "ram": 32
+      },
+      "why": {
+        "fr": "Notre choix pour coder et lire de très longs documents. Version modifiée pour ne plus refuser.",
+        "en": "Our pick for coding and very long documents. A version modified to stop refusing."
+      },
+      "files": [
+        {
+          "repo": "synthetic0x/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF",
+          "path": "Nemotron-Labs-Cascade-3-30B-A3B-Heretic-IQ4_NL_L.gguf",
+          "bytes": 18898099392
+        }
+      ]
+    },
+    {
+      "id": "qwen4",
+      "use": "work",
+      "name": "Qwen4 35B-A3B",
+      "license": "Apache 2.0",
+      "moe": true,
+      "test": "qwen4-35b-a3b",
+      "tested": {
+        "vram": 12,
+        "ram": 32
+      },
+      "why": {
+        "fr": "Rapide malgré sa taille, à condition d’avoir assez de RAM.",
+        "en": "Fast despite its size, as long as you have enough RAM."
+      },
+      "files": [
+        {
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+          "bytes": 17214963808
+        },
+        {
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+          "bytes": 11520258240
+        }
+      ]
+    },
+    {
+      "id": "qwen3.8-27b",
+      "use": "work",
+      "name": "Qwen3.8 27B",
+      "license": "Apache 2.0",
+      "why": {
+        "fr": "Un modèle qui utilise tous ses paramètres à chaque mot. À réserver aux cartes où il tient en entier.",
+        "en": "A model that uses all its parameters for every word. Best kept for cards where it fits whole."
+      },
+      "files": [
+        {
+          "repo": "unsloth/Qwen3.8-27B-GGUF",
+          "path": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+          "bytes": 16564259744
+        }
+      ]
+    },
+    {
+      "id": "qwen3.5-4b-vision",
+      "use": "see",
+      "name": "Qwen3.5 4B",
+      "license": "Apache 2.0",
+      "why": {
+        "fr": "Un petit modèle qui accepte aussi les images.",
+        "en": "A small model that also accepts images."
+      },
+      "files": [
+        {
+          "repo": "unsloth/Qwen3.5-4B-GGUF",
+          "path": "Qwen3.5-4B-Q4_K_M.gguf",
+          "bytes": 2740937888
+        },
+        {
+          "repo": "unsloth/Qwen3.5-4B-GGUF",
+          "path": "mmproj-F16.gguf",
+          "bytes": 672423616
+        }
+      ]
+    },
+    {
+      "id": "qwen3-vl",
+      "use": "see",
+      "name": "Qwen3-VL 8B",
+      "license": "Apache 2.0",
+      "test": "qwen3-vl-8b",
+      "tested": {
+        "vram": 12,
+        "ram": 16
+      },
+      "why": {
+        "fr": "Lit des captures d’écran, des photos et des documents scannés.",
+        "en": "Reads screenshots, photos and scanned documents."
+      },
+      "files": [
+        {
+          "repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+          "path": "Qwen3-VL-8B-Instruct-Q6_K.gguf",
+          "bytes": 6725901152
+        },
+        {
+          "repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+          "path": "mmproj-F16.gguf",
+          "bytes": 1159030336
+        }
+      ]
+    },
+    {
+      "id": "z-image",
+      "use": "draw",
+      "name": "Z-Image Turbo",
+      "license": "Apache 2.0",
+      "why": {
+        "fr": "Crée une image en 8 étapes environ, donc assez vite. Licence libre.",
+        "en": "Makes an image in about 8 steps, so fairly quickly. Permissive licence."
+      },
+      "files": [
+        {
+          "repo": "unsloth/Z-Image-Turbo-GGUF",
+          "path": "z-image-turbo-Q4_K_M.gguf",
+          "bytes": 3850130496
+        },
+        {
+          "repo": "Comfy-Org/z_image_turbo",
+          "path": "split_files/text_encoders/qwen_3_4b_fp8_mixed.safetensors",
+          "bytes": 5631994051
+        },
+        {
+          "repo": "Comfy-Org/z_image_turbo",
+          "path": "split_files/vae/ae.safetensors",
+          "bytes": 335304388
+        }
+      ]
+    },
+    {
+      "id": "flux-klein",
+      "use": "draw",
+      "name": "FLUX.3 Klein",
+      "license": "Black Forest Labs",
+      "why": {
+        "fr": "Crée et retouche des images. Il faut un compte Hugging Face et accepter la licence.",
+        "en": "Creates and edits images. You need a Hugging Face account and must accept the licence."
+      },
+      "files": [
+        {
+          "repo": "black-forest-labs/flux-3-image-klein-comfy",
+          "path": "diffusion_models/flux3-image-klein-int8-convrot.safetensors",
+          "bytes": 5827874779
+        },
+        {
+          "repo": "black-forest-labs/flux-3-image-klein-comfy",
+          "path": "text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+          "bytes": 4858559240
+        },
+        {
+          "repo": "black-forest-labs/flux-3-image-klein-comfy",
+          "path": "vae/flux2-vae.safetensors",
+          "bytes": 336211292
+        }
+      ]
+    },
+    {
+      "id": "wan-5b",
+      "use": "film",
+      "name": "Wan 2.2 5B",
+      "license": "Apache 2.0",
+      "why": {
+        "fr": "De courtes vidéos à partir d’un texte ou d’une image. Le plus abordable en mémoire.",
+        "en": "Short videos from a text or an image. The most affordable in memory."
+      },
+      "files": [
+        {
+          "repo": "unsloth/Wan2.2-TI2V-5B-GGUF",
+          "path": "Wan2.2-TI2V-5B-Q4_K_M.gguf",
+          "bytes": 3433116000
+        },
+        {
+          "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+          "path": "split_files/text_encoders/umt5_xxl_int8_convrot.safetensors",
+          "bytes": 5690749617
+        },
+        {
+          "repo": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+          "path": "split_files/vae/wan2.2_vae.safetensors",
+          "bytes": 1409400960
+        }
+      ]
+    },
+    {
+      "id": "ltx",
+      "use": "film",
+      "name": "LTX-2.5",
+      "license": "Lightricks",
+      "why": {
+        "fr": "Vidéo avec le son. Nettement plus lourd, ici dans sa version la plus compressée conseillée.",
+        "en": "Video with sound. Much heavier, shown here in its most compressed recommended version."
+      },
+      "files": [
+        {
+          "repo": "unsloth/LTX-2.5-GGUF",
+          "path": "distilled/ltx-2.5-22b-distilled-UD-Q2_K_XL.gguf",
+          "bytes": 9500270976
+        },
+        {
+          "repo": "Lightricks/LTX-2.5",
+          "path": "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+          "bytes": 15372969374
+        },
+        {
+          "repo": "Lightricks/LTX-2.5",
+          "path": "vae/ltx-2.5-video-vae-conv-bf16.safetensors",
+          "bytes": 1452269922
+        },
+        {
+          "repo": "Lightricks/LTX-2.5",
+          "path": "vae/ltx-2.5-audio-vae-bf16.safetensors",
+          "bytes": 364866540
+        }
+      ]
+    },
+    {
+      "id": "cohere-nano",
+      "use": "listen",
+      "name": "Cohere Transcribe 2 Nano",
+      "license": "Apache 2.0",
+      "cpu": true,
+      "why": {
+        "fr": "Transcrit 14 langues, dont le français, avec l’instant de chaque mot.",
+        "en": "Transcribes 14 languages, with the timing of each word."
+      },
+      "files": [
+        {
+          "repo": "CohereLabs/cohere-transcribe-2.0-nano",
+          "path": "model.safetensors",
+          "bytes": 912147414
+        }
+      ]
+    },
+    {
+      "id": "whisper-turbo",
+      "use": "listen",
+      "name": "Whisper large v3 turbo",
+      "license": "MIT",
+      "cpu": true,
+      "why": {
+        "fr": "Le classique d’OpenAI, pris en charge par beaucoup d’applications.",
+        "en": "The OpenAI classic, supported by many apps."
+      },
+      "files": [
+        {
+          "repo": "handy-computer/whisper-large-v3-turbo-gguf",
+          "path": "whisper-large-v3-turbo-Q5_K_M.gguf",
+          "bytes": 619628096
+        }
+      ]
+    },
+    {
+      "id": "kokoro",
+      "use": "speak",
+      "name": "Kokoro 82M",
+      "license": "Apache 2.0",
+      "cpu": true,
+      "why": {
+        "fr": "Minuscule. Une seule voix française, moins aboutie que les voix anglaises.",
+        "en": "Tiny. Strongest in English; some languages have a single voice."
+      },
+      "files": [
+        {
+          "repo": "ggml-org/Kokoro-82M-GGUF",
+          "path": "Kokoro-82M-F32.gguf",
+          "bytes": 61774240
+        },
+        {
+          "repo": "ggml-org/Kokoro-82M-GGUF",
+          "path": "mmproj-Kokoro-82M-F16.gguf",
+          "bytes": 208456512
+        }
+      ]
+    },
+    {
+      "id": "qwen3-tts",
+      "use": "speak",
+      "name": "Qwen3-TTS 1.7B",
+      "license": "Apache 2.0",
+      "cpu": true,
+      "why": {
+        "fr": "Lit un texte à voix haute dans 10 langues, dont le français.",
+        "en": "Reads text aloud in 10 languages."
+      },
+      "files": [
+        {
+          "repo": "Serveurperso/Qwen3-TTS-GGUF",
+          "path": "qwen-talker-1.7b-customvoice-Q8_0.gguf",
+          "bytes": 2042834304
+        },
+        {
+          "repo": "Serveurperso/Qwen3-TTS-GGUF",
+          "path": "qwen-tokenizer-12hz-Q8_0.gguf",
+          "bytes": 291150624
+        }
+      ]
+    },
+    {
+      "id": "laya",
+      "use": "sort",
+      "name": "Laya",
+      "license": "Apache 2.0",
+      "cpu": true,
+      "test": "laya-cpu",
+      "tested": {
+        "vram": 0,
+        "ram": 8
+      },
+      "why": {
+        "fr": "Choisit une réponse dans une liste, par exemple pour trier des messages. Sans carte graphique.",
+        "en": "Picks an answer from a list, for example to sort messages. No graphics card needed."
+      },
+      "files": [
+        {
+          "repo": "ggml-org/Laya-GGUF",
+          "path": "Laya-Q8_0.gguf",
+          "bytes": 449397728
+        }
+      ]
+    },
+    {
+      "id": "sensenova",
+      "use": "sort",
+      "name": "SenseNova Decision 4B",
+      "license": "Apache 2.0",
+      "why": {
+        "fr": "Même principe que Laya, et accepte aussi les images. Conçu surtout pour le chinois et l’anglais.",
+        "en": "Same idea as Laya, and also accepts images. Built mainly for Chinese and English."
+      },
+      "files": [
+        {
+          "repo": "sensenova/SenseNova-Decision-4B-GGUF-Q4",
+          "path": "SenseNova-Decision-4B-Q4_K_M.gguf",
+          "bytes": 2762724576
+        },
+        {
+          "repo": "sensenova/SenseNova-Decision-4B-GGUF-Q4",
+          "path": "mmproj-SenseNova-Decision-4B-F16.gguf",
+          "bytes": 672423328
+        }
+      ]
+    }
+  ]
+}

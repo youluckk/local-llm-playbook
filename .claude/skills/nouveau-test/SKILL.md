@@ -11,4 +11,4 @@ description: Transforme un résultat de benchmark du labo en fiche de test bilin
 4. Écrire `fr.md` puis `en.md`, avec les mêmes sections que les fiches existantes : à quoi il sert, ce qu'on a mesuré, les pièges, les limites du test.
 5. Renseigner `summary` et `verdict` (`keep`, `niche`, `skip`), retirer `"draft": true`.
 6. Passer l'entrée de `content/watch.json` à `tested` avec le `slug`.
-7. `python3 scripts/check_content.py && npm --prefix site run build`, puis regarder la fiche dans les deux langues.
+7. `python3 scripts/check_content.py --write && npm --prefix site run build`, puis regarder la fiche dans les deux langues.

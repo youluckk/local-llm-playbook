@@ -13,11 +13,12 @@ const groups = [['to-test', t.groupTo], ['dismissed', t.groupNo]] as const;
   <div class="wrap page">
     <h1>{t.watch}</h1>
     <p class="lede">{t.watchPage}</p>
+    <p class="more"><a href={href(lang, 'sources')}>{t.sourcesLink}</a></p>
     {groups.map(([status, label]) => (
       <section>
         <h2>{label}</h2>
         <ul>{items.filter((w) => w.status === status).map((w) => (
-          <li><h3><a href={w.url}>{w.title}</a></h3><p class="measure">{w.why[lang]}</p><p class="small soft">{t.kind[w.kind]}. {t.added} {date(lang, w.added)}.</p></li>
+          <li><h3><a href={w.url}>{w.title}</a></h3><p class="measure">{w.why[lang]}</p><p class="small soft">{t.kind[w.kind]}, {t.domain[w.domain]}. {t.added} {date(lang, w.added)}.</p></li>
         ))}</ul>
       </section>
     ))}
@@ -30,6 +31,7 @@ const groups = [['to-test', t.groupTo], ['dismissed', t.groupNo]] as const;
 <style>
   .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 5rem; }
   .lede { margin-top: 1rem; }
+  .more { margin-top: 1rem; }
   section { margin-top: 3rem; }
   ul { list-style: none; padding: 0; margin: 0.5rem 0 0; }
   li { padding-block: 1.1rem; border-bottom: 1px solid var(--line); }

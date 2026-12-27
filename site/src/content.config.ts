@@ -68,8 +68,34 @@ const watch = defineCollection({
   }),
   schema: z.object({
     id: z.string(), order: z.number(), status: z.enum(['to-test', 'tested', 'dismissed']), added: day, title: z.string(),
-    kind: z.enum(['model', 'engine', 'tool', 'paper']), url: z.url(), why: t, slug: z.string().optional(),
+    kind: z.enum(['model', 'engine', 'tool', 'paper']),
+    domain: z.enum(['text', 'image', 'video', 'audio', '3d', 'decision']), url: z.url(), why: t, slug: z.string().optional(),
   }).strict(),
+});
+
+const sources = defineCollection({
+  loader: file('../content/sources.json', {
+    parser: (text) => JSON.parse(text).sources.map((e: { url: string }, order: number) => ({ id: e.url, order, ...e })),
+  }),
+  schema: z.object({
+    id: z.string(), order: z.number(), name: t, url: z.url(), feed: z.url().optional(), why: t,
+    theme: z.enum(['start', 'models', 'engines', 'media', 'decision', 'analysis', 'community']),
+    channel: z.enum(['blog', 'hub', 'leaderboard', 'github', 'x', 'reddit', 'community', 'paper']),
+    origin: z.enum(['official', 'independent', 'community']), level: z.enum(['beginner', 'all', 'advanced']),
+    lang: z.enum(['fr', 'en']), proof: z.url().optional(),
+  }).strict().refine((s) => s.channel !== 'x' || s.proof, 'Un compte X doit avoir une preuve (proof) de son identité'),
+});
+
+const models = defineCollection({
+  loader: file('../content/models.json', {
+    parser: (text) => JSON.parse(text).models.map((m: object, order: number) => ({ order, ...m })),
+  }),
+  schema: z.object({
+    id: z.string(), order: z.number(), use: z.enum(['chat', 'work', 'see', 'draw', 'film', 'listen', 'speak', 'sort']),
+    name: z.string(), license: z.string(), why: t, moe: z.boolean().optional(), cpu: z.boolean().optional(),
+    test: z.string().optional(), tested: z.object({ vram: z.number(), ram: z.number() }).strict().optional(),
+    files: z.array(z.object({ repo: z.string(), path: z.string(), bytes: z.number().int().positive() }).strict()).min(1),
+  }).strict().refine((m) => !m.test === !m.tested, 'test et tested vont ensemble'),
 });
 
 const glossary = defineCollection({
@@ -79,4 +105,4 @@ const glossary = defineCollection({
   schema: z.object({ id: z.string(), order: z.number(), name: t, short: t, explain: t }).strict(),
 });
 
-export const collections = { tests, texts, watch, glossary };
+export const collections = { tests, texts, watch, sources, models, glossary };
