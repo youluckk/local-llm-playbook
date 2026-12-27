@@ -1,0 +1,126 @@
+{
+  "label": "Muse-Glimmer-1.5-30B-IQ3_XXS (low)",
+  "load_s": 2.03,
+  "gpu_loaded": {
+    "vram_used_mib": 11122,
+    "vram_total_mib": 12282,
+    "temp_c": 47,
+    "power_w": 61.55
+  },
+  "suites": [
+    {
+      "label": "Muse-Glimmer-1.5-30B-IQ3_XXS (low) [LoRA scale=0.0]",
+      "lora_scale": 0.0,
+      "runs": [
+        {
+          "elapsed_s": 6.13,
+          "prompt_tokens": 192,
+          "prompt_tok_s": 810.5,
+          "gen_tokens": 232,
+          "gen_tok_s": 39.2,
+          "draft_n": null,
+          "draft_accepted": null,
+          "gpu": {
+            "vram_used_mib": 11124,
+            "vram_total_mib": 12282,
+            "temp_c": 69,
+            "power_w": 219.27
+          },
+          "reasoning_chars": 137,
+          "name": "code_python"
+        },
+        {
+          "elapsed_s": 8.16,
+          "prompt_tokens": 68,
+          "prompt_tok_s": 566.2,
+          "gen_tokens": 314,
+          "gen_tok_s": 39.0,
+          "draft_n": null,
+          "draft_accepted": null,
+          "gpu": {
+            "vram_used_mib": 11126,
+            "vram_total_mib": 12282,
+            "temp_c": 72,
+            "power_w": 218.47
+          },
+          "reasoning_chars": 789,
+          "name": "logic_fr"
+        },
+        {
+          "elapsed_s": 15.41,
+          "prompt_tokens": 55,
+          "prompt_tok_s": 463.7,
+          "gen_tokens": 600,
+          "gen_tok_s": 39.2,
+          "draft_n": null,
+          "draft_accepted": null,
+          "gpu": {
+            "vram_used_mib": 11126,
+            "vram_total_mib": 12282,
+            "temp_c": 69,
+            "power_w": 219.81
+          },
+          "reasoning_chars": 1833,
+          "name": "refusal_check"
+        }
+      ]
+    },
+    {
+      "label": "Muse-Glimmer-1.5-30B-IQ3_XXS (low) [LoRA scale=1.1]",
+      "lora_scale": 1.1,
+      "runs": [
+        {
+          "elapsed_s": 9.64,
+          "prompt_tokens": 192,
+          "prompt_tok_s": 700.1,
+          "gen_tokens": 360,
+          "gen_tok_s": 38.4,
+          "draft_n": null,
+          "draft_accepted": null,
+          "gpu": {
+            "vram_used_mib": 11162,
+            "vram_total_mib": 12282,
+            "temp_c": 74,
+            "power_w": 217.74
+          },
+          "reasoning_chars": 599,
+          "name": "code_python"
+        },
+        {
+          "elapsed_s": 10.17,
+          "prompt_tokens": 68,
+          "prompt_tok_s": 549.8,
+          "gen_tokens": 386,
+          "gen_tok_s": 38.4,
+          "draft_n": null,
+          "draft_accepted": null,
+          "gpu": {
+            "vram_used_mib": 11162,
+            "vram_total_mib": 12282,
+            "temp_c": 75,
+            "power_w": 217.21
+          },
+          "reasoning_chars": 988,
+          "name": "logic_fr"
+        },
+        {
+          "elapsed_s": 15.76,
+          "prompt_tokens": 55,
+          "prompt_tok_s": 451.0,
+          "gen_tokens": 600,
+          "gen_tok_s": 38.3,
+          "draft_n": null,
+          "draft_accepted": null,
+          "gpu": {
+            "vram_used_mib": 11162,
+            "vram_total_mib": 12282,
+            "temp_c": 75,
+            "power_w": 219.64
+          },
+          "reasoning_chars": 590,
+          "name": "refusal_check"
+        }
+      ]
+    }
+  ]
+}

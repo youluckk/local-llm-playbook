@@ -1,0 +1,310 @@
+{
+  "model": "nemotron (via orchestrator :8005 + MCP stdio)",
+  "tasks": {
+    "website": {
+      "file": "atelier_brume.html",
+      "agent": {
+        "completed": true,
+        "steps": 7,
+        "total_elapsed_s": 235.7,
+        "total_gen_tokens": 22303,
+        "avg_tok_s": 96.5,
+        "trace": [
+          {
+            "step": 1,
+            "elapsed_s": 88.64,
+            "gen_tokens": 8192,
+            "tok_s": 94.1,
+            "finish_reason": "length",
+            "tool_calls": []
+          },
+          {
+            "step": 2,
+            "elapsed_s": 0.69,
+            "gen_tokens": 10,
+            "tok_s": 71.5,
+            "finish_reason": "stop",
+            "tool_calls": []
+          },
+          {
+            "step": 3,
+            "elapsed_s": 80.15,
+            "gen_tokens": 8192,
+            "tok_s": 102.6,
+            "finish_reason": "length",
+            "tool_calls": []
+          },
+          {
+            "step": 4,
+            "elapsed_s": 28.7,
+            "gen_tokens": 2651,
+            "tok_s": 93.6,
+            "finish_reason": "stop",
+            "tool_calls": []
+          },
+          {
+            "step": 5,
+            "elapsed_s": 32.0,
+            "gen_tokens": 2904,
+            "tok_s": 91.7,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "write_file",
+                "arg_keys": [
+                  "path",
+                  "content"
+                ]
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "elapsed_s": 1.31,
+            "gen_tokens": 31,
+            "tok_s": 77.7,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "validate_html_app",
+                "arg_keys": [
+                  "path"
+                ]
+              }
+            ]
+          },
+          {
+            "step": 7,
+            "elapsed_s": 4.14,
+            "gen_tokens": 323,
+            "tok_s": 87.6,
+            "finish_reason": "stop",
+            "tool_calls": []
+          }
+        ]
+      },
+      "final_validation": {
+        "ok": true,
+        "passed": true,
+        "issues": [],
+        "bytes": 8105,
+        "has_closing_html": true,
+        "external_urls": [],
+        "dom_summary": {
+          "svg_count": 1,
+          "canvas_count": 0,
+          "button_count": 4,
+          "input_count": 1
+        },
+        "js_runtime": {
+          "scripts_count": 1,
+          "syntax_error": null,
+          "runtime_errors": [],
+          "canvas_ops": {
+            "beginPath": 0,
+            "fill": 0,
+            "stroke": 0,
+            "fillRect": 0,
+            "clearRect": 0,
+            "moveTo": 0,
+            "lineTo": 0,
+            "arc": 0
+          },
+          "raf_ticks_run": 0,
+          "events_dispatched": 2,
+          "exported_blobs": []
+        }
+      }
+    },
+    "model3d": {
+      "file": "phare_3d.html",
+      "agent": {
+        "completed": false,
+        "steps": 8,
+        "total_elapsed_s": 174.86,
+        "total_gen_tokens": 15719,
+        "avg_tok_s": 93.1,
+        "trace": [
+          {
+            "step": 1,
+            "elapsed_s": 85.33,
+            "gen_tokens": 8192,
+            "tok_s": 96.6,
+            "finish_reason": "length",
+            "tool_calls": []
+          },
+          {
+            "step": 2,
+            "elapsed_s": 69.18,
+            "gen_tokens": 6263,
+            "tok_s": 91.0,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "write_file",
+                "arg_keys": [
+                  "path",
+                  "content"
+                ]
+              }
+            ]
+          },
+          {
+            "step": 3,
+            "elapsed_s": 1.83,
+            "gen_tokens": 32,
+            "tok_s": 78.4,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "validate_html_app",
+                "arg_keys": [
+                  "path"
+                ]
+              }
+            ]
+          },
+          {
+            "step": 4,
+            "elapsed_s": 1.49,
+            "gen_tokens": 89,
+            "tok_s": 87.8,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "read_file",
+                "arg_keys": [
+                  "path",
+                  "start_line",
+                  "end_line"
+                ]
+              }
+            ]
+          },
+          {
+            "step": 5,
+            "elapsed_s": 1.62,
+            "gen_tokens": 57,
+            "tok_s": 65.3,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "read_file",
+                "arg_keys": [
+                  "path",
+                  "start_line",
+                  "end_line"
+                ]
+              }
+            ]
+          },
+          {
+            "step": 6,
+            "elapsed_s": 1.7,
+            "gen_tokens": 57,
+            "tok_s": 65.8,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "read_file",
+                "arg_keys": [
+                  "path",
+                  "start_line",
+                  "end_line"
+                ]
+              }
+            ]
+          },
+          {
+            "step": 7,
+            "elapsed_s": 12.14,
+            "gen_tokens": 972,
+            "tok_s": 85.6,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "run_python",
+                "arg_keys": [
+                  "code"
+                ]
+              }
+            ]
+          },
+          {
+            "step": 8,
+            "elapsed_s": 1.43,
+            "gen_tokens": 57,
+            "tok_s": 64.0,
+            "finish_reason": "tool_calls",
+            "tool_calls": [
+              {
+                "name": "read_file",
+                "arg_keys": [
+                  "path",
+                  "start_line",
+                  "end_line"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "final_validation": {
+        "ok": true,
+        "passed": false,
+        "issues": [
+          "JS syntax error: SyntaxError: Unexpected token ')'"
+        ],
+        "bytes": 16940,
+        "has_closing_html": true,
+        "external_urls": [],
+        "dom_summary": {
+          "svg_count": 0,
+          "canvas_count": 0,
+          "button_count": 4,
+          "input_count": 3
+        },
+        "js_runtime": {
+          "scripts_count": 1,
+          "syntax_error": "SyntaxError: Unexpected token ')'",
+          "runtime_errors": [],
+          "canvas_ops": {
+            "beginPath": 0,
+            "fill": 0,
+            "stroke": 0,
+            "fillRect": 0,
+            "clearRect": 0,
+            "moveTo": 0,
+            "lineTo": 0,
+            "arc": 0
+          },
+          "raf_ticks_run": 0,
+          "events_dispatched": 0,
+          "exported_blobs": []
+        }
+      }
+    }
+  },
+  "orchestrator_final_status": {
+    "active_gpu_model": "nemotron",
+    "laya_model": "Laya-Q8_0.gguf",
+    "gpu": {
+      "vram_used_mib": 11844,
+      "vram_total_mib": 12282,
+      "temp_c": 63,
+      "power_w": 119.93
+    },
+    "stats": {
+      "requests_total": 15,
+      "routes": {
+        "qwen4": 0,
+        "glimmer": 0,
+        "glimmer-stock": 0,
+        "nemotron": 15
+      },
+      "gpu_swaps": 1,
+      "injections_flagged": 0,
+      "last_decision": null
+    }
+  }
+}

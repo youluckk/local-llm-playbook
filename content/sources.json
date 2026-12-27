@@ -1,0 +1,724 @@
+{
+  "checked": "2026-12-27",
+  "sources": [
+    {
+      "theme": "start",
+      "name": {
+        "fr": "Exploring Language Models",
+        "en": "Exploring Language Models"
+      },
+      "channel": "blog",
+      "origin": "independent",
+      "level": "beginner",
+      "lang": "en",
+      "url": "https://newsletter.maartengrootendorst.com/",
+      "feed": "https://newsletter.maartengrootendorst.com/feed",
+      "why": {
+        "fr": "Des guides en images par Maarten Grootendorst, pour comprendre une technique sans lire le papier.",
+        "en": "Picture-based guides by Maarten Grootendorst, to understand a technique without reading the paper."
+      }
+    },
+    {
+      "theme": "start",
+      "name": {
+        "fr": "Blog Hugging Face",
+        "en": "Hugging Face Blog"
+      },
+      "channel": "blog",
+      "origin": "official",
+      "level": "beginner",
+      "lang": "en",
+      "url": "https://huggingface.co/blog",
+      "feed": "https://huggingface.co/blog/feed.xml",
+      "why": {
+        "fr": "Annonces et tutoriels du site où sont publiés la plupart des modèles ouverts.",
+        "en": "Announcements and tutorials from the site where most open models are published."
+      }
+    },
+    {
+      "theme": "start",
+      "name": {
+        "fr": "Stable Diffusion Art",
+        "en": "Stable Diffusion Art"
+      },
+      "channel": "blog",
+      "origin": "independent",
+      "level": "beginner",
+      "lang": "en",
+      "url": "https://stable-diffusion-art.com/",
+      "feed": "https://stable-diffusion-art.com/feed/",
+      "why": {
+        "fr": "Des tutoriels pas à pas pour créer des images et des vidéos, y compris avec peu de VRAM.",
+        "en": "Step-by-step tutorials for making images and videos, including with little VRAM."
+      }
+    },
+    {
+      "theme": "start",
+      "name": {
+        "fr": "LinuxFr, étiquette IA",
+        "en": "LinuxFr, AI tag"
+      },
+      "channel": "community",
+      "origin": "community",
+      "level": "beginner",
+      "lang": "fr",
+      "url": "https://linuxfr.org/tags/intelligence_artificielle/public",
+      "feed": "https://linuxfr.org/tags/intelligence_artificielle/public.atom",
+      "why": {
+        "fr": "Des articles et débats en français, par une communauté du logiciel libre. Pas limité à l’IA locale.",
+        "en": "Articles and debates in French, from a free-software community. Not limited to local AI."
+      }
+    },
+    {
+      "theme": "start",
+      "name": {
+        "fr": "Ollama",
+        "en": "Ollama"
+      },
+      "channel": "blog",
+      "origin": "official",
+      "level": "beginner",
+      "lang": "en",
+      "url": "https://ollama.com/blog",
+      "feed": "https://ollama.com/blog/rss.xml",
+      "why": {
+        "fr": "Le blog d’un des outils les plus simples pour lancer un modèle. Publie peu, surtout ses propres nouveautés.",
+        "en": "The blog of one of the simplest tools for running a model. Posts rarely, mostly its own news."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "Tendances Hugging Face",
+        "en": "Hugging Face Trending"
+      },
+      "channel": "hub",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://huggingface.co/models?sort=trending",
+      "why": {
+        "fr": "Les modèles qui montent en ce moment, tous types confondus. Populaire ne veut pas dire bon.",
+        "en": "Models gaining attention right now, of every type. Popular does not mean good."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "Local LLM Leaderboard",
+        "en": "Local LLM Leaderboard"
+      },
+      "channel": "leaderboard",
+      "origin": "independent",
+      "level": "all",
+      "lang": "en",
+      "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard",
+      "why": {
+        "fr": "Compare des fichiers compressés précis, comme ceux qu’on lance chez soi, sur des tâches de code et de terminal. Encore en préversion.",
+        "en": "Compares specific compressed files, like the ones you run at home, on coding and terminal tasks. Still a preview."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "The Kaitchup",
+        "en": "The Kaitchup"
+      },
+      "channel": "blog",
+      "origin": "independent",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://kaitchup.substack.com/",
+      "feed": "https://kaitchup.substack.com/feed",
+      "why": {
+        "fr": "Des comparatifs réguliers de modèles et de compressions pour petit budget.",
+        "en": "Regular comparisons of models and quantizations on a budget."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "Unsloth",
+        "en": "Unsloth"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/UnslothAI",
+      "proof": "https://github.com/unslothai",
+      "why": {
+        "fr": "Publie des versions compressées de nombreux modèles, souvent avec les réglages conseillés.",
+        "en": "Publishes compressed versions of many models, often with recommended settings."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "Mistral AI",
+        "en": "Mistral AI"
+      },
+      "channel": "blog",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://mistral.ai/news",
+      "feed": "https://mistral.ai/rss.xml",
+      "why": {
+        "fr": "Les annonces du laboratoire français. Vérifiez chaque licence, tout n’est pas ouvert.",
+        "en": "Announcements from the French lab. Check each licence, not everything is open."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "Qwen",
+        "en": "Qwen"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/Alibaba_Qwen",
+      "proof": "https://github.com/QwenLM",
+      "why": {
+        "fr": "Compte officiel du laboratoire, pour ses annonces de modèles.",
+        "en": "The lab’s official account, for its model announcements."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "DeepSeek",
+        "en": "DeepSeek"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/deepseek_ai",
+      "proof": "https://www.deepseek.com/",
+      "why": {
+        "fr": "Compte officiel du laboratoire, pour ses annonces de modèles.",
+        "en": "The lab’s official account, for its model announcements."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "Z.ai (GLM)",
+        "en": "Z.ai (GLM)"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/Zai_org",
+      "proof": "https://github.com/zai-org",
+      "why": {
+        "fr": "Compte officiel du laboratoire, pour ses annonces de modèles.",
+        "en": "The lab’s official account, for its model announcements."
+      }
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "Kimi (Moonshot AI)",
+        "en": "Kimi (Moonshot AI)"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/Kimi_Moonshot",
+      "proof": "https://www.moonshot.ai/",
+      "why": {
+        "fr": "Compte officiel du laboratoire, pour ses annonces de modèles.",
+        "en": "The lab’s official account, for its model announcements."
+      }
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "llama.cpp",
+        "en": "llama.cpp"
+      },
+      "channel": "github",
+      "origin": "official",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://github.com/ggml-org/llama.cpp/releases",
+      "feed": "https://github.com/ggml-org/llama.cpp/releases.atom",
+      "why": {
+        "fr": "Le moteur derrière beaucoup d’outils locaux. Plusieurs versions par jour : utile pour savoir quand un modèle est pris en charge.",
+        "en": "The engine behind many local tools. Several builds a day: useful to know when a model is supported."
+      }
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "Failles de llama.cpp",
+        "en": "llama.cpp security advisories"
+      },
+      "channel": "github",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://github.com/ggml-org/llama.cpp/security/advisories",
+      "why": {
+        "fr": "Les alertes de sécurité. Un fichier de modèle piégé peut viser le moteur : gardez-le à jour.",
+        "en": "Security advisories. A booby-trapped model file can target the engine: keep it up to date."
+      }
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "LM Studio",
+        "en": "LM Studio"
+      },
+      "channel": "blog",
+      "origin": "official",
+      "level": "beginner",
+      "lang": "en",
+      "url": "https://lmstudio.ai/blog",
+      "feed": "https://lmstudio.ai/rss.xml",
+      "why": {
+        "fr": "Une application de bureau pour lancer des modèles sans ligne de commande.",
+        "en": "A desktop app for running models without a command line."
+      }
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "KoboldCpp",
+        "en": "KoboldCpp"
+      },
+      "channel": "github",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://github.com/LostRuins/koboldcpp/releases",
+      "feed": "https://github.com/LostRuins/koboldcpp/releases.atom",
+      "why": {
+        "fr": "Un moteur complet en un seul fichier, avec des notes de version lisibles.",
+        "en": "A complete engine in a single file, with readable release notes."
+      }
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "Lemonade",
+        "en": "Lemonade"
+      },
+      "channel": "github",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://github.com/lemonade-sdk/lemonade/releases",
+      "feed": "https://github.com/lemonade-sdk/lemonade/releases.atom",
+      "why": {
+        "fr": "À suivre si vous avez une carte ou un processeur AMD.",
+        "en": "Worth following if you have an AMD card or processor."
+      }
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "OpenVINO",
+        "en": "OpenVINO"
+      },
+      "channel": "github",
+      "origin": "official",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://github.com/openvinotoolkit/openvino/releases",
+      "feed": "https://github.com/openvinotoolkit/openvino/releases.atom",
+      "why": {
+        "fr": "À suivre si vous avez une carte ou un processeur Intel.",
+        "en": "Worth following if you have an Intel card or processor."
+      }
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "vLLM",
+        "en": "vLLM"
+      },
+      "channel": "blog",
+      "origin": "official",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://vllm.ai/blog",
+      "feed": "https://vllm.ai/blog/rss.xml",
+      "why": {
+        "fr": "Un moteur pensé pour les serveurs. Ses articles expliquent bien les nouvelles optimisations.",
+        "en": "An engine built for servers. Its posts explain new optimizations well."
+      }
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "Georgi Gerganov",
+        "en": "Georgi Gerganov"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://x.com/ggerganov",
+      "proof": "https://github.com/ggerganov",
+      "why": {
+        "fr": "Le créateur de llama.cpp.",
+        "en": "The creator of llama.cpp."
+      }
+    },
+    {
+      "theme": "media",
+      "name": {
+        "fr": "ComfyUI",
+        "en": "ComfyUI"
+      },
+      "channel": "blog",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://blog.comfy.org/",
+      "feed": "https://blog.comfy.org/feed",
+      "why": {
+        "fr": "L’outil de référence pour l’image et la vidéo en local. Annonce la prise en charge des nouveaux modèles.",
+        "en": "The reference tool for local images and video. Announces support for new models."
+      }
+    },
+    {
+      "theme": "media",
+      "name": {
+        "fr": "stable-diffusion.cpp",
+        "en": "stable-diffusion.cpp"
+      },
+      "channel": "github",
+      "origin": "official",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://github.com/leejet/stable-diffusion.cpp/releases",
+      "feed": "https://github.com/leejet/stable-diffusion.cpp/releases.atom",
+      "why": {
+        "fr": "L’équivalent de llama.cpp pour l’image : léger, sans Python.",
+        "en": "The llama.cpp of images: light, without Python."
+      }
+    },
+    {
+      "theme": "media",
+      "name": {
+        "fr": "Black Forest Labs",
+        "en": "Black Forest Labs"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/bfl_ai",
+      "proof": "https://bfl.ai/",
+      "why": {
+        "fr": "Le laboratoire des modèles d’image FLUX.",
+        "en": "The lab behind the FLUX image models."
+      }
+    },
+    {
+      "theme": "media",
+      "name": {
+        "fr": "Ostris",
+        "en": "Ostris"
+      },
+      "channel": "x",
+      "origin": "independent",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://x.com/ostrisai",
+      "proof": "https://github.com/ostris",
+      "why": {
+        "fr": "L’auteur d’AI Toolkit, pour entraîner ses propres styles d’image.",
+        "en": "The author of AI Toolkit, for training your own image styles."
+      }
+    },
+    {
+      "theme": "media",
+      "name": {
+        "fr": "Kijai",
+        "en": "Kijai"
+      },
+      "channel": "x",
+      "origin": "independent",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://x.com/kijaidesign",
+      "proof": "https://github.com/kijai",
+      "why": {
+        "fr": "Adapte de nouveaux modèles vidéo à ComfyUI.",
+        "en": "Adapts new video models to ComfyUI."
+      }
+    },
+    {
+      "theme": "media",
+      "name": {
+        "fr": "Open ASR Leaderboard",
+        "en": "Open ASR Leaderboard"
+      },
+      "channel": "leaderboard",
+      "origin": "independent",
+      "level": "all",
+      "lang": "en",
+      "url": "https://huggingface.co/spaces/hf-audio/open_asr_leaderboard",
+      "why": {
+        "fr": "Compare les modèles qui transforment la voix en texte.",
+        "en": "Compares models that turn speech into text."
+      }
+    },
+    {
+      "theme": "media",
+      "name": {
+        "fr": "TTS Arena",
+        "en": "TTS Arena"
+      },
+      "channel": "leaderboard",
+      "origin": "community",
+      "level": "all",
+      "lang": "en",
+      "url": "https://huggingface.co/spaces/TTS-AGI/TTS-Arena-V2",
+      "why": {
+        "fr": "Des voix de synthèse départagées à l’aveugle par les votes du public.",
+        "en": "Synthetic voices ranked by blind public votes."
+      }
+    },
+    {
+      "theme": "decision",
+      "name": {
+        "fr": "System One Models",
+        "en": "System One Models"
+      },
+      "channel": "hub",
+      "origin": "independent",
+      "level": "all",
+      "lang": "en",
+      "url": "https://systemonemodels.org/",
+      "why": {
+        "fr": "Un annuaire des modèles qui choisissent une réponse au lieu d’écrire, comme Jev et Laya, avec exemples et prix.",
+        "en": "A directory of models that pick an answer instead of writing one, such as Jev and Laya, with examples and prices."
+      }
+    },
+    {
+      "theme": "decision",
+      "name": {
+        "fr": "Jev Decision Index",
+        "en": "Jev Decision Index"
+      },
+      "channel": "leaderboard",
+      "origin": "community",
+      "level": "all",
+      "lang": "en",
+      "url": "https://huggingface.co/spaces/multimodalart/jev-decision-index",
+      "why": {
+        "fr": "Un classement communautaire des modèles de décision.",
+        "en": "A community ranking of decision models."
+      }
+    },
+    {
+      "theme": "decision",
+      "name": {
+        "fr": "TypeSafe AI",
+        "en": "TypeSafe AI"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/typesafeai",
+      "proof": "https://typesafe.ai/",
+      "why": {
+        "fr": "L’éditeur de Jev, un modèle payant en ligne. Utile comme point de comparaison pour les alternatives ouvertes.",
+        "en": "The company behind Jev, a paid hosted model. Useful as a baseline for open alternatives."
+      }
+    },
+    {
+      "theme": "decision",
+      "name": {
+        "fr": "arXiv, modèles de décision",
+        "en": "arXiv, decision models"
+      },
+      "channel": "paper",
+      "origin": "community",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://arxiv.org/search/?query=%22typed+decision+model%22&searchtype=all",
+      "feed": "https://export.arxiv.org/api/query?search_query=all:%22typed+decision+model%22&sortBy=submittedDate&max_results=10",
+      "why": {
+        "fr": "Les articles de recherche, y compris ceux qui montrent les limites de ces modèles. Non relus par des pairs.",
+        "en": "Research papers, including those showing the limits of these models. Not peer reviewed."
+      }
+    },
+    {
+      "theme": "analysis",
+      "name": {
+        "fr": "Simon Willison",
+        "en": "Simon Willison"
+      },
+      "channel": "blog",
+      "origin": "independent",
+      "level": "all",
+      "lang": "en",
+      "url": "https://simonwillison.net/tags/local-llms/",
+      "feed": "https://simonwillison.net/tags/local-llms.atom",
+      "why": {
+        "fr": "Un développeur qui essaie les modèles sur son ordinateur et montre ce qu’il obtient.",
+        "en": "A developer who tries models on a laptop and shows the output."
+      }
+    },
+    {
+      "theme": "analysis",
+      "name": {
+        "fr": "Ahead of AI",
+        "en": "Ahead of AI"
+      },
+      "channel": "blog",
+      "origin": "independent",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://magazine.sebastianraschka.com/",
+      "feed": "https://magazine.sebastianraschka.com/feed",
+      "why": {
+        "fr": "Sebastian Raschka explique en détail comment les modèles ouverts sont construits.",
+        "en": "Sebastian Raschka explains in detail how open models are built."
+      }
+    },
+    {
+      "theme": "analysis",
+      "name": {
+        "fr": "Interconnects",
+        "en": "Interconnects"
+      },
+      "channel": "blog",
+      "origin": "independent",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://www.interconnects.ai/",
+      "feed": "https://www.interconnects.ai/feed",
+      "why": {
+        "fr": "Nathan Lambert analyse les modèles ouverts et la politique qui les entoure.",
+        "en": "Nathan Lambert analyses open models and the politics around them."
+      }
+    },
+    {
+      "theme": "analysis",
+      "name": {
+        "fr": "Latent Space",
+        "en": "Latent Space"
+      },
+      "channel": "blog",
+      "origin": "independent",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://www.latent.space/",
+      "feed": "https://www.latent.space/feed",
+      "why": {
+        "fr": "Une veille quasi quotidienne de toute l’IA. Beaucoup de volume, au-delà du local.",
+        "en": "Near-daily coverage of all of AI. High volume, well beyond local models."
+      }
+    },
+    {
+      "theme": "analysis",
+      "name": {
+        "fr": "Daily Papers",
+        "en": "Daily Papers"
+      },
+      "channel": "paper",
+      "origin": "community",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://huggingface.co/papers",
+      "why": {
+        "fr": "Les articles de recherche du jour, triés par les votes.",
+        "en": "The day’s research papers, sorted by votes."
+      }
+    },
+    {
+      "theme": "community",
+      "name": {
+        "fr": "r/LocalLLaMA",
+        "en": "r/LocalLLaMA"
+      },
+      "channel": "reddit",
+      "origin": "community",
+      "level": "all",
+      "lang": "en",
+      "url": "https://www.reddit.com/r/LocalLLaMA/",
+      "why": {
+        "fr": "Retours d’utilisateurs, mesures sur toutes sortes de PC, dépannage. À recouper.",
+        "en": "User reports, measurements on all sorts of PCs, troubleshooting. Cross-check it."
+      }
+    },
+    {
+      "theme": "community",
+      "name": {
+        "fr": "r/StableDiffusion",
+        "en": "r/StableDiffusion"
+      },
+      "channel": "reddit",
+      "origin": "community",
+      "level": "all",
+      "lang": "en",
+      "url": "https://www.reddit.com/r/StableDiffusion/",
+      "why": {
+        "fr": "La même chose pour l’image et la vidéo.",
+        "en": "The same for images and video."
+      }
+    },
+    {
+      "theme": "community",
+      "name": {
+        "fr": "Hacker News",
+        "en": "Hacker News"
+      },
+      "channel": "community",
+      "origin": "community",
+      "level": "all",
+      "lang": "en",
+      "url": "https://hn.algolia.com/?query=llama.cpp&sort=byDate&type=story",
+      "why": {
+        "fr": "Les nouveaux projets, avec des commentaires souvent critiques.",
+        "en": "New projects, with often critical comments."
+      }
+    },
+    {
+      "theme": "community",
+      "name": {
+        "fr": "GitHub Trending",
+        "en": "GitHub Trending"
+      },
+      "channel": "github",
+      "origin": "official",
+      "level": "all",
+      "lang": "en",
+      "url": "https://github.com/trending?since=weekly",
+      "why": {
+        "fr": "Les repos qui gagnent des étoiles cette semaine. Une étoile n’est pas une preuve de qualité.",
+        "en": "Repos gaining stars this week. A star is not proof of quality."
+      }
+    },
+    {
+      "theme": "community",
+      "name": {
+        "fr": "Victor Muštar",
+        "en": "Victor Muštar"
+      },
+      "channel": "x",
+      "origin": "independent",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/victormustar",
+      "proof": "https://huggingface.co/victor",
+      "why": {
+        "fr": "Travaille chez Hugging Face et partage des modèles et démos.",
+        "en": "Works at Hugging Face and shares models and demos."
+      }
+    }
+  ]
+}

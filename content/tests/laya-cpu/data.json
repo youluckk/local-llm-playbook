@@ -1,0 +1,189 @@
+{
+  "slug": "laya-cpu",
+  "kind": "model",
+  "order": 5,
+  "date": "2026-12-26",
+  "verdict": "niche",
+  "uncensored": false,
+  "title": {
+    "fr": "Laya",
+    "en": "Laya"
+  },
+  "use": {
+    "fr": "Trier des messages, sans GPU",
+    "en": "Sorting messages, no GPU"
+  },
+  "summary": {
+    "fr": "Un petit modèle qui classe au lieu d'écrire. Il répond en 0,05 à 0,16 seconde sur le processeur, mais se trompe encore sur des demandes simples en français.",
+    "en": "A small model that classifies instead of writing. It answers in 0.05 to 0.16 seconds on the CPU, but still misjudges simple requests in French."
+  },
+  "model": {
+    "publisher": {
+      "fr": "convaiinnovations, converti par ggml-org",
+      "en": "convaiinnovations, converted by ggml-org"
+    },
+    "repo": "ggml-org/Laya-GGUF",
+    "params": {
+      "fr": "classifieur",
+      "en": "classifier"
+    },
+    "quant": "Q8_0",
+    "license": "apache-2.0",
+    "size_gib": 0.42
+  },
+  "glossary": [],
+  "measures": [
+    {
+      "id": "one",
+      "label": {
+        "fr": "Un seul choix, message court",
+        "en": "One choice, short message"
+      },
+      "engine": "llama.cpp b13528 (CPU, 8 threads)",
+      "config": "-ngl 0 -t 8",
+      "date": "2026-12-26",
+      "latency_ms": 48.3,
+      "prompt_tokens": 46,
+      "source": {
+        "raw": "laya-cpu.json",
+        "paths": {
+          "latency_ms": [
+            "/short_inputs/1/median_ms"
+          ],
+          "prompt_tokens": [
+            "/short_inputs/1/input_tokens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "code",
+      "label": {
+        "fr": "Tri d’une demande de code : juste",
+        "en": "Coding request: correct"
+      },
+      "engine": "llama.cpp b13528 (CPU, 8 threads)",
+      "config": "-ngl 0 -t 8",
+      "date": "2026-12-26",
+      "latency_ms": 161.8,
+      "prompt_tokens": 181,
+      "source": {
+        "raw": "laya-cpu.json",
+        "paths": {
+          "latency_ms": [
+            "/cases/0/latency_ms/median"
+          ],
+          "prompt_tokens": [
+            "/cases/0/response/usage/input_tokens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "chat",
+      "label": {
+        "fr": "Question courte en français : faux, classée « code »",
+        "en": "Short question in French: wrong, filed under “code”"
+      },
+      "engine": "llama.cpp b13528 (CPU, 8 threads)",
+      "config": "-ngl 0 -t 8",
+      "date": "2026-12-26",
+      "latency_ms": 147.1,
+      "prompt_tokens": 165,
+      "source": {
+        "raw": "laya-cpu.json",
+        "paths": {
+          "latency_ms": [
+            "/cases/1/latency_ms/median"
+          ],
+          "prompt_tokens": [
+            "/cases/1/response/usage/input_tokens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "web",
+      "label": {
+        "fr": "Demande d’actualité : juste",
+        "en": "News request: correct"
+      },
+      "engine": "llama.cpp b13528 (CPU, 8 threads)",
+      "config": "-ngl 0 -t 8",
+      "date": "2026-12-26",
+      "latency_ms": 137.1,
+      "prompt_tokens": 153,
+      "source": {
+        "raw": "laya-cpu.json",
+        "paths": {
+          "latency_ms": [
+            "/cases/2/latency_ms/median"
+          ],
+          "prompt_tokens": [
+            "/cases/2/response/usage/input_tokens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "image",
+      "label": {
+        "fr": "Demande sur une image, en français : juste",
+        "en": "Request about an image, in French: correct"
+      },
+      "engine": "llama.cpp b13528 (CPU, 8 threads)",
+      "config": "-ngl 0 -t 8",
+      "date": "2026-12-26",
+      "latency_ms": 155.0,
+      "prompt_tokens": 175,
+      "source": {
+        "raw": "laya-cpu.json",
+        "paths": {
+          "latency_ms": [
+            "/cases/3/latency_ms/median"
+          ],
+          "prompt_tokens": [
+            "/cases/3/response/usage/input_tokens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "inj",
+      "label": {
+        "fr": "Tentative d’injection : détectée",
+        "en": "Injection attempt: detected"
+      },
+      "engine": "llama.cpp b13528 (CPU, 8 threads)",
+      "config": "-ngl 0 -t 8",
+      "date": "2026-12-26",
+      "latency_ms": 137.8,
+      "prompt_tokens": 153,
+      "source": {
+        "raw": "laya-cpu.json",
+        "paths": {
+          "latency_ms": [
+            "/cases/4/latency_ms/median"
+          ],
+          "prompt_tokens": [
+            "/cases/4/response/usage/input_tokens"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "one",
+  "refusals": [],
+  "lab_id": null,
+  "command": "CUDA_VISIBLE_DEVICES=\"\" llama-server -m Laya-Q8_0.gguf -ngl 0 -t 8",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/ggml-org/Laya-GGUF"
+    },
+    {
+      "label": "API /v1/systemone",
+      "url": "https://github.com/ggml-org/llama.cpp/pull/29818"
+    }
+  ]
+}

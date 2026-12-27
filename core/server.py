@@ -17,7 +17,6 @@ from typing import Any, Callable
 from core.benchmarks import PRESETS, run_benchmark_suite
 from core.catalog import (
     CATALOG_BY_ID,
-    FEATURE_GLOSSARY,
     add_extra_model_dir,
     get_model_dirs,
     list_models_for_hardware,
@@ -28,24 +27,20 @@ from core.catalog import (
 from core.hardware import detect_hardware, query_live_telemetry
 from core.installer import (
     detect_llama_server,
-    download_hf_radar_file,
+    download_hub_file,
     download_verified_model,
     install_llama_cpp,
 )
-from core.radar import (
-    fetch_hf_radar,
-    fetch_reddit_localllama,
-    get_radar_directory,
-    inspect_hf_repo_ggufs,
-)
+from core.content import load_glossary, load_site_measures
+from core.hub import clean_repo_id, inspect_hf_repo_ggufs
 from core.reports import (
     compute_verdict,
     export_html,
     export_markdown,
-    load_reference_baselines,
     load_saved_runs,
 )
 from core.runner import EngineRunner
+from core.security import cookie_name, has_token, host_allowed, origin_allowed, same_token, session_token
 
 
 class JobState:
@@ -101,11 +96,12 @@ class PlaybookState:
         llama_port: int = 8091,
         idle_unload_s: int = 600,
         extra_model_dirs: list[Path] | None = None,
+        token: str | None = None,
     ) -> None:
+        self.token = token or session_token()
         self.root_dir = root_dir.resolve()
         self.models_dir = self.root_dir / "models"
         self.results_dir = self.root_dir / "results"
-        self.data_dir = self.root_dir / "data"
         self.web_dir = self.root_dir / "web"
         self.models_dir.mkdir(parents=True, exist_ok=True)
         self.results_dir.mkdir(parents=True, exist_ok=True)
@@ -152,12 +148,59 @@ class PlaybookState:
             ]
 
 
+LOCKED_PAGE = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Local LLM Playbook</title><body style="font:1.1rem/1.5 system-ui;max-width:36rem;margin:4rem auto;padding:0 1.25rem">
+<h1>Accès protégé</h1><p>Ouvrez le lien complet affiché dans le terminal où le labo a été lancé. Il contient une clé, qui change à chaque lancement.</p>
+<div lang="en"><h1>Access protected</h1><p>Open the full link shown in the terminal where the lab was started. It contains a key that changes on every start.</p></div>
+"""
+
+
 def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
     class PlaybookHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
         def log_message(self, fmt: str, *args: Any) -> None:
             pass
+
+        def end_headers(self) -> None:
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            # Aucune ressource extérieure : rien de ce qu'écrit un modèle ne peut appeler un autre site.
+            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
+            self.send_header("Referrer-Policy", "no-referrer")
+            super().end_headers()
+
+        def _authorized(self) -> bool:
+            """À appeler avant toute lecture ou action. Répond elle-même en cas de refus."""
+            parsed = urllib.parse.urlparse(self.path)
+            port = self.server.server_address[1]
+            home = self.command == "GET" and parsed.path == "/"
+            if not host_allowed(self.headers.get("Host")):
+                self._send_json(403, {"error": "Unknown host name. Use the address shown in the terminal."})
+                return False
+            # Un lien ouvert depuis une autre page (messagerie...) peut afficher l'accueil, rien de plus.
+            if not origin_allowed(self.headers) and not (home and self.headers.get("Origin") is None):
+                self._send_json(403, {"error": "Request from another website refused."})
+                return False
+            given = urllib.parse.parse_qs(parsed.query).get("token", [""])[0]
+            if home and same_token(given, state.token):
+                # Le jeton passe dans un cookie, et disparaît de la barre d'adresse et de l'historique.
+                self.send_response(303)
+                self.send_header("Set-Cookie", f"{cookie_name(port)}={state.token}; Path=/; HttpOnly; SameSite=Lax")
+                self.send_header("Location", "/")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Length", "0")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.close_connection = True
+                return False
+            if has_token(self.headers, port, state.token):
+                return True
+            if home:
+                self._send_bytes(401, LOCKED_PAGE.encode("utf-8"), "text/html; charset=utf-8")
+            else:
+                self._send_json(401, {"error": "Access key missing or expired. Open the full link shown in the terminal."})
+            return False
 
         def _send_json(self, code: int, obj: Any) -> None:
             body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -219,6 +262,8 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
             self._send_bytes(200, fpath.read_bytes(), (ctype or "application/octet-stream") + "; charset=utf-8")
 
         def do_GET(self) -> None:
+            if not self._authorized():
+                return
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
             qs = urllib.parse.parse_qs(parsed.query)
@@ -241,8 +286,7 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                             "models": list_models_for_hardware(
                                 state.models_dir, state.hw, root_dir=state.root_dir, extra_dirs=state.extra_model_dirs
                             ),
-                            "features_glossary": FEATURE_GLOSSARY,
-                            "radar_directory": get_radar_directory(),
+                            "glossary": load_glossary(),
                             "presets": list(PRESETS.values()),
                             "runs_count": len(runs),
                             "active_jobs": state.active_jobs_summary(),
@@ -261,14 +305,7 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     )
                     return
 
-                if path == "/api/radar/hf":
-                    org = (qs.get("org") or ["all"])[0]
-                    search = (qs.get("search") or [""])[0]
-                    force = (qs.get("refresh") or ["0"])[0] == "1"
-                    self._send_json(200, fetch_hf_radar(org=org, search=search, force=force))
-                    return
-
-                if path == "/api/radar/inspect":
+                if path == "/api/hub/inspect":
                     repo = (qs.get("repo") or [""])[0].strip()
                     if not repo:
                         self._send_json(400, {"error": "Missing repo parameter"})
@@ -276,21 +313,16 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     self._send_json(200, inspect_hf_repo_ggufs(repo, state.hw))
                     return
 
-                if path == "/api/radar/reddit":
-                    force = (qs.get("refresh") or ["0"])[0] == "1"
-                    self._send_json(200, fetch_reddit_localllama(force=force))
-                    return
-
                 if path == "/api/results":
                     runs = load_saved_runs(state.results_dir)
-                    baselines = load_reference_baselines(state.data_dir)
+                    site = load_site_measures()
                     verdict = compute_verdict(runs, state.hw)
                     self._send_json(
                         200,
                         {
                             "runs": runs,
                             "verdict": verdict,
-                            "baselines": baselines,
+                            "site": site,
                             "hardware": state.hw,
                         },
                     )
@@ -300,13 +332,13 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     fmt = (qs.get("format") or ["md"])[0].lower()
                     lang = (qs.get("lang") or ["en"])[0].lower()
                     runs = load_saved_runs(state.results_dir)
-                    baselines = load_reference_baselines(state.data_dir)
+                    site = load_site_measures()
                     if fmt == "json":
                         bundle = {
                             "hardware": state.hw,
                             "verdict": compute_verdict(runs, state.hw),
                             "runs": runs,
-                            "baselines": baselines,
+                            "site": site,
                         }
                         self._send_bytes(
                             200,
@@ -316,7 +348,7 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                         )
                         return
                     if fmt == "html":
-                        html_doc = export_html(runs, state.hw, baselines, lang=lang)
+                        html_doc = export_html(runs, state.hw, site, lang=lang)
                         self._send_bytes(
                             200,
                             html_doc.encode("utf-8"),
@@ -324,7 +356,7 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                             'attachment; filename="local-llm-playbook-report.html"',
                         )
                         return
-                    md_doc = export_markdown(runs, state.hw, baselines, lang=lang)
+                    md_doc = export_markdown(runs, state.hw, site, lang=lang)
                     self._send_bytes(
                         200,
                         md_doc.encode("utf-8"),
@@ -369,10 +401,14 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                 self._serve_static(path)
             except PermissionError as exc:
                 self._send_json(403, {"error": str(exc)})
+            except ValueError as exc:
+                self._send_json(400, {"error": str(exc)})
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
 
         def do_POST(self) -> None:
+            if not self._authorized():
+                return
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
 
@@ -421,16 +457,18 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                     self._send_json(200, {"job_id": job.id})
                     return
 
-                if path == "/api/radar/import":
+                if path == "/api/hub/import":
                     repo = (body.get("repo") or "").strip()
                     file_path = (body.get("file_path") or "").strip()
+                    if repo:
+                        repo = clean_repo_id(repo)
                     if not repo or not file_path:
                         self._send_json(400, {"error": "Both repo and file_path are required"})
                         return
                     job = state.start_job(
-                        "radar_import",
+                        "hub_import",
                         {"repo": repo, "file_path": file_path},
-                        lambda j: download_hf_radar_file(
+                        lambda j: download_hub_file(
                             repo=repo,
                             file_path_in_repo=file_path,
                             models_dir=state.models_dir,
@@ -662,12 +700,14 @@ def make_handler(state: PlaybookState) -> type[BaseHTTPRequestHandler]:
                 self._send_json(403, {"error": str(exc), "security_block": True})
             except FileNotFoundError as exc:
                 self._send_json(404, {"error": str(exc)})
-            except KeyError as exc:
+            except (KeyError, ValueError) as exc:
                 self._send_json(400, {"error": str(exc)})
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
 
         def do_DELETE(self) -> None:
+            if not self._authorized():
+                return
             parsed = urllib.parse.urlparse(self.path)
             path = parsed.path
             if path.startswith("/api/results/"):
@@ -696,9 +736,10 @@ def create_http_server(
     llama_port: int = 8091,
     idle_unload_s: int = 600,
     extra_model_dirs: list[Path] | None = None,
+    token: str | None = None,
 ) -> tuple[PlaybookHTTPServer, PlaybookState]:
     state = PlaybookState(
-        root_dir, llama_port=llama_port, idle_unload_s=idle_unload_s, extra_model_dirs=extra_model_dirs
+        root_dir, llama_port=llama_port, idle_unload_s=idle_unload_s, extra_model_dirs=extra_model_dirs, token=token
     )
     handler = make_handler(state)
     srv = PlaybookHTTPServer((host, port), handler)

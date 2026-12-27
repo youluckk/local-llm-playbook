@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { href, ui } from '../lib/i18n';
+---
+<Base lang="fr" title={ui.fr.notFound} alternate={href('en', 'home')}>
+  <div class="wrap section stack">
+    <h1>{ui.fr.notFound} <span lang="en">/ {ui.en.notFound}</span></h1>
+    <p><a href={href('fr', 'home')}>{ui.fr.back}</a></p>
+    <p lang="en"><a href={href('en', 'home')}>{ui.en.back}</a></p>
+  </div>
+</Base>

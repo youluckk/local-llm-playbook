@@ -1,0 +1,14 @@
+---
+name: nouveau-test
+description: Transforme un résultat de benchmark du labo en fiche de test bilingue dans content/tests/. À utiliser après un benchmark, ou quand on demande d'écrire ou de publier une fiche.
+---
+
+# Nouvelle fiche de test
+
+1. Si le benchmark n'existe pas encore : `python3 playbook.py bench <modele> --preset quick`. Il occupe le GPU plusieurs minutes, donc prévenir avant.
+2. `python3 playbook.py publish <run_id> --slug <slug>` crée le brouillon : `content/raw/<slug>.json`, `data.json`, `fr.md`, `en.md`.
+3. Lire les réponses du modèle dans `results/<run_id>.json`, pas seulement les scores. Si le modèle a produit une page ou une image, la rendre dans un navigateur et regarder.
+4. Écrire `fr.md` puis `en.md`, avec les mêmes sections que les fiches existantes : à quoi il sert, ce qu'on a mesuré, les pièges, les limites du test.
+5. Renseigner `summary` et `verdict` (`keep`, `niche`, `skip`), retirer `"draft": true`.
+6. Passer l'entrée de `content/watch.json` à `tested` avec le `slug`.
+7. `python3 scripts/check_content.py --write && npm --prefix site run build`, puis regarder la fiche dans les deux langues.

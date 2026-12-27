@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { date, href, testHref, ui, type Lang } from '../lib/i18n';
+import { ICONS, type Use } from '../lib/guide-text';
+import { allTests, watchList } from '../lib/tests';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const items = await watchList();
+const tests = await allTests();
+const icon: Record<string, Use> = { text: 'chat', image: 'draw', video: 'film', audio: 'listen', decision: 'sort', '3d': 'draw' };
+const to = items.filter((w) => w.status === 'to-test'), no = items.filter((w) => w.status === 'dismissed');
+---
+<Base lang={lang} page="watch" title={t.watch} alternate={href(lang === 'fr' ? 'en' : 'fr', 'watch')}>
+  <div class="head"><div class="wrap">
+    <h1>{t.watchHead}</h1>
+    <p class="lede">{t.watchPage}</p>
+    <p class="more"><a href={href(lang, 'sources')}>{t.sourcesLink}</a></p>
+  </div></div>
+  <div class="wrap page">
+    <section>
+      <h2>{t.groupTo} <span>{to.length}</span></h2>
+      <ul class="grid">{to.map((w) => (
+        <li>
+          <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" set:html={ICONS[icon[w.domain]]} />
+          <div><h3><a href={w.url}>{w.title}</a></h3><p class="small soft">{t.kind[w.kind]}, {t.domain[w.domain]}. {date(lang, w.added)}</p><p>{w.why[lang]}</p></div>
+        </li>
+      ))}</ul>
+    </section>
+    <div class="two">
+      <section>
+        <h2>{t.groupDone} <span>{tests.length}</span></h2>
+        <ul class="plain">{tests.map((x) => <li><a href={testHref(lang, x.slug)}>{x.title[lang]}</a><span class="soft">{t.verdict[x.verdict]}</span></li>)}</ul>
+      </section>
+      <section>
+        <h2>{t.groupNo} <span>{no.length}</span></h2>
+        <ul class="plain">{no.map((w) => <li class="why"><a href={w.url}>{w.title}</a><p class="small">{w.why[lang]}</p></li>)}</ul>
+      </section>
+    </div>
+  </div>
+</Base>
+<style>
+  .head { background: var(--hero); color: #fff; padding-block: clamp(2.25rem, 1.5rem + 3vw, 4rem); }
+  .head h1 { font-size: clamp(2.1rem, 1.3rem + 3.4vw, 3.8rem); letter-spacing: -0.03em; }
+  .head .lede { margin-top: 0.9rem; } .more { margin-top: 1.4rem; } .more a { display: inline-block; padding: 0.6rem 1.15rem; border-radius: 7px; background: #fff; color: #14233c; font-weight: 600; text-decoration: none; }
+  .page { padding-block: clamp(2.5rem, 2rem + 2vw, 4rem) 5rem; }
+  h2 span { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9rem; padding-inline: 0.5rem; border-radius: 99px; background: var(--code); font-size: 1rem; vertical-align: 0.15em; margin-left: 0.3rem; letter-spacing: 0; }
+  ul { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
+  .grid li { display: grid; grid-template-columns: auto 1fr; gap: 1rem; background: var(--raised); border-radius: 12px; padding: 1.3rem 1.4rem; }
+  .grid svg { color: var(--card); } .grid h3 a { color: inherit; } .grid p + p { margin-top: 0.5rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 4rem; margin-top: 3.5rem; }
+  .plain li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); } .plain a { font-weight: 600; } .why p { flex-basis: 100%; }
+  @media (max-width: 52rem) { .two { grid-template-columns: 1fr; } }
+</style>

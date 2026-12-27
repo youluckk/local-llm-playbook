@@ -21,3 +21,12 @@ venv/
 *.log
 *.tmp
 .DS_Store
+
+# Site
+site/node_modules/
+site/dist/
+site/.astro/
+
+# Claude Code (réglages personnels)
+.claude/settings.local.json
+.playwright-mcp/

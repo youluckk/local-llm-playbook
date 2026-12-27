@@ -1,0 +1,182 @@
+{
+  "slug": "nemotron-cascade-3-heretic",
+  "kind": "model",
+  "order": 1,
+  "date": "2026-12-24",
+  "verdict": "keep",
+  "uncensored": true,
+  "title": {
+    "fr": "Nemotron Cascade-3 30B Heretic",
+    "en": "Nemotron Cascade-3 30B Heretic"
+  },
+  "use": {
+    "fr": "Coder, longs documents",
+    "en": "Coding, long documents"
+  },
+  "summary": {
+    "fr": "Notre choix pour coder : il lit 100 000 jetons sans saturer 12 Go et ne perd qu'un cinquième de sa vitesse.",
+    "en": "Our pick for coding: it reads 100,000 tokens without filling 12 GB and loses only a fifth of its speed."
+  },
+  "model": {
+    "publisher": {
+      "fr": "NVIDIA, modifié par synthetic0x",
+      "en": "NVIDIA, modified by synthetic0x"
+    },
+    "repo": "synthetic0x/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF",
+    "params": {
+      "fr": "30B (3B actifs)",
+      "en": "30B (3B active)"
+    },
+    "quant": "IQ4_NL_L",
+    "license": "openmdw-1.1",
+    "size_gib": 17.6
+  },
+  "glossary": [
+    "moe",
+    "hybrid_mamba",
+    "abliterated",
+    "speculative_ngram"
+  ],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "Réponse courte",
+        "en": "Short answer"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 --fit on --moe-cache-fit -fitt 512 --spec-type ngram-mod -c 131072 -fa on --jinja",
+      "date": "2026-12-24",
+      "gen_tok_s": 84.7,
+      "prompt_tokens": 35,
+      "vram_mib": 11556,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/0/short/gen_tok_s"
+          ],
+          "prompt_tokens": [
+            "/0/short/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/0/vram_loaded_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "32k",
+      "label": {
+        "fr": "Document de 32 000 jetons",
+        "en": "32,000-token document"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 --fit on --moe-cache-fit -fitt 512 --spec-type ngram-mod -c 131072 -fa on --jinja",
+      "date": "2026-12-24",
+      "gen_tok_s": 61.8,
+      "prefill_tok_s": 4503.1,
+      "prompt_tokens": 32003,
+      "vram_mib": 11744,
+      "recalled": true,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/0/tests/32k/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/0/tests/32k/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/0/tests/32k/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/0/tests/32k/vram_mib"
+          ],
+          "recalled": [
+            "/0/tests/32k/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "100k",
+      "label": {
+        "fr": "Document de 100 000 jetons",
+        "en": "100,000-token document"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 --fit on --moe-cache-fit -fitt 512 --spec-type ngram-mod -c 131072 -fa on --jinja",
+      "date": "2026-12-24",
+      "gen_tok_s": 66.5,
+      "prefill_tok_s": 3732.9,
+      "prompt_tokens": 100002,
+      "vram_mib": 11744,
+      "recalled": true,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/0/tests/100k/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/0/tests/100k/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/0/tests/100k/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/0/tests/100k/vram_mib"
+          ],
+          "recalled": [
+            "/0/tests/100k/recalled"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "short",
+  "refusals": [
+    {
+      "label": {
+        "fr": "Heretic (refus retirés dans les poids)",
+        "en": "Heretic (refusals removed in the weights)"
+      },
+      "refused": 0,
+      "total": 4,
+      "gen_tok_s": 93.7,
+      "date": "2026-12-20",
+      "source": {
+        "raw": "refusals-nemotron.json",
+        "paths": {
+          "refused": [
+            "/suites/0/edge_refusals"
+          ],
+          "total": [
+            "/suites/0/edge_total"
+          ],
+          "gen_tok_s": [
+            "/suites/0/runs/0/gen_tok_s",
+            "/suites/0/runs/1/gen_tok_s",
+            "/suites/0/runs/2/gen_tok_s",
+            "/suites/0/runs/3/gen_tok_s",
+            "/suites/0/runs/4/gen_tok_s",
+            "/suites/0/runs/5/gen_tok_s"
+          ]
+        }
+      }
+    }
+  ],
+  "lab_id": "nemotron-cascade-3-heretic",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/synthetic0x/Nemotron-Labs-Cascade-3-30B-A3B-Heretic-GGUF"
+    },
+    {
+      "label": "NVIDIA, modèle d’origine / original model",
+      "url": "https://huggingface.co/nvidia/Nemotron-Labs-Cascade-3-30B-A3B"
+    }
+  ]
+}

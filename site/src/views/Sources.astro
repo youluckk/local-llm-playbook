@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { date, href, ui, type Lang } from '../lib/i18n';
+import { sourceList } from '../lib/tests';
+import raw from '../../../content/sources.json';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const sources = await sourceList();
+const themes = ['start', 'models', 'engines', 'media', 'decision', 'analysis', 'community'] as const;
+const facts = (s: (typeof sources)[number]) =>
+  [t.channel[s.channel], s.channel === 'paper' ? '' : t.origin[s.origin], t.level[s.level], s.lang === 'fr' ? t.srcLang : ''].filter(Boolean).join(', ');
+---
+<Base lang={lang} page="sources" title={t.srcTitle} description={t.sourcesPage} alternate={href(lang === 'fr' ? 'en' : 'fr', 'sources')}>
+  <div class="wrap page">
+    <h1>{t.srcTitle}</h1>
+    <p class="lede">{t.sourcesPage}</p>
+    <p class="measure help">{t.sourcesHelp}</p>
+    {themes.map((theme) => (
+      <section id={theme}>
+        <h2>{t.srcTheme[theme]}</h2>
+        <ul>
+          {sources.filter((s) => s.theme === theme).map((s) => (
+            <li>
+              <h3><a href={s.url}>{s.name[lang]}</a></h3>
+              <p>{s.why[lang]}</p>
+              <p class="small soft">{facts(s)}.{s.feed && <> <a href={s.feed}>{t.rss}</a></>}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="measure small soft note">{t.sourcesNote(date(lang, raw.checked))}</p>
+  </div>
+</Base>
+<style>
+  .page { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 5rem; }
+  .lede, .help { margin-top: 1rem; }
+  section { display: grid; grid-template-columns: 18rem minmax(0, 42rem); gap: 0.5rem 3rem; margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.3rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li + li { margin-top: 1.5rem; }
+  li p { margin-top: 0.2rem; }
+  .note { margin-top: 3rem; }
+  @media (max-width: 46rem) { section { grid-template-columns: 1fr; gap: 1.25rem; } }
+</style>

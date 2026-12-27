@@ -1,0 +1,20 @@
+---
+import { num, testHref, ui, type Lang } from '../lib/i18n';
+import type { Test } from '../lib/tests';
+interface Props { lang: Lang; tests: Test[]; link?: boolean }
+const { lang, tests, link = false } = Astro.props;
+const t = ui[lang];
+---
+<table class="cards">
+  <thead><tr>{link && <th scope="col">{t.colModel}</th>}<th scope="col">{t.colVersion}</th><th scope="col">{t.colRefused}</th><th scope="col">{t.colSpeed}</th></tr></thead>
+  <tbody>
+    {tests.flatMap((x) => x.refusals.map((r) => (
+      <tr>
+        {link && <th scope="row"><a href={testHref(lang, x.slug)}>{x.title[lang]}</a></th>}
+        <td data-l={t.colVersion}>{r.label[lang]}</td>
+        <td data-l={t.colRefused}>{t.refusedOf(r.refused, r.total)}</td>
+        <td data-l={t.colSpeed} class="n">{num(lang, r.gen_tok_s)} {t.tokS}</td>
+      </tr>
+    )))}
+  </tbody>
+</table>

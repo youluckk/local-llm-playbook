@@ -1,0 +1,81 @@
+/* Le bleu veut toujours dire « sur la carte graphique », l'ambre « hors de la carte ». Rien d'autre n'utilise ces deux couleurs pour coder une donnée. */
+:root {
+  color-scheme: light;
+  --bg: #f2f5f8;
+  --raised: #ffffff;
+  --ink: #14233c;
+  --soft: #50607a;
+  --line: #cdd6e1;
+  --card: #1d4fd7;
+  --spill: #d97f00;
+  --hero: #173fb0;
+  --link: #1d4fd7;
+  --code: #e4eaf1;
+  --btn: #1d4fd7; /* fond bleu sous du texte blanc : 6:1 en clair, 5:1 en sombre */
+  --band: #dfe6f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0f1a2c; --raised: #17253c; --ink: #e6edf7; --soft: #a3b2c8; --line: #2c3d58;
+    --card: #5b8cff; --spill: #d98a1e; --hero: #16357f; --link: #94b4ff; --code: #1c2c46; --btn: #2f62e6; --band: #0a1322;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f1a2c; --raised: #17253c; --ink: #e6edf7; --soft: #a3b2c8; --line: #2c3d58;
+  --card: #5b8cff; --spill: #d98a1e; --hero: #16357f; --link: #94b4ff; --code: #1c2c46; --btn: #2f62e6; --band: #0a1322;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 1.0625rem/1.6 'Archivo Variable', system-ui, sans-serif;
+}
+h1, h2, h3 { font-stretch: 112%; font-weight: 650; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 1.3rem + 2.9vw, 3.4rem); }
+h2 { font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem); }
+h3 { font-size: 1.15rem; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--spill); outline-offset: 3px; border-radius: 2px; }
+img { max-width: 100%; height: auto; display: block; }
+button { font: inherit; color: inherit; cursor: pointer; }
+code, pre { font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 0.9em; }
+code { background: var(--code); padding: 0.1em 0.35em; border-radius: 3px; overflow-wrap: anywhere; }
+pre { margin: 0; padding: 1rem 1.15rem; background: var(--code); border-radius: 4px; overflow-x: auto; line-height: 1.55; }
+pre code { background: none; padding: 0; overflow-wrap: normal; }
+
+.wrap { width: min(100% - 2.5rem, 70rem); margin-inline: auto; }
+.lede { font-size: 1.2rem; line-height: 1.5; max-width: 44rem; }
+.soft { color: var(--soft); }
+.small { font-size: 0.92rem; }
+.measure { max-width: 42rem; }
+.section { padding-block: clamp(3rem, 2rem + 4vw, 5.5rem); }
+.section + .section { padding-top: 0; }
+.stack > * + * { margin-top: 0.9rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--raised); padding: 0.6rem 1rem; z-index: 10; }
+.skip:focus { top: 1rem; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.8rem 1.25rem 0.8rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-weight: 500; color: var(--soft); font-size: 0.92rem; vertical-align: bottom; }
+tbody th { font-weight: 600; }
+tbody th, tbody td { vertical-align: baseline; }
+.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.big { font-size: 1.3rem; font-weight: 650; }
+
+@media (max-width: 46rem) {
+  .cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cards tr { display: block; padding-block: 1.1rem; border-bottom: 1px solid var(--line); }
+  .cards th, .cards td { display: block; border: 0; padding: 0; }
+  .cards td { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.75rem; margin-top: 0.4rem; align-items: baseline; }
+  .cards td::before { content: attr(data-l); color: var(--soft); font-size: 0.92rem; }
+  .cards td.full { display: block; margin-top: 0.7rem; }
+  .cards td.full::before { content: none; }
+  .cards .n { white-space: normal; }
+}

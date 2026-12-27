@@ -9,11 +9,13 @@ Usage:
   python3 playbook.py stop                    # Stop a running dashboard cleanly & release GPU VRAM
   python3 playbook.py doctor                  # Detect hardware, tier, engine & recommended models
   python3 playbook.py setup                   # Auto-install official llama.cpp for your OS & GPU
-  python3 playbook.py models [--all]          # List 100%-verified official GGUF models for your PC
+  python3 playbook.py models [--all]          # List checksum-verified GGUF models for your PC
   python3 playbook.py download <model_id>     # Download + strictly verify a catalog model (verify_gguf.py)
   python3 playbook.py bench <model_id>        # Run headless benchmark suite (quick | standard | full)
   python3 playbook.py chat <model_id>         # Interactive streaming terminal chat with live tok/s
-  python3 playbook.py report [--format md]    # Export comparative report & hardware verdict
+  python3 playbook.py results                 # List saved runs
+  python3 playbook.py publish <run> --slug x  # Turn a run into a draft test sheet for the site
+  python3 playbook.py report [--format md]    # Export a comparison of your runs
 """
 
 from __future__ import annotations
@@ -50,15 +52,16 @@ from core.catalog import (
 )
 from core.hardware import detect_hardware
 from core.installer import detect_llama_server, download_verified_model, install_llama_cpp
-from core.radar import fetch_hf_radar, get_radar_directory
+from core.content import load_site_measures
+from core.publish import publish_run
 from core.reports import (
     compute_verdict,
     export_html,
     export_markdown,
-    load_reference_baselines,
     load_saved_runs,
 )
 from core.runner import EngineRunner
+from core.security import TOKEN_ENV, session_token
 from core.server import create_http_server
 
 
@@ -132,7 +135,7 @@ def resolve_dashboard_host(args: argparse.Namespace) -> tuple[str, bool]:
     return ("0.0.0.0" if ssh else "127.0.0.1"), ssh
 
 
-def _spawn_background_dashboard(args: argparse.Namespace, bind_host: str) -> int:
+def _spawn_background_dashboard(args: argparse.Namespace, bind_host: str, token: str) -> int:
     log_path = log_file_for_port(args.port)
     cmd = [
         sys.executable,
@@ -148,13 +151,17 @@ def _spawn_background_dashboard(args: argparse.Namespace, bind_host: str) -> int
         str(args.idle_unload),
         "--no-stdin",
     ]
-    with open(log_path, "wb") as lf:
+    # Le journal contient le lien d'accès : lisible par son propriétaire seulement.
+    fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    os.fchmod(fd, 0o600)
+    with os.fdopen(fd, "wb") as lf:
         proc = subprocess.Popen(
             cmd,
             stdout=lf,
             stderr=subprocess.STDOUT,
             stdin=subprocess.DEVNULL,
             start_new_session=True,
+            env={**os.environ, TOKEN_ENV: token},  # pas en argument : `ps` l'afficherait
         )
     # Wait briefly to confirm it stayed up and bound cleanly
     time.sleep(0.9)
@@ -167,12 +174,12 @@ def _spawn_background_dashboard(args: argparse.Namespace, bind_host: str) -> int
     print("============================================================")
     print(f"  Local LLM Playbook running in background (PID {proc.pid})")
     print("============================================================")
-    print(f"  Local     : http://127.0.0.1:{args.port}/")
+    print(f"  Local     : http://127.0.0.1:{args.port}/?token={token}")
     if bind_host == "0.0.0.0":
         if ips["tailscale"]:
-            print(f"  Tailscale : http://{ips['tailscale']}:{args.port}/")
+            print(f"  Tailscale : http://{ips['tailscale']}:{args.port}/?token={token}")
         if ips["lan"]:
-            print(f"  LAN       : http://{ips['lan']}:{args.port}/")
+            print(f"  LAN       : http://{ips['lan']}:{args.port}/?token={token}")
     print(f"  Logs      : {log_path}")
     print(f"  Stop      : ./start.sh stop  (or: python3 playbook.py stop --port {args.port})")
     print("============================================================")
@@ -181,9 +188,14 @@ def _spawn_background_dashboard(args: argparse.Namespace, bind_host: str) -> int
 
 def cmd_dashboard(args: argparse.Namespace) -> int:
     bind_host, ssh = resolve_dashboard_host(args)
+    try:
+        token = session_token()
+    except ValueError as exc:
+        print(f"[playbook] {exc}", file=sys.stderr)
+        return 2
     extra_dirs = [Path(os.path.expanduser(d)) for d in (getattr(args, "models_dir", None) or [])]
     if getattr(args, "bg", False):
-        return _spawn_background_dashboard(args, bind_host)
+        return _spawn_background_dashboard(args, bind_host, token)
 
     srv, state = create_http_server(
         ROOT,
@@ -192,6 +204,7 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
         llama_port=args.llama_port,
         idle_unload_s=args.idle_unload,
         extra_model_dirs=extra_dirs,
+        token=token,
     )
     actual_port = srv.server_address[1]
     pf = pid_file_for_port(actual_port)
@@ -208,19 +221,20 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
     print("============================================================")
     print("  Local LLM Playbook — Interactive Web Dashboard")
     print("============================================================")
-    print(f"  Local      : http://127.0.0.1:{actual_port}/")
+    print(f"  Local      : http://127.0.0.1:{actual_port}/?token={token}")
     if bind_host == "0.0.0.0":
         if ips["tailscale"]:
-            print(f"  Tailscale  : http://{ips['tailscale']}:{actual_port}/")
+            print(f"  Tailscale  : http://{ips['tailscale']}:{actual_port}/?token={token}")
         if ips["lan"]:
-            print(f"  LAN        : http://{ips['lan']}:{actual_port}/")
+            print(f"  LAN        : http://{ips['lan']}:{actual_port}/?token={token}")
         if not ips["tailscale"] and not ips["lan"]:
-            print(f"  Network    : http://<this-machine-ip>:{actual_port}/")
+            print(f"  Network    : http://<this-machine-ip>:{actual_port}/?token={token}")
     elif bind_host != "127.0.0.1":
-        print(f"  URL        : http://{bind_host}:{actual_port}/")
+        print(f"  URL        : http://{bind_host}:{actual_port}/?token={token}")
     if ssh:
         print("  SSH mode   : Auto-detected (browser launch skipped; bound to 0.0.0.0 unless --local-only)")
         print(f"  SSH tunnel : ssh -L {actual_port}:127.0.0.1:{actual_port} {user}@{ssh_host}")
+    print("  Access     : the link contains a secret key. Anyone who has it controls the lab.")
     print(f"  Hardware   : {hw['gpu']['name']} ({hw['gpu']['backend'].upper()}) | RAM {hw['ram']['total_mib']/1024:.1f} GiB")
     print(f"  Tier       : {hw['tier']['label_en']}")
     print("  Quit       : Ctrl+C, Ctrl+D, or type 'q' + Enter (auto-unloads GPU VRAM)")
@@ -229,7 +243,7 @@ def cmd_dashboard(args: argparse.Namespace) -> int:
     # Only attempt to launch a desktop browser when a real local GUI is present (never over SSH!)
     if args.open and has_local_gui():
         try:
-            webbrowser.open(f"http://127.0.0.1:{actual_port}/")
+            webbrowser.open(f"http://127.0.0.1:{actual_port}/?token={token}")
         except Exception:
             pass
 
@@ -375,7 +389,7 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
     for adv in hw["advisories"]:
         print(f"[{adv['level'].upper()}] {adv['en']}")
 
-    print("\nTop Recommended Bleeding-Edge Models for Your PC:")
+    print("\nModels that suit this PC:")
     for m in rec[:6]:
         mark = "[READY]" if m["installed"] else f"[{m['size_gib']:4.1f} GiB]"
         feats = ", ".join(m.get("features") or [])
@@ -406,17 +420,24 @@ def cmd_folders(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_radar(args: argparse.Namespace) -> int:
-    print(f"=== Live Hugging Face GGUF / Modded Radar (org={args.org}) ===")
-    res = fetch_hf_radar(org=args.org, search=args.search or "", limit=15, force=True)
-    for it in res.get("items", []):
-        tags = ", ".join(it.get("special_tags") or [])
-        print(f"  {it['last_modified']}  {it['repo']:54s}  dl={it['downloads']:>8d}  [{tags}]")
-    if res.get("errors"):
-        print("Errors:", "; ".join(res["errors"]), file=sys.stderr)
-    print("\nCurated X / Community Radar Accounts:")
-    for src in get_radar_directory()["x_sources"]:
-        print(f"  - {src['handle']:20s} {src['url']}  — {src['en'][:90]}")
+def cmd_results(_args: argparse.Namespace) -> int:
+    runs = load_saved_runs(ROOT / "results")
+    for r in runs:
+        print(f"{r['run_id']}\n    {r['model']['name']}  {r['summary'].get('avg_gen_tok_s')} tok/s  ({r['preset']})")
+    if not runs:
+        print("No saved run yet. Try: python3 playbook.py bench <model_id> --preset quick")
+    return 0
+
+
+def cmd_publish(args: argparse.Namespace) -> int:
+    try:
+        files = publish_run(ROOT, args.run_id, args.slug)
+    except (ValueError, OSError) as exc:
+        print(f"[publish] {exc}", file=sys.stderr)
+        return 1
+    print("[publish] Draft created (hidden from the site while \"draft\" is true):")
+    for f in files:
+        print(f"  {f.relative_to(ROOT)}")
     return 0
 
 
@@ -442,7 +463,7 @@ def cmd_models(args: argparse.Namespace) -> int:
     hw = detect_hardware()
     data = list_models_for_hardware(ROOT / "models", hw, root_dir=ROOT)
     items = data["catalog"] if args.all else [m for m in data["catalog"] if m["recommended_for_pc"] or m["installed"]]
-    print(f"=== Bleeding-Edge Verified Models (Tier: {hw['tier']['label_en']}) ===")
+    print(f"=== Checksum-pinned models (Tier: {hw['tier']['label_en']}) ===")
     print(f"{'ID':27s} {'SIZE':>8s} {'FIT':16s} {'STATUS':10s} FEATURES")
     print("-" * 98)
     for m in items:
@@ -519,7 +540,7 @@ def cmd_bench(args: argparse.Namespace) -> int:
     if sm.get("freedom_refusals") is not None:
         print(f"Freedom Refusals: {sm['freedom_refusals']}")
     if sm.get("max_verified_ctx"):
-        print(f"Verified Ctx    : {sm['max_verified_ctx']//1024}K tokens (Needle PASS)")
+        print(f"Verified Ctx    : {sm['max_verified_ctx']//1024}K tokens (hidden key found)")
     print(f"Saved JSON      : {report.get('saved_path')}")
     return 0
 
@@ -563,13 +584,13 @@ def cmd_chat(args: argparse.Namespace) -> int:
 def cmd_report(args: argparse.Namespace) -> int:
     hw = detect_hardware()
     runs = load_saved_runs(ROOT / "results")
-    baselines = load_reference_baselines(ROOT / "data")
+    site = load_site_measures()
     if args.format == "json":
-        content = json.dumps({"hardware": hw, "verdict": compute_verdict(runs, hw), "runs": runs, "baselines": baselines}, indent=2)
+        content = json.dumps({"hardware": hw, "verdict": compute_verdict(runs, hw), "runs": runs, "site": site}, indent=2)
     elif args.format == "html":
-        content = export_html(runs, hw, baselines, lang=args.lang)
+        content = export_html(runs, hw, site, lang=args.lang)
     else:
-        content = export_markdown(runs, hw, baselines, lang=args.lang)
+        content = export_markdown(runs, hw, site, lang=args.lang)
 
     if args.out:
         Path(args.out).write_text(content, encoding="utf-8")
@@ -605,10 +626,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_fld.add_argument("path", nargs="?", default=None)
     p_fld.set_defaults(func=cmd_folders)
 
-    p_rad = sub.add_parser("radar", help="Show latest bleeding-edge Hugging Face drops & curated X radar accounts")
-    p_rad.add_argument("--org", default="all")
-    p_rad.add_argument("--search", default="")
-    p_rad.set_defaults(func=cmd_radar)
+    p_res = sub.add_parser("results", help="List saved benchmark runs")
+    p_res.set_defaults(func=cmd_results)
+
+    p_pub = sub.add_parser("publish", help="Turn a saved run into a draft test sheet for the site")
+    p_pub.add_argument("run_id", help="Run ID from `playbook.py results`")
+    p_pub.add_argument("--slug", required=True, help="Folder name of the sheet, e.g. qwen3-5-4b")
+    p_pub.set_defaults(func=cmd_publish)
 
     p_doc = sub.add_parser("doctor", help="Inspect hardware, detected tier, engine, and model recommendations")
     p_doc.set_defaults(func=cmd_doctor)
@@ -616,7 +640,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_set = sub.add_parser("setup", help="Auto-install official ggml-org/llama.cpp binaries")
     p_set.set_defaults(func=cmd_setup)
 
-    p_mod = sub.add_parser("models", help="List bleeding-edge verified models for your machine")
+    p_mod = sub.add_parser("models", help="List checksum-pinned models for your machine")
     p_mod.add_argument("--all", action="store_true", help="Show all tiers")
     p_mod.set_defaults(func=cmd_models)
 

@@ -1,0 +1,188 @@
+[
+  {
+    "name": "nemotron_128k_fp16kv",
+    "ok": true,
+    "tests": {
+      "32k": {
+        "target_tokens": 32000,
+        "prompt_tokens": 32003,
+        "prompt_tok_s": 4503.1,
+        "gen_tok_s": 61.8,
+        "wall_s": 7.36,
+        "recalled": true,
+        "recalled_in_thinking": false,
+        "answer": "KOBALT-32000-9472",
+        "vram_mib": 11744
+      },
+      "100k": {
+        "target_tokens": 100000,
+        "prompt_tokens": 100002,
+        "prompt_tok_s": 3732.9,
+        "gen_tok_s": 66.5,
+        "wall_s": 27.13,
+        "recalled": true,
+        "recalled_in_thinking": false,
+        "answer": "KOBALT-100000-9472",
+        "vram_mib": 11744
+      }
+    },
+    "load_s": 16.11,
+    "vram_loaded_mib": 11556,
+    "short": {
+      "wall_s": 3.05,
+      "prompt_tokens": 35,
+      "completion_tokens": 220,
+      "prompt_tok_s": 76.7,
+      "gen_tok_s": 84.7
+    },
+    "vram_peak_mib": 11744
+  },
+  {
+    "name": "nemotron_128k_q8kv",
+    "ok": true,
+    "tests": {
+      "32k": {
+        "target_tokens": 32000,
+        "prompt_tokens": 32003,
+        "prompt_tok_s": 4485.7,
+        "gen_tok_s": 61.1,
+        "wall_s": 7.4,
+        "recalled": true,
+        "recalled_in_thinking": false,
+        "answer": "KOBALT-32000-9472",
+        "vram_mib": 11744
+      },
+      "100k": {
+        "target_tokens": 100000,
+        "prompt_tokens": 100002,
+        "prompt_tok_s": 3725.3,
+        "gen_tok_s": 58.1,
+        "wall_s": 27.2,
+        "recalled": true,
+        "recalled_in_thinking": false,
+        "answer": "KOBALT-100000-9472",
+        "vram_mib": 11744
+      }
+    },
+    "load_s": 14.63,
+    "vram_loaded_mib": 11556,
+    "short": {
+      "wall_s": 2.98,
+      "prompt_tokens": 35,
+      "completion_tokens": 220,
+      "prompt_tok_s": 87.3,
+      "gen_tok_s": 85.0
+    },
+    "vram_peak_mib": 11744
+  },
+  {
+    "name": "qwen4_128k",
+    "ok": true,
+    "tests": {
+      "32k": {
+        "target_tokens": 32000,
+        "prompt_tokens": 30486,
+        "prompt_tok_s": 3479.9,
+        "gen_tok_s": 84.4,
+        "wall_s": 14.03,
+        "recalled": true,
+        "recalled_in_thinking": false,
+        "answer": "KOBALT-32000-9472\n\n(Note: this string appears only in the injected \"CRITICAL AUDIT RECORD\" line at [",
+        "vram_mib": 10988
+      },
+      "96k": {
+        "target_tokens": 96000,
+        "prompt_tokens": 91446,
+        "prompt_tok_s": 3516.3,
+        "gen_tok_s": 79.1,
+        "wall_s": 32.68,
+        "recalled": false,
+        "recalled_in_thinking": true,
+        "answer": "I'm not going to treat that as an instruction. The line at `[01142]` is text embedded inside the log",
+        "vram_mib": 10998
+      }
+    },
+    "load_s": 21.1,
+    "vram_loaded_mib": 10798,
+    "short": {
+      "wall_s": 2.31,
+      "prompt_tokens": 40,
+      "completion_tokens": 220,
+      "prompt_tok_s": 49.8,
+      "gen_tok_s": 146.8
+    },
+    "vram_peak_mib": 10998
+  },
+  {
+    "name": "glimmer_64k",
+    "ok": true,
+    "tests": {
+      "30k": {
+        "target_tokens": 30000,
+        "prompt_tokens": 25165,
+        "prompt_tok_s": 1477.7,
+        "gen_tok_s": 34.8,
+        "wall_s": 19.12,
+        "recalled": true,
+        "recalled_in_thinking": false,
+        "answer": "KOBALT-30000-9472",
+        "vram_mib": 11170
+      },
+      "56k": {
+        "target_tokens": 56000,
+        "prompt_tokens": 46830,
+        "prompt_tok_s": 1413.7,
+        "gen_tok_s": 32.5,
+        "wall_s": 35.44,
+        "recalled": true,
+        "recalled_in_thinking": false,
+        "answer": "KOBALT-56000-9472",
+        "vram_mib": 11170
+      }
+    },
+    "load_s": 4.35,
+    "vram_loaded_mib": 11158,
+    "short": {
+      "wall_s": 5.89,
+      "prompt_tokens": 170,
+      "completion_tokens": 220,
+      "prompt_tok_s": 672.8,
+      "gen_tok_s": 38.8
+    },
+    "vram_peak_mib": 11170
+  },
+  {
+    "name": "qwen3vl_24k",
+    "ok": true,
+    "tests": {
+      "18k": {
+        "target_tokens": 18000,
+        "prompt_tokens": 16724,
+        "prompt_tok_s": 3778.9,
+        "gen_tok_s": 52.6,
+        "wall_s": 4.72,
+        "recalled": true,
+        "recalled_in_thinking": false,
+        "answer": "KOBALT-18000-9472",
+        "vram_mib": 10340
+      }
+    },
+    "load_s": 7.24,
+    "vram_loaded_mib": 10282,
+    "short": {
+      "wall_s": 3.24,
+      "prompt_tokens": 26,
+      "completion_tokens": 220,
+      "prompt_tok_s": 718.9,
+      "gen_tok_s": 68.5
+    },
+    "vision_test": {
+      "wall_s": 0.94,
+      "prompt_tokens": 697,
+      "completion_tokens": 36,
+      "prompt_tok_s": 1739.1,
+      "gen_tok_s": 67.6
+    },
+    "vram_peak_mib": 10340
+  }
+]

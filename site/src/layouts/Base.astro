@@ -1,0 +1,87 @@
+---
+import '@fontsource-variable/archivo/standard.css';
+import '../styles/global.css';
+import { asset, href, REPO, ui, type Lang, type Page } from '../lib/i18n';
+
+interface Props { lang: Lang; title?: string; description?: string; page?: Page; alternate: string }
+const { lang, title, description, page, alternate } = Astro.props;
+const t = ui[lang];
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const full = title ? `${title} | Local LLM Playbook` : 'Local LLM Playbook';
+const url = (p: string) => new URL(p, Astro.site).href;
+const nav: [string, string, boolean][] = [
+  [t.guide, href(lang, 'home'), page === 'home'],
+  [t.learn, href(lang, 'learn'), page === 'learn'],
+  [t.bench, href(lang, 'tests'), page === 'tests'],
+  [t.watch, href(lang, 'watch'), page === 'watch' || page === 'sources'],
+];
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description ?? t.siteDesc} />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description ?? t.siteDesc} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <link rel="canonical" href={url(Astro.url.pathname)} />
+    <link rel="alternate" hreflang={lang} href={url(Astro.url.pathname)} />
+    <link rel="alternate" hreflang={other} href={url(alternate)} />
+    <script is:inline>
+      try { const s = localStorage.getItem('theme'); if (s) document.documentElement.dataset.theme = s; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href={href(lang, 'home')}>Local LLM Playbook</a>
+        <nav aria-label={t.nav}>
+          {nav.map(([label, to, on]) => <a href={to} aria-current={on ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <div class="tools">
+          <a href={alternate} hreflang={other} lang={other}>{t.other}</a>
+          <button type="button" id="theme" aria-label={t.theme} title={t.theme}>
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor" /></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap foot small">
+        <p>{t.footer}</p>
+        <p class="links"><a href={href(lang, 'method')}>{t.method}</a> <a href={href(lang, 'sources')}>{t.srcTitle}</a> <a href={REPO}>GitHub</a></p>
+      </div>
+    </footer>
+    <script>
+      document.getElementById('theme')?.addEventListener('click', () => {
+        const root = document.documentElement;
+        const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = dark ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      });
+    </script>
+  </body>
+</html>
+<style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 2rem; padding-block: 0.9rem; }
+  .brand { font-weight: 700; font-stretch: 112%; color: inherit; text-decoration: none; }
+  nav { display: flex; gap: 1.4rem; }
+  nav a, .tools a { color: inherit; text-decoration: none; padding-block: 0.35rem; }
+  nav a:hover, .tools a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  .tools { margin-left: auto; display: flex; align-items: center; gap: 0.9rem; }
+  .tools button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; background: none; border: 0; border-radius: 4px; }
+  .tools button:hover { background: var(--code); }
+  footer { border-top: 1px solid var(--line); color: var(--soft); }
+  .links { display: flex; gap: 1.5rem; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block: 1.75rem; }
+  @media (max-width: 46rem) {
+    .bar { gap: 0.2rem 1rem; }
+    .tools { gap: 0.3rem; }
+    nav { order: 3; width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5rem; font-size: 0.95rem; }
+  }
+</style>

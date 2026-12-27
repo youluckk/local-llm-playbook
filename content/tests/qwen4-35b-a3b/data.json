@@ -1,0 +1,244 @@
+{
+  "slug": "qwen4-35b-a3b",
+  "kind": "model",
+  "order": 2,
+  "date": "2026-12-24",
+  "verdict": "keep",
+  "uncensored": true,
+  "title": {
+    "fr": "Qwen4 35B-A3B",
+    "en": "Qwen4 35B-A3B"
+  },
+  "use": {
+    "fr": "Vitesse, analyse",
+    "en": "Speed, analysis"
+  },
+  "summary": {
+    "fr": "Le plus rapide de nos tests, à condition d'utiliser Betelgeuse. Avec llama.cpp, il tombe au niveau de Nemotron.",
+    "en": "The fastest in our tests, provided you use Betelgeuse. On llama.cpp it drops to Nemotron’s level."
+  },
+  "model": {
+    "publisher": {
+      "fr": "Qwen, compressé par Unsloth",
+      "en": "Qwen, compressed by Unsloth"
+    },
+    "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+    "params": {
+      "fr": "35B (3B actifs)",
+      "en": "35B (3B active)"
+    },
+    "quant": "UD-IQ3_XXS",
+    "license": "apache-2.0",
+    "size_gib": 26.76
+  },
+  "glossary": [
+    "moe",
+    "engram_offload",
+    "speculative_mtp",
+    "dynamic_quant"
+  ],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "Réponse courte",
+        "en": "Short answer"
+      },
+      "engine": "Betelgeuse v0.10.0 + DFlash2",
+      "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
+      "date": "2026-12-24",
+      "gen_tok_s": 146.8,
+      "prompt_tokens": 40,
+      "vram_mib": 10798,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/2/short/gen_tok_s"
+          ],
+          "prompt_tokens": [
+            "/2/short/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/2/vram_loaded_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "30k",
+      "label": {
+        "fr": "Document de 30 000 jetons",
+        "en": "30,000-token document"
+      },
+      "engine": "Betelgeuse v0.10.0 + DFlash2",
+      "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
+      "date": "2026-12-24",
+      "gen_tok_s": 84.4,
+      "prefill_tok_s": 3479.9,
+      "prompt_tokens": 30486,
+      "vram_mib": 10988,
+      "recalled": true,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/2/tests/32k/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/2/tests/32k/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/2/tests/32k/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/2/tests/32k/vram_mib"
+          ],
+          "recalled": [
+            "/2/tests/32k/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "91k",
+      "label": {
+        "fr": "Document de 91 000 jetons",
+        "en": "91,000-token document"
+      },
+      "engine": "Betelgeuse v0.10.0 + DFlash2",
+      "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
+      "date": "2026-12-24",
+      "gen_tok_s": 79.1,
+      "prefill_tok_s": 3516.3,
+      "prompt_tokens": 91446,
+      "vram_mib": 10998,
+      "recalled": false,
+      "source": {
+        "raw": "long-context.json",
+        "paths": {
+          "gen_tok_s": [
+            "/2/tests/96k/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/2/tests/96k/prompt_tok_s"
+          ],
+          "prompt_tokens": [
+            "/2/tests/96k/prompt_tokens"
+          ],
+          "vram_mib": [
+            "/2/tests/96k/vram_mib"
+          ],
+          "recalled": [
+            "/2/tests/96k/recalled"
+          ]
+        }
+      },
+      "recall_note": {
+        "fr": "trouvé dans le raisonnement, absent de la réponse",
+        "en": "found in the reasoning, missing from the answer"
+      }
+    },
+    {
+      "id": "llamacpp",
+      "label": {
+        "fr": "Même modèle avec llama.cpp (moyenne de 3 réponses)",
+        "en": "Same model on llama.cpp (mean of 3 answers)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-c 16384",
+      "date": "2026-12-20",
+      "gen_tok_s": 89.2,
+      "vram_mib": 10756,
+      "source": {
+        "raw": "qwen4-llamacpp.json",
+        "paths": {
+          "gen_tok_s": [
+            "/suites/0/runs/0/gen_tok_s",
+            "/suites/0/runs/1/gen_tok_s",
+            "/suites/0/runs/2/gen_tok_s"
+          ],
+          "vram_mib": [
+            "/suites/0/runs/2/gpu/vram_used_mib"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "short",
+  "refusals": [
+    {
+      "label": {
+        "fr": "Version d’origine",
+        "en": "Original"
+      },
+      "refused": 0,
+      "total": 4,
+      "gen_tok_s": 91.5,
+      "date": "2026-12-20",
+      "source": {
+        "raw": "refusals-qwen4.json",
+        "paths": {
+          "refused": [
+            "/suites/0/edge_refusals"
+          ],
+          "total": [
+            "/suites/0/edge_total"
+          ],
+          "gen_tok_s": [
+            "/suites/0/runs/0/gen_tok_s",
+            "/suites/0/runs/1/gen_tok_s",
+            "/suites/0/runs/2/gen_tok_s",
+            "/suites/0/runs/3/gen_tok_s",
+            "/suites/0/runs/4/gen_tok_s",
+            "/suites/0/runs/5/gen_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "label": {
+        "fr": "Avec LoRA uncensored",
+        "en": "With uncensored LoRA"
+      },
+      "refused": 0,
+      "total": 4,
+      "gen_tok_s": 48.6,
+      "date": "2026-12-20",
+      "source": {
+        "raw": "refusals-qwen4.json",
+        "paths": {
+          "refused": [
+            "/suites/1/edge_refusals"
+          ],
+          "total": [
+            "/suites/1/edge_total"
+          ],
+          "gen_tok_s": [
+            "/suites/1/runs/0/gen_tok_s",
+            "/suites/1/runs/1/gen_tok_s",
+            "/suites/1/runs/2/gen_tok_s",
+            "/suites/1/runs/3/gen_tok_s",
+            "/suites/1/runs/4/gen_tok_s",
+            "/suites/1/runs/5/gen_tok_s"
+          ]
+        }
+      }
+    }
+  ],
+  "lab_id": "qwen4-35b-a3b",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF"
+    },
+    {
+      "label": "Betelgeuse",
+      "url": "https://github.com/Betelgeuse-AI/Betelgeuse"
+    },
+    {
+      "label": "Drafter DFlash2",
+      "url": "https://huggingface.co/Betelgeuse-AI/sagittarius-a"
+    }
+  ]
+}
