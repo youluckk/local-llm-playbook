@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare les tailles de content/models.json à celles de Hugging Face. --write les met à jour."""
+"""Vérifie content/models.json sur Hugging Face : tailles des fichiers et tags des commandes. --write met les tailles à jour."""
 
 from __future__ import annotations
 
@@ -16,9 +16,18 @@ def sizes(repo: str) -> dict[str, int]:
     return {f["path"]: f["size"] for f in json.loads(get(f"{HF}/api/models/{repo}/tree/main?recursive=true")) if f["type"] == "file"}
 
 
+def tag_ok(repo: str, tag: str) -> bool:
+    """Le tag donné à `llama cli -hf` ou `ollama run` existe-t-il ? Hugging Face le résout à cette adresse."""
+    try:
+        return b"ggufFile" in get(f"{HF}/v2/{repo}/manifests/{tag}", agent="llama-cpp")
+    except OSError:
+        return False
+
+
 def main() -> int:
     data = json.loads(PATH.read_text(encoding="utf-8"))
-    files = [f for m in data["models"] for f in m["files"]]
+    builds = [(m, b) for m in data["models"] for b in m["builds"]]
+    files = [f for _, b in builds for f in b["files"]]
     repos = sorted({f["repo"] for f in files})
     with ThreadPoolExecutor(6) as pool:
         remote = dict(zip(repos, pool.map(sizes, repos)))
@@ -34,9 +43,15 @@ def main() -> int:
             else:
                 errors += 1
                 print(f"TAILLE   {f['repo']}/{f['path']} : {f.get('bytes')} publié, {real} en ligne")
+    tags = sorted({(b["files"][0]["repo"], b["tag"]) for _, b in builds if b.get("tag")})
+    with ThreadPoolExecutor(6) as pool:
+        for (repo, tag), ok in zip(tags, pool.map(lambda x: tag_ok(*x), tags)):
+            if not ok:
+                errors += 1
+                print(f"TAG      {repo}:{tag} introuvable")
     if "--write" in sys.argv:
         PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{len(data['models'])} modèles, {len(files)} fichiers, {errors} erreur(s)")
+    print(f"{len(data['models'])} modèles, {len(files)} fichiers, {len(tags)} commandes, {errors} erreur(s)")
     return 1 if errors else 0
 
 

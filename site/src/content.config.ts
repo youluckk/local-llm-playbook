@@ -93,9 +93,15 @@ const models = defineCollection({
   schema: z.object({
     id: z.string(), order: z.number(), use: z.enum(['chat', 'work', 'see', 'draw', 'film', 'listen', 'speak', 'sort']),
     name: z.string(), license: z.string(), why: t, moe: z.boolean().optional(), cpu: z.boolean().optional(),
-    test: z.string().optional(), tested: z.object({ vram: z.number(), ram: z.number() }).strict().optional(),
-    files: z.array(z.object({ repo: z.string(), path: z.string(), bytes: z.number().int().positive() }).strict()).min(1),
-  }).strict().refine((m) => !m.test === !m.tested, 'test et tested vont ensemble'),
+    advanced: z.boolean().optional(), test: z.string().optional(), template: z.string().optional(),
+    // Du plus complet au plus léger : la page prend le premier qui passe à l'aise.
+    builds: z.array(z.object({
+      files: z.array(z.object({ repo: z.string(), path: z.string(), bytes: z.number().int().positive() }).strict()).min(1),
+      tag: z.string().optional(), default: z.boolean().optional(),
+      tested: z.object({ vram: z.number(), ram: z.number() }).strict().optional(),
+      claimed: z.object({ vram: z.number(), by: z.string(), url: z.url() }).strict().optional(),
+    }).strict()).min(1),
+  }).strict().refine((m) => !m.test === !m.builds.some((b) => b.tested), 'Un modèle « testé » doit avoir une fiche, et inversement'),
 });
 
 const glossary = defineCollection({

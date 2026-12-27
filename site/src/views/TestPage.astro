@@ -5,7 +5,7 @@ import Gauge from '../components/Gauge.astro';
 import Refusals from '../components/Refusals.astro';
 import Shots from '../components/Shots.astro';
 import { date, href, num, solid, typo, REPO, testHref, ui, type Lang } from '../lib/i18n';
-import { glossaryList, onCpu, type Test } from '../lib/tests';
+import { engineName, glossaryList, headline, longest, onCpu, type Test } from '../lib/tests';
 interface Props { lang: Lang; test: Test }
 const { lang, test: x } = Astro.props;
 const t = ui[lang];
@@ -13,6 +13,7 @@ const text = await getEntry('texts', `${x.slug}/${lang}`);
 if (!text) throw new Error(`Texte manquant : ${x.slug}/${lang}`);
 await render(text);
 const html = typo(lang, text.rendered?.html ?? '').replace(/href="test:([\w-]+)"/g, (_, s) => `href="${testHref(lang, s)}"`);
+const h = headline(x);
 const terms = (await glossaryList()).filter((g) => x.glossary.includes(g.id));
 const engines = new Set(x.measures.map((m) => m.engine));
 // Une colonne n'apparaît que si au moins une mesure la remplit.
@@ -40,27 +41,43 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
 <Base lang={lang} title={x.title[lang]} description={x.summary[lang]} alternate={testHref(lang === 'fr' ? 'en' : 'fr', x.slug)}>
   <article class="wrap">
     <header class="top">
+      <p class="back"><a href={href(lang, 'tests')}>{t.allTests}</a></p>
       <h1>{solid(x.title[lang])}</h1>
       <p class="lede">{x.summary[lang]}</p>
-      <p class="soft">{t.verdict[x.verdict]}. {t.tested} <time datetime={x.date}>{date(lang, x.date)}</time>.</p>
     </header>
-
-    {x.model && (
-      <div class="facts">
-        <Gauge lang={lang} size={x.model.size_gib} cpu={onCpu(x)} max={28} verbose />
-        <dl class="small">
-          <div><dt>{t.factPublisher}</dt><dd>{x.model.publisher[lang]}</dd></div>
-          <div><dt>{t.factParams}</dt><dd>{x.model.params[lang]}</dd></div>
-          <div><dt>{t.factQuant}</dt><dd>{x.model.quant}</dd></div>
-          <div><dt>{t.factLicense}</dt><dd>{x.model.license}</dd></div>
-        </dl>
-      </div>
-    )}
+    <div class="key">
+      <p class="take"><span>{t.colVerdict}</span><strong>{t.verdict[x.verdict]}</strong></p>
+      {h?.gen_tok_s && <p><span>{t.colWrite}</span><strong>{num(lang, h.gen_tok_s)}</strong> {t.tokS}</p>}
+      {h?.latency_ms && <p><span>{t.colTime}</span><strong>{num(lang, h.latency_ms)}</strong> ms</p>}
+      {x.model && <p><span>{t.colSize}</span><strong>{num(lang, x.model.size_gib, 1)}</strong> {t.gb}</p>}
+      {longest(x) > 0 && <p><span>{t.colLongest}</span><strong>{num(lang, Math.floor(longest(x) / 1000) * 1000)}</strong> {t.tokens}</p>}
+      <p><span>{t.tested}</span><strong><time datetime={x.date}>{date(lang, x.date)}</time></strong>{h && <> {engineName(h.engine)}</>}</p>
+    </div>
 
     {x.gallery.length > 0 && <section><h2>{t.gallery}</h2><Shots lang={lang} test={x} /></section>}
 
+    <div class="read">
+      <div class="body" set:html={html} />
+      <aside>
+        {terms.length > 0 && <section><h2>{t.notions}</h2><ul class="terms">{terms.map((g) => <li><a href={href(lang, 'learn', `#${g.id}`)}>{g.name[lang]}</a><p class="small">{g.short[lang]}</p></li>)}</ul></section>}
+        {x.sources.length > 0 && <section><h2>{t.sources}</h2><ul class="terms">{x.sources.map((s) => <li><a href={s.url}>{s.label.includes(' / ') ? s.label.split(' / ')[lang === 'fr' ? 0 : 1].replace(/^./, (c) => c.toUpperCase()) : s.label}</a></li>)}</ul></section>}
+      </aside>
+    </div>
+
     <section>
       <h2>{t.measuresTitle}</h2>
+      {x.model && (
+        <div class="facts">
+          <Gauge lang={lang} size={x.model.size_gib} cpu={onCpu(x)} max={28} verbose />
+          <dl class="small">
+            <div><dt>{t.factPublisher}</dt><dd>{x.model.publisher[lang]}</dd></div>
+            <div><dt>{t.factParams}</dt><dd>{x.model.params[lang]}</dd></div>
+            <div><dt>{t.factQuant}</dt><dd>{x.model.quant}</dd></div>
+            <div><dt>{t.factLicense}</dt><dd>{x.model.license}</dd></div>
+          </dl>
+        </div>
+      )}
+
       <table class="cards">
         <thead><tr><th scope="col">{t.colCase}</th>{cols.map(([label]) => <th scope="col">{label}</th>)}</tr></thead>
         <tbody>
@@ -79,8 +96,6 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
 
     {x.refusals.length > 0 && <section><h2>{t.colRefused}</h2><Refusals lang={lang} tests={[x]} /><p class="small soft gap">{t.uncLimit}</p></section>}
 
-    <div class="body measure" set:html={html} />
-
     {(x.lab_id || x.command) && (
       <section class="measure stack"><h2>{t.reproTitle}</h2>
         {x.lab_id && <><p>{t.reproLab}</p><pre><code>python3 playbook.py download {x.lab_id}{'\n'}python3 playbook.py bench {x.lab_id} --preset quick</code></pre><p class="small soft">{t.reproLabNote}</p></>}
@@ -88,15 +103,26 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
       </section>
     )}
 
-    {terms.length > 0 && <section class="measure"><h2>{t.notions}</h2><ul class="terms">{terms.map((g) => <li><a href={href(lang, 'learn', `#${g.id}`)}>{g.name[lang]}</a><p class="small">{g.short[lang]}</p></li>)}</ul></section>}
-    {x.sources.length > 0 && <section class="measure"><h2>{t.sources}</h2><ul>{x.sources.map((s) => <li><a href={s.url}>{s.label.includes(' / ') ? s.label.split(' / ')[lang === 'fr' ? 0 : 1].replace(/^./, (c) => c.toUpperCase()) : s.label}</a></li>)}</ul></section>}
   </article>
 </Base>
 <style>
   article { padding-block: clamp(2rem, 1rem + 4vw, 4rem) 5rem; }
   .top > * + * { margin-top: 1rem; }
+  .key { display: flex; flex-wrap: wrap; margin-top: 2rem; background: var(--raised); border-radius: 14px; overflow: hidden; }
+  .key p { flex: 1 1 auto; padding: 1.2rem 1.5rem; }
+  .key p + p { border-left: 1px solid var(--line); }
+  .key span { display: block; color: var(--soft); font-size: 0.95rem; }
+  .key strong { font-size: 1.45rem; font-stretch: 108%; }
+  .key .take { background: var(--btn); color: #fff; } .key .take span { color: #fff; }
+  @media (max-width: 46rem) { .key p { flex-basis: 50%; } .key .take { flex-basis: 100%; } .key p + p { border-left: 0; border-top: 1px solid var(--line); } }
   .top h1 { max-width: 22ch; }
-  .facts { margin-top: 2rem; }
+  .read { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 1fr); gap: 2rem 4rem; margin-top: 2.5rem; align-items: start; }
+  .read .body > :global(h2:first-child) { margin-top: 0; }
+  aside { display: grid; gap: 1rem; position: sticky; top: 1.5rem; }
+  aside section { margin: 0; background: var(--raised); border-radius: 12px; padding: 1.25rem 1.4rem; }
+  aside h2 { font-size: 1.15rem; margin-bottom: 0.7rem; }
+  @media (max-width: 62rem) { .read { grid-template-columns: 1fr; } aside { position: static; } }
+  .facts { margin-bottom: 1.5rem; }
   dl { display: flex; flex-wrap: wrap; gap: 0.6rem 2.5rem; margin: 1.25rem 0 0; }
   dt { color: var(--soft); }
   dd { margin: 0; font-weight: 600; }

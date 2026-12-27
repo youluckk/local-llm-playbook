@@ -1,119 +1,227 @@
 ---
+import '../styles/guide.css';
 import Base from '../layouts/Base.astro';
-import Gauge from '../components/Gauge.astro';
-import Refusals from '../components/Refusals.astro';
-import Replay from '../components/Replay.astro';
-import Shots from '../components/Shots.astro';
-import { href, num, REPO, solid, testHref, ui, type Lang } from '../lib/i18n';
-import { allTests, headline, longest, onCpu, watchList } from '../lib/tests';
+import { asset, href, num, testHref, ui, type Lang } from '../lib/i18n';
+import { FAMILIES, VRAM_CHOICES } from '../lib/gpus';
+import { current, guide, optionCards, tiles, trays, type Ctx, type Proof, type State } from '../lib/guide';
+import { guideText, USES } from '../lib/guide-text';
+import { allTests, engineName, headline, modelList, watchList } from '../lib/tests';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const t = ui[lang];
+const t = ui[lang], g = guideText(lang), fr = lang === 'fr';
 const tests = await allTests();
-const models = tests.filter((x) => x.kind === 'model');
-const writers = models.filter((x) => headline(x)?.gen_tok_s);
-const bySpeed = [...writers].sort((a, b) => headline(a)!.gen_tok_s! - headline(b)!.gen_tok_s!);
-// Le plus lent, le plus rapide et celui du milieu qu'on recommande.
-const replay = [bySpeed[0], writers.find((x) => x.verdict === 'keep' && x !== bySpeed.at(-1)) ?? bySpeed[1], bySpeed.at(-1)!];
-const max = Math.max(...models.map((x) => x.model!.size_gib)) * 1.02;
-const finding = tests.find((x) => x.gallery.length > 0);
-const next = (await watchList()).filter((w) => w.status === 'to-test').slice(0, 4);
+const proofs: Record<string, Proof> = Object.fromEntries(tests.filter((x) => headline(x)).map((x) => {
+  const h = headline(x)!;
+  const speed = h.gen_tok_s ? `${num(lang, h.gen_tok_s)} ${t.tokS}` : `${num(lang, h.latency_ms!)} ${t.perAnswer}`;
+  return [x.slug, { href: testHref(lang, x.slug), speed: `${speed}, ${fr ? 'avec' : 'with'} ${engineName(h.engine)}` }];
+}));
+const ctx: Ctx = { lang, models: (await modelList()).map(({ order: _, ...m }) => m), proofs, learn: href(lang, 'learn') };
+// Un PC courant sert d'exemple tant que le navigateur n'a rien dit.
+const s: State = { pc: { kind: 'nvidia', vram: 8, ram: 16 }, os: 'windows', use: 'chat', way: 'app' };
+const { o, c } = current(ctx, s);
+const family = (f: string) => (fr ? f : f.replace('(portable)', '(laptop)').replace(' et ', ' and '));
+const next = (await watchList()).filter((w) => w.status === 'to-test').slice(0, 3);
+const speeds = tests.map((x) => headline(x)?.gen_tok_s ?? 0).filter(Boolean).sort((a, b) => b - a).slice(0, 4);
+const top = speeds[0];
+const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
 ---
-<Base lang={lang} page="home" alternate={href(lang === 'fr' ? 'en' : 'fr', 'home')}>
-  <section class="hero">
-    <div class="wrap">
-      <h1>{t.heroTitle}</h1>
-      <p class="lede">{t.heroText}</p>
-      <a class="cta" href={href(lang, 'pc')}>{t.pcTitle}</a>
-      <Replay lang={lang} tests={replay} />
-    </div>
-  </section>
-
-  <section class="section wrap" id="tests">
-    <div class="stack intro">
-      <h2>{t.compareTitle}</h2>
-      <p class="measure">{t.compareText}</p>
-      <p class="legend small"><span><i class="on"></i>{t.onCard}</span><span><i class="off"></i>{t.offCard}</span><span><b></b>{t.limit}</span></p>
-    </div>
-    <table class="cards compare">
-      <thead><tr><th scope="col">{t.colModel}</th><th scope="col" class="size">{t.colSize}</th><th scope="col">{t.colSpeed}</th><th scope="col">{t.colLongest}</th><th scope="col">{t.colVerdict}</th></tr></thead>
-      <tbody>
-        {models.map((x) => {
-          const h = headline(x)!;
-          const long = longest(x);
-          return (
-            <tr>
-              <th scope="row"><a href={testHref(lang, x.slug)}>{solid(x.title[lang])}</a><span class="use">{x.use[lang]}</span></th>
-              <td class="full"><Gauge lang={lang} size={x.model!.size_gib} cpu={onCpu(x)} max={max} /></td>
-              <td data-l={t.colSpeed} class="n"><span>{h.gen_tok_s
-                ? <><span class="big">{num(lang, h.gen_tok_s)}</span> {t.tokS}</>
-                : <><span class="big">{num(lang, h.latency_ms!)}</span> {t.perAnswer}</>}</span></td>
-              <td data-l={t.colLongest} class="n">{long ? `${num(lang, Math.floor(long / 1000) * 1000)} ${t.tokens}` : h.gen_tok_s ? t.noLong : t.na}</td>
-              <td data-l={t.colVerdict}>{t.verdict[x.verdict]}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </section>
-
-  <section class="section wrap" id="uncensored">
-    <div class="stack intro">
-      <h2>{t.uncTitle}</h2>
-      <p class="measure">{t.uncText}</p>
-      <p class="measure"><strong>{t.uncFinding}</strong></p>
-    </div>
-    <Refusals lang={lang} tests={models} link />
-    <p class="small soft after">{t.uncLimit}</p>
-  </section>
-
-  {finding && (
-    <section class="section wrap">
-      <div class="stack intro">
-        <h2>{finding.title[lang]}</h2>
-        <p class="measure">{finding.summary[lang]}</p>
-        <p><a href={testHref(lang, finding.slug)}>{t.readTest}</a></p>
+<Base lang={lang} page="home" alternate={href(fr ? 'en' : 'fr', 'home')}>
+  <div id="guide" data-ctx={JSON.stringify(ctx)}>
+    <section class="hero">
+      <div class="wrap">
+        <h1>{g.title}</h1>
+        <p class="lede">{g.lede}</p>
       </div>
-      <Shots lang={lang} test={finding} only={['glimmer-web', 'glimmer-3d']} />
+      <div class="wrap panel">
+        <form class="who">
+          <h2><b>1</b>{g.s1}</h2>
+          <p class="say">
+            {g.iHave}
+            <select name="os" aria-label={g.lMachine}><option value="windows">{g.win}</option><option value="linux">{g.linux}</option><option value="mac">{g.mac}</option></select>
+            <span data-with>{g.withCard}</span>
+            <span data-card>
+              <select name="gpu" aria-label={g.lCard}>
+                <option value="none">{g.noCard}</option>
+                {FAMILIES.map((f) => <optgroup label={family(f.family)}>{f.gpus.map((x) => <option value={x.name} selected={x.name === 'RTX 4060'}>{x.name}</option>)}</optgroup>)}
+                <optgroup label={g.others}><option value="nvidia">{g.otherNv}</option><option value="other">{g.otherAmd}</option></optgroup>
+              </select>
+              <span data-vram>{g.of} <select name="vram" aria-label={g.lVram}>{VRAM_CHOICES.map((v) => <option value={v} selected={v === 8}>{v} {g.gb}</option>)}</select></span>
+              {g.and}
+            </span>
+            <select name="ram" aria-label={g.lRam}>{[8, 12, 16, 24, 32, 48, 64, 96, 128].map((v) => <option value={v} selected={v === 16}>{v} {g.gb}</option>)}</select>
+            <span data-of>{g.ofRam}</span>
+          </p>
+          <p class="note" role="status" data-note>{g.example}</p>
+          <details class="small"><summary>{g.where}</summary><dl>{t.pcHowList.map(([os, how]) => <><dt>{os}</dt><dd>{how}</dd></>)}</dl></details>
+        </form>
+        <div class="look" data-trays set:html={trays(ctx, s.pc, c)} />
+      </div>
     </section>
-  )}
 
-  <section class="section wrap two">
-    <div>
-      <h2>{t.watchTitle}</h2>
-      <ul class="next">
-        {next.map((w) => <li><a href={w.url}>{w.title}</a><p class="small">{w.why[lang]}</p></li>)}
-      </ul>
-      <p><a href={href(lang, 'watch')}>{t.allWatch}</a></p>
-    </div>
-    <div class="stack">
-      <h2>{t.labTitle}</h2>
-      <p>{t.labText}</p>
-      <pre><code>git clone {REPO}.git{'\n'}cd local-llm-playbook{'\n'}./start.sh</code></pre>
-      <p><a href={REPO}>{t.labLink}</a></p>
+    <section class="wrap part">
+      <h2 id="s2"><b>2</b>{g.s2}</h2>
+      <div class="tiles" role="radiogroup" aria-labelledby="s2" set:html={tiles(ctx, s)} />
+    </section>
+
+    <section class="band">
+      <div class="wrap part">
+        <h2><b>3</b><span data-s3 aria-live="polite">{g.s3(USES[s.use].verb[fr ? 0 : 1])}</span></h2>
+        <div data-options set:html={optionCards(ctx, s, o)} />
+      </div>
+    </section>
+
+    <section class="wrap part" id="steps" tabindex="-1" data-steps set:html={guide(ctx, s, c!)} />
+  </div>
+
+  <section class="more">
+    <div class="wrap three">
+      <a href={href(lang, 'learn')}>
+        <span class="draw dots" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i class={[5, 12, 19].includes(i) ? 'hit' : ''}></i>)}</span>
+        <h2>{fr ? 'Comprendre' : 'Understand'}</h2>
+        <p>{fr ? 'VRAM, jetons, compression : les idées utiles, dessinées.' : 'VRAM, tokens, compression: the useful ideas, drawn.'}</p>
+      </a>
+      <a href={href(lang, 'tests')}>
+        <span class="draw race" aria-hidden="true">{bars.map((w) => <i style={w}></i>)}</span>
+        <h2>{fr ? 'Voir nos tests' : 'See our tests'}</h2>
+        <p>{fr ? `${tests.length} fiches mesurées sur un vrai PC, avec ce qui rate.` : `${tests.length} sheets measured on a real PC, failures included.`}</p>
+      </a>
+      <a href={href(lang, 'watch')}>
+        <span class="draw list" aria-hidden="true">{next.map((w) => <i>{w.title}</i>)}</span>
+        <h2>{fr ? 'Suivre les nouveautés' : 'Follow what is new'}</h2>
+        <p>{fr ? 'Ce qu’on a repéré, et les sources qu’on lit.' : 'What we spotted, and the sources we read.'}</p>
+      </a>
     </div>
   </section>
 </Base>
-<style>
-  .hero { background: var(--hero); color: #fff; padding-block: clamp(2.5rem, 1.5rem + 4vw, 4.5rem) clamp(2.5rem, 2rem + 2vw, 3.5rem); }
-  .hero h1 { max-width: 27ch; }
-  .hero .lede { margin-block: 1.1rem 1.6rem; }
-  .cta { display: inline-block; margin-bottom: 2.75rem; padding: 0.7rem 1.3rem; border-radius: 4px; background: #fff; color: #14233c; font-weight: 600; text-decoration: none; }
-  .cta:hover { background: #dfe8ff; }
-  .intro { margin-bottom: 1.75rem; }
-  .use { display: block; font-weight: 400; color: var(--soft); font-size: 0.92rem; }
-  .size { width: 34%; }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
-  .legend span { display: inline-flex; align-items: center; gap: 0.5rem; }
-  .legend i { width: 14px; height: 14px; border-radius: 2px; }
-  .legend .on { background: var(--card); }
-  .legend .off { background: var(--spill); }
-  .legend b { height: 18px; border-left: 1.5px dashed var(--soft); }
-  .after { margin-top: 1rem; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 4rem; }
-  .two > * { min-width: 0; }
-  .next { list-style: none; padding: 0; margin: 1.25rem 0; }
-  .next li { padding-block: 0.8rem; border-bottom: 1px solid var(--line); }
-  .next a { font-weight: 600; }
-  @media (max-width: 46rem) { .two { grid-template-columns: 1fr; } }
-</style>
+<script>
+  import { GPUS, readRenderer, type Found } from '../lib/gpus';
+  import { current, guide, optionCards, tiles, trays, type Ctx, type State } from '../lib/guide';
+  import { guideText, USES, type Use } from '../lib/guide-text';
+  import type { Os } from '../lib/fit';
+
+  const root = document.getElementById('guide')!;
+  const ctx = JSON.parse(root.dataset.ctx!) as Ctx;
+  const g = guideText(ctx.lang);
+  const form = root.querySelector('form')!;
+  const field = (n: string) => form.elements.namedItem(n) as HTMLSelectElement;
+  const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const s: State = { pc: { kind: 'nvidia', vram: 8, ram: 16 }, os: 'windows', use: 'chat', way: 'app' };
+  const has = (sel: HTMLSelectElement, v: string) => [...sel.options].some((o) => o.value === v);
+
+  // ---------- Détection, sans rien envoyer ----------
+  function renderer(): string {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl', { powerPreference: 'high-performance' });
+      if (!gl) return '';
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return name;
+    } catch { return ''; }
+  }
+  function detect(): string {
+    const ua = navigator.userAgent;
+    if (/Android|iPhone|iPad|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return g.phone;
+    const found: Found = readRenderer(renderer());
+    const os: Os = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'linux';
+    field('os').value = os;
+    const ram = (navigator as { deviceMemory?: number }).deviceMemory;
+    if (ram && has(field('ram'), String(ram))) field('ram').value = String(ram);
+    if (os === 'mac') return `${g.found} ${g.askRam}`;
+    if (!found || found.kind === 'mac') return g.example;
+    if (found.kind === 'gpu') {
+      field('gpu').value = found.gpu.name;
+      versions(true);
+      return `${g.found} ${found.gpu.vram.length > 1 ? g.askVram : g.askRam}`;
+    }
+    field('gpu').value = found.kind === 'brand' ? found.brand : 'none';
+    versions();
+    return `${g.found} ${found.kind === 'brand' ? g.askVram : g.askRam}`;
+  }
+  /** Ne propose que les mémoires qui existent pour la carte choisie. */
+  function versions(common = false) {
+    const gpu = GPUS.find((x) => x.name === field('gpu').value), sel = field('vram');
+    for (const o of sel.options) { const off = !!gpu && !gpu.vram.includes(Number(o.value)); o.hidden = off; o.disabled = off; }
+    if (gpu && (common || !gpu.vram.includes(Number(sel.value)))) sel.value = String(gpu.vram[0]);
+  }
+
+  // ---------- Affichage ----------
+  function read() {
+    const gpu = field('gpu').value, mac = field('os').value === 'mac';
+    s.os = field('os').value as Os;
+    const kind = mac ? 'mac' : gpu === 'none' ? 'none' : (GPUS.find((x) => x.name === gpu)?.kind ?? (gpu as 'nvidia' | 'other'));
+    s.pc = { kind, vram: Number(field('vram').value), ram: Number(field('ram').value) };
+    q('[data-card]').hidden = mac;
+    q('[data-vram]').hidden = gpu === 'none';
+    q('[data-with]').textContent = mac ? g.withMem : gpu === 'none' ? ',' : g.withCard;
+    q('[data-of]').textContent = mac ? g.ofMem : g.ofRam;
+  }
+  function draw(only?: 'steps') {
+    const { o, c } = current(ctx, s);
+    q('[data-trays]').innerHTML = trays(ctx, s.pc, c);
+    q('[data-options]').innerHTML = optionCards(ctx, { ...s, model: c?.model.id }, o);
+    const steps = q('[data-steps]');
+    steps.hidden = !c;
+    steps.innerHTML = c ? guide(ctx, s, c) : '';
+    if (only) return;
+    const face = document.createElement('div');
+    face.innerHTML = tiles(ctx, s);
+    // On garde les boutons en place pour ne pas perdre le focus du clavier.
+    const old = [...root.querySelectorAll('.tile')];
+    [...face.children].forEach((n, i) => { old[i].className = n.className; old[i].querySelector('.face')!.innerHTML = n.querySelector('.face')!.innerHTML; });
+    const input = root.querySelector<HTMLInputElement>(`[name=use][value=${s.use}]`)!;
+    input.checked = true;
+    q('[data-s3]').textContent = g.s3(USES[s.use].verb[ctx.lang === 'fr' ? 0 : 1]);
+  }
+  function save() {
+    const p = new URLSearchParams({ os: s.os, ram: String(s.pc.ram), use: s.use });
+    if (s.os !== 'mac') { p.set('gpu', field('gpu').value); if (s.pc.kind !== 'none') p.set('vram', String(s.pc.vram)); }
+    history.replaceState(null, '', `?${p}`);
+  }
+
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLElement).getAttribute('name') === 'gpu') versions(true);
+    s.model = undefined;
+    read(); draw(); save();
+    q('[data-note]').textContent = g.mine;
+  });
+  root.addEventListener('change', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (el.name === 'use') { s.use = el.value as Use; s.model = undefined; draw(); save(); }
+    if (el.name === 'way') { s.way = el.value as State['way']; draw('steps'); root.querySelector<HTMLElement>(`[name=way][value=${s.way}]`)?.focus(); }
+  });
+  root.addEventListener('click', async (e) => {
+    const el = (e.target as HTMLElement).closest<HTMLElement>('button');
+    if (!el) return;
+    if (el.dataset.use) { s.use = el.dataset.use as Use; s.model = undefined; draw(); save(); root.querySelector<HTMLElement>(`[name=use][value=${s.use}]`)?.focus(); }
+    if (el.dataset.model) {
+      s.model = el.dataset.model;
+      draw('steps');
+      const steps = q('[data-steps]');
+      steps.focus({ preventScroll: true });
+      steps.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
+    if (el.dataset.copy) {
+      try { await navigator.clipboard.writeText(el.dataset.copy); } catch {
+        const r = document.createRange(); r.selectNodeContents(el.previousElementSibling!); getSelection()?.removeAllRanges(); getSelection()?.addRange(r); return;
+      }
+      el.textContent = g.copied;
+      setTimeout(() => { el.textContent = g.copy; }, 1800);
+    }
+  });
+
+  // ---------- Démarrage : le lien d'abord, sinon la détection ----------
+  const asked = new URLSearchParams(location.search);
+  if (asked.has('os')) {
+    for (const n of ['os', 'gpu', 'ram']) { const v = asked.get(n); if (v && has(field(n), v)) field(n).value = v; }
+    versions();
+    const v = asked.get('vram'), opt = v && [...field('vram').options].find((o) => o.value === v && !o.disabled);
+    if (opt) field('vram').value = v;
+    q('[data-note]').textContent = g.mine;
+  } else q('[data-note]').textContent = detect();
+  const use = asked.get('use');
+  if (use && use in USES) s.use = use as Use;
+  read();
+  draw();
+</script>

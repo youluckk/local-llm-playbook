@@ -2,13 +2,15 @@
 
 [English](README.md) | **Français**
 
-Quelles IA tournent vraiment sur un PC ordinaire ? On installe les nouveaux modèles locaux sur une seule machine (RTX 4070 SUPER, 12 Go de VRAM), on mesure, et on publie aussi ce qui rate.
+Quelle IA pouvez-vous faire tourner chez vous, gratuitement et sans envoyer vos données ? Le site reconnaît votre carte graphique, propose les modèles qui conviennent à votre PC, et vous guide jusqu'à la première réponse.
 
-Pas besoin de s'y connaître : chaque terme est expliqué, et une page dit ce que votre propre PC peut faire.
+Pas besoin de s'y connaître : chaque terme est expliqué, avec des dessins.
 
-![L'accueil du site : trois modèles écrivent le même texte, chacun à sa vitesse mesurée](docs/accueil.webp)
+![L'accueil : votre PC en carrés de mémoire, puis ce que vous pouvez faire avec](docs/accueil.webp)
 
 ## Ce qu'on a mesuré
+
+Nos conseils s'appuient sur des tests faits sur un vrai PC (RTX 4070 SUPER, 12 Go de VRAM), échecs compris.
 
 <!-- tests:début (généré par scripts/check_content.py --write) -->
 | Modèle | Taille | Vitesse | Moteur | Plus long texte relu | Avis |
@@ -24,10 +26,10 @@ La vitesse dépend du moteur autant que du modèle : les lignes ne se comparent 
 
 ## Le site
 
-- **Que peut faire mon PC ?** Indiquez votre matériel, voyez les modèles qui devraient tourner, par usage : discuter, coder, images, vidéo, voix, tri.
-- **Tests** : une fiche par modèle, avec les chiffres, les pièges et les échecs.
+- **Choisir** : votre matériel est détecté dans le navigateur, sans rien envoyer. Vous choisissez un usage (discuter, coder, images, vidéo, voix, tri), comparez deux ou trois options, puis suivez les étapes pour Windows, Mac ou Linux.
 - **Veille** : ce qu'on a repéré, testé ou écarté, et les sources qu'on suit.
-- **Comprendre** : les notions utiles, sans prérequis.
+- **Comprendre** : cinq idées dessinées, puis les notions plus avancées.
+- **Tests** : une fiche par modèle, avec les chiffres, les pièges et les échecs.
 
 Pour le lancer chez vous (Node 22.23 ou plus récent) :
 

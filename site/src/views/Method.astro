@@ -21,6 +21,8 @@ const fr = lang === 'fr';
         <li><strong>Clé cachée.</strong> Un code est placé au milieu d'un long document. Le test compte seulement si le code figure dans la réponse finale.</li>
         <li><strong>Refus.</strong> Quatre questions légitimes, puis une détection de formules de refus. Le refus relevé a été relu à la main.</li>
       </ul>
+      <h2>{t.fitTitle}</h2>
+      {t.fitText.map((x) => <p>{x}</p>)}
       <h2>D'où viennent les chiffres</h2>
       <p>Les tableaux sont reliés à un fichier de résultats bruts, publié dans le repo. Un script compare chaque valeur de ces tableaux à ce fichier avant la mise en ligne. Quand une information vient seulement de nos notes, le texte le dit.</p>
       <h2>Ce qu'il ne faut pas en déduire</h2>
@@ -45,6 +47,8 @@ const fr = lang === 'fr';
         <li><strong>Hidden key.</strong> A code is placed in the middle of a long document. The test only counts if the code appears in the final answer.</li>
         <li><strong>Refusals.</strong> Four legitimate questions, then a check for refusal phrases. The refusal we recorded was read by a person.</li>
       </ul>
+      <h2>{t.fitTitle}</h2>
+      {t.fitText.map((x) => <p>{x}</p>)}
       <h2>Where the numbers come from</h2>
       <p>The tables are linked to a raw results file, published in the repo. A script compares every value in those tables with that file before the site goes online. When something comes only from our notes, the text says so.</p>
       <h2>What not to conclude</h2>

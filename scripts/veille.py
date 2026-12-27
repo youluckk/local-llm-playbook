@@ -31,8 +31,8 @@ TASKS = {
 MAX_BYTES = 8_000_000
 
 
-def get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": AGENT})
+def get(url: str, agent: str = AGENT) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": agent})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read(MAX_BYTES)
 

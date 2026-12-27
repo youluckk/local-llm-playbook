@@ -10,10 +10,10 @@ Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que 
   - `tests/<slug>/data.json` + `fr.md` + `en.md` : une fiche de test.
   - `raw/*.json` : sorties brutes des benchmarks, nettoyées. Les fiches pointent dedans.
   - `watch.json` : la veille (`to-test`, `tested`, `dismissed`).
-  - `models.json` : les modèles de la page « Que peut faire mon PC ? », avec leurs fichiers exacts. Le calcul est dans `site/src/lib/fit.ts` ; `tested` est réservé à ce qui a une fiche.
+  - `models.json` : les modèles proposés sur l'accueil, par usage et dans notre ordre de préférence. `builds` va de la version la plus complète à la plus légère ; `tested` est réservé à ce qui a une fiche, `claimed` à ce qu'un éditeur annonce.
   - `sources.json` : les sources suivies, lues par `scripts/veille.py`.
   - `glossary.json` : les notions expliquées simplement.
-- `site/` : site Astro statique, FR sur `/`, EN sur `/en/`.
+- `site/` : site Astro statique, FR sur `/`, EN sur `/en/`. L'accueil part du PC du visiteur, jamais du nôtre : détection (`src/lib/gpus.ts`), choix des options (`fit.ts`), étapes d'installation (`guide.ts`, `guide-text.ts`). Une nouvelle carte graphique s'ajoute dans `gpus.ts`, une étape se vérifie dans la documentation officielle de l'application.
 - `core/`, `web/`, `playbook.py`, `verify_gguf.py` : le labo. Python stdlib et JS sans dépendance, à garder ainsi. Trois vues : Modèles, Essayer, Résultats. Il lit le glossaire et nos mesures dans `content/`. Dans `web/app.js`, jamais de `innerHTML` : le texte d'un modèle passe par `textContent`. Accès par clé (`core/security.py`), code généré isolé (`core/sandbox.py`).
 
 - `docs/` : captures des README. `.github/workflows/` : vérifications à chaque push, mise en ligne manuelle uniquement.
