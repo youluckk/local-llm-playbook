@@ -29,10 +29,10 @@ Speed depends on the engine as much as on the model, so rows with different engi
 ## The site
 
 - **Choose**: your hardware is detected in the browser, with nothing sent. Pick a use (chat, code, images, video, voice, sorting), compare two or three options, then follow the steps for Windows, Mac or Linux.
-- **Watchlist**: what we spotted, tested or set aside, and the sources we follow.
+- **News**: the local AI journal. New models, ways to run them faster and tools, simply summarised and reviewed before publication.
 - **Learn**: five drawn ideas, then the more advanced ones.
-- **Test**: the page connects to the model running on your computer (LM Studio, Ollama or llama.cpp), measures its speed and checks what it can do. Nothing leaves your machine.
-- **Measurements**: our experiments in simple charts (speed, electricity, compression, gap with online models), each with the command to repeat it.
+- **Test**: a four-step path. You choose a model that suits your PC (or any GGUF from Hugging Face), install it with LM Studio, Ollama or llama.cpp, then the page measures its speed, the effect of temperature and quantization, and what it can do. Your questions and its answers never leave your machine.
+- **Measurements**: our own measurements in charts (speed, electricity, long documents, settings), all made on the PC described at the top of the page, with the command to repeat them. Scores published by others are kept apart.
 
 To run it yourself (Node 22.23 or newer):
 
@@ -40,6 +40,15 @@ To run it yourself (Node 22.23 or newer):
 npm --prefix site ci
 npm --prefix site run dev     # http://localhost:4321/local-llm-playbook/en/
 ```
+
+To put it on your own domain, build it with your address, then copy the `site/dist/` folder to your server. These are static files: any web server will do.
+
+```bash
+SITE_URL=https://example.org SITE_BASE=/ npm --prefix site run build
+rsync -av site/dist/ user@server:/path/to/site/
+```
+
+The site must be served over HTTPS: without it, browsers block the Test page.
 
 ## The lab
 
@@ -105,7 +114,48 @@ python3 -m unittest discover tests
 npm --prefix site run check && npm --prefix site test && npm --prefix site run build
 ```
 
-`python3 scripts/veille.py --days 7` lists what came out this week. With Claude Code, `/veille` and `/nouveau-test` guide you through both steps.
+## Keeping the news journal
+
+```bash
+export OPENROUTER_API_KEY=...                  # free key: https://openrouter.ai/settings/keys
+python3 scripts/veille.py collect              # reads the sources, sorts, summarises in French and English
+python3 scripts/veille.py review               # you publish, edit or discard each entry
+python3 scripts/veille.py add <url> --note "what the link says"   # a link seen on X, Threads or Instagram
+```
+
+Nothing is published without your approval. OpenRouter's free models are limited to 50 requests a day; a collection needs about one for every 8 entries. To use a model on your own PC instead:
+
+```bash
+VEILLE_API=http://127.0.0.1:11434/v1 VEILLE_MODEL=qwen3.5:9b VEILLE_LOT=3 python3 scripts/veille.py collect
+```
+
+X, Threads, Instagram and Reddit block automated reading. With Claude Code, `/veille` and `/nouveau-test` guide you through these steps.
+
+### Approving from Discord
+
+The bot sends each story to a private channel. You answer with a reaction: ✅ publish, ⭐ publish as top story, ❌ discard. Only your reactions count.
+
+1. On the [developer portal](https://discord.com/developers/applications), create an application. Under “Bot”, generate a token and copy it.
+2. Invite the bot to your server, replacing `ID` with the application ID: `https://discord.com/oauth2/authorize?client_id=ID&scope=bot&permissions=85056`. It can view channels, write, embed links, react and read history, nothing else.
+3. Create a private channel and add the bot to it.
+4. In Discord, turn on Settings, Advanced, “Developer Mode”. Right-click the channel, then your own name, to copy their IDs.
+5. Write it all in `results/veille/.env`, which git ignores, then keep it to yourself with `chmod 600 results/veille/.env`:
+
+```bash
+OPENROUTER_API_KEY=...
+DISCORD_BOT_TOKEN=...
+DISCORD_CHANNEL_ID=...
+DISCORD_USER_ID=...
+```
+
+`python3 scripts/veille.py discord` sends the drafts, reads your answers, then stops. To make it run by itself, add these lines with `crontab -e` on the machine that holds the repo:
+
+```cron
+0 7 * * *    cd /path/to/repo && python3 scripts/veille.py collect --days 2
+*/5 * * * *  cd /path/to/repo && python3 scripts/veille.py discord --puis "SITE_URL=https://example.org SITE_BASE=/ npm --prefix site run build"
+```
+
+`--puis` (“then”) runs its command only after a publication, and tries again next time if it fails. Add `&& rsync ...` if another machine serves the site. To fix a text, use `review`, option `m`: the edited version goes back to Discord and needs a new approval.
 
 ## Licence
 

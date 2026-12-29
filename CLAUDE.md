@@ -9,11 +9,12 @@ Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que 
 - `content/` : source unique du contenu, lue par le site et par le labo.
   - `tests/<slug>/data.json` + `fr.md` + `en.md` : une fiche de test.
   - `raw/*.json` : sorties brutes des benchmarks, nettoyées. Les fiches pointent dedans.
-  - `watch.json` : la veille (`to-test`, `tested`, `dismissed`).
+  - `news.json` : le journal de la page Veille. Rempli seulement par `scripts/veille.py review` ou `discord`, après validation humaine.
+  - `watch.json` : ce qu'on prévoit de tester ou qu'on a écarté (`to-test`, `tested`, `dismissed`), en bas de la page Veille.
   - `models.json` : les modèles proposés sur l'accueil, par usage et dans notre ordre de préférence. `builds` va de la version la plus complète à la plus légère ; `tested` est réservé à ce qui a une fiche, `claimed` à ce qu'un éditeur annonce.
   - `sources.json` : les sources suivies, lues par `scripts/veille.py`.
   - `glossary.json` : les notions expliquées simplement.
-- `site/` : site Astro statique, FR sur `/`, EN sur `/en/`. L'accueil part du PC du visiteur, jamais du nôtre : détection (`src/lib/gpus.ts`), choix des options (`fit.ts`), étapes d'installation (`guide.ts`, `guide-text.ts`). Une nouvelle carte graphique s'ajoute dans `gpus.ts`, une étape se vérifie dans la documentation officielle de l'application. La page Tester (`bench.ts`, `bench-text.ts`) parle au serveur local du visiteur : aucune requête avant un clic, aucune réponse de modèle interprétée comme du HTML, code généré exécuté dans un cadre isolé. La page Mesures (`Measures.astro`) dessine ses graphes directement depuis `content/raw/` : `experience-*.json` (nos expériences) et `externe-*.json` (scores recopiés d'un classement public, avec lien et date). Une phrase de conclusion se relit quand les données changent.
+- `site/` : site Astro statique, FR sur `/`, EN sur `/en/`. L'accueil part du PC du visiteur, jamais du nôtre : détection (`src/lib/gpus.ts`), choix des options (`fit.ts`), étapes d'installation (`guide.ts`, `guide-text.ts`). Une nouvelle carte graphique s'ajoute dans `gpus.ts`, une étape se vérifie dans la documentation officielle de l'application. La page Tester (`Tests.astro`, `scripts/tester.ts`) suit quatre étapes : choisir, installer (`setup.ts`), connecter, mesurer (`bench.ts`, `bench-text.ts`). `hub.ts` cherche un modèle sur Hugging Face. Aucune requête avant un clic, aucune réponse de modèle interprétée comme du HTML, code généré exécuté dans un cadre isolé. La page Mesures (`Measures.astro`) dessine ses graphes directement depuis `content/raw/` : `experience-*.json` (nos expériences) et `externe-*.json` (scores recopiés d'un classement public, avec lien et date). Ce qui vient de notre PC et ce qui vient d'ailleurs restent dans deux parties séparées. Une couleur par famille de modèles (`families.ts`), la même partout. Une phrase de conclusion se relit quand les données changent, et reste factuelle.
 - `core/`, `web/`, `playbook.py`, `verify_gguf.py` : le labo. Python stdlib et JS sans dépendance, à garder ainsi. Trois vues : Modèles, Essayer, Résultats. Il lit le glossaire et nos mesures dans `content/`. Dans `web/app.js`, jamais de `innerHTML` : le texte d'un modèle passe par `textContent`. Accès par clé (`core/security.py`), code généré isolé (`core/sandbox.py`).
 
 - `docs/` : captures des README. `.github/workflows/` : vérifications à chaque push, mise en ligne manuelle uniquement.
@@ -24,7 +25,10 @@ Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que 
 python3 scripts/check_content.py              # chiffres vs données brutes, données perso, FR/EN
 python3 scripts/check_content.py --write      # régénère aussi le comparatif des README après une nouvelle fiche
 python3 -m unittest discover tests            # labo et veille
-python3 scripts/veille.py --days 7            # nouveautés ; --check pour l'état des sources
+python3 scripts/veille.py collect             # lit les sources, trie et résume (OPENROUTER_API_KEY, ou un modèle local)
+python3 scripts/veille.py review              # publier, modifier ou écarter, une entrée à la fois
+python3 scripts/veille.py discord             # la même validation par réactions Discord (clés dans results/veille/.env)
+python3 scripts/veille.py --days 7            # liste brute ; --check pour l'état des sources
 npm --prefix site run dev                     # site en local
 python3 scripts/check_models.py               # tailles vs Hugging Face ; --write pour les mettre à jour
 npm --prefix site run check && npm --prefix site test && npm --prefix site run build
@@ -41,6 +45,7 @@ python3 playbook.py experiment energy --publish <id> # ajoute un modèle aux gra
 4. **Aucune donnée personnelle** : IP, chemins `/home/...`, e-mail, nom de machine.
 5. **FR et EN ensemble**, dans le même commit.
 6. **Ton sobre.** Verdict d'abord, limites écrites, pas de superlatifs ni d'emojis.
-7. Un GGUF passe par `verify_gguf.py` avant d'être lancé.
+7. **Aucune nouvelle publiée sans validation.** Ne pas écrire dans `content/news.json` à la place de l'utilisateur sans son accord sur chaque entrée.
+8. Un GGUF passe par `verify_gguf.py` avant d'être lancé.
 
 Le repo peut devenir public : ne pas pousser, publier ni changer sa visibilité sans demande explicite.

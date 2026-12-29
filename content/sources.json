@@ -238,6 +238,40 @@
       }
     },
     {
+      "theme": "models",
+      "name": {
+        "fr": "Daniel Han",
+        "en": "Daniel Han"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://x.com/danielhanchen",
+      "why": {
+        "fr": "Cofondateur d’Unsloth. Explique les nouveaux modèles et leurs versions compressées.",
+        "en": "Co-founder of Unsloth. Explains new models and their compressed versions."
+      },
+      "proof": "https://github.com/danielhanchen"
+    },
+    {
+      "theme": "models",
+      "name": {
+        "fr": "Niels Rogge",
+        "en": "Niels Rogge"
+      },
+      "channel": "x",
+      "origin": "independent",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/NielsRogge",
+      "why": {
+        "fr": "Suit les nouveaux modèles du classement Local LLM Leaderboard.",
+        "en": "Tracks new models on the Local LLM Leaderboard."
+      },
+      "proof": "https://huggingface.co/nielsr"
+    },
+    {
       "theme": "engines",
       "name": {
         "fr": "llama.cpp",
@@ -373,6 +407,57 @@
       }
     },
     {
+      "theme": "engines",
+      "name": {
+        "fr": "Doğukan Ürker",
+        "en": "Doğukan Ürker"
+      },
+      "channel": "x",
+      "origin": "independent",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/DogukanUrker",
+      "why": {
+        "fr": "Teste de gros modèles sur une RTX 3060 de 12 Go et publie sa configuration avec ses vitesses.",
+        "en": "Tests large models on a 12 GB RTX 3060 and shares the configuration along with the speeds."
+      },
+      "proof": "https://github.com/DogukanUrker"
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "Alok",
+        "en": "Alok"
+      },
+      "channel": "x",
+      "origin": "independent",
+      "level": "all",
+      "lang": "en",
+      "url": "https://x.com/analogalok",
+      "why": {
+        "fr": "Mesure les nouveaux modèles peu après leur sortie, sur un portable de 8 Go et une carte de 24 Go.",
+        "en": "Measures new models shortly after release, on an 8 GB laptop and a 24 GB card."
+      },
+      "proof": "https://huggingface.co/analogalok"
+    },
+    {
+      "theme": "engines",
+      "name": {
+        "fr": "Xuan-Son Nguyen",
+        "en": "Xuan-Son Nguyen"
+      },
+      "channel": "x",
+      "origin": "official",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://x.com/ngxson",
+      "why": {
+        "fr": "Contribue à llama.cpp et annonce les modèles qu’il prend en charge.",
+        "en": "Contributes to llama.cpp and announces the models it supports."
+      },
+      "proof": "https://huggingface.co/ngxson"
+    },
+    {
       "theme": "media",
       "name": {
         "fr": "ComfyUI",
@@ -488,6 +573,23 @@
         "fr": "Des voix de synthèse départagées à l’aveugle par les votes du public.",
         "en": "Synthetic voices ranked by blind public votes."
       }
+    },
+    {
+      "theme": "media",
+      "name": {
+        "fr": "cocktailpeanut",
+        "en": "cocktailpeanut"
+      },
+      "channel": "x",
+      "origin": "independent",
+      "level": "beginner",
+      "lang": "en",
+      "url": "https://x.com/cocktailpeanut",
+      "why": {
+        "fr": "L’auteur de Pinokio. Signale les modèles d’image et de vidéo qui s’installent facilement, y compris avec peu de VRAM.",
+        "en": "The author of Pinokio. Points out image and video models that are easy to install, including with little VRAM."
+      },
+      "proof": "https://github.com/cocktailpeanut"
     },
     {
       "theme": "decision",
@@ -685,6 +787,23 @@
       "why": {
         "fr": "Les nouveaux projets, avec des commentaires souvent critiques.",
         "en": "New projects, with often critical comments."
+      }
+    },
+    {
+      "theme": "community",
+      "name": {
+        "fr": "Lobsters, étiquette IA",
+        "en": "Lobsters, AI tag"
+      },
+      "channel": "community",
+      "origin": "community",
+      "level": "advanced",
+      "lang": "en",
+      "url": "https://lobste.rs/t/ai",
+      "feed": "https://lobste.rs/t/ai.rss",
+      "why": {
+        "fr": "Des articles techniques choisis par une petite communauté de développeurs.",
+        "en": "Technical articles picked by a small community of developers."
       }
     },
     {

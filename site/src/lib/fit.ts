@@ -70,6 +70,19 @@ export function options(models: Model[], use: string, pc: Pc): Options {
   const shown = [main, light, other];
   return { main, light, other, rest: all.filter((c) => !shown.includes(c)) };
 }
+export type Priority = 'fast' | 'balanced' | 'quality';
+/** Trois propositions pour la page Tester. On ne prédit aucune vitesse : « rapide » veut dire que le modèle laisse de la mémoire libre. */
+export function shortlist(models: Model[], use: string, pc: Pc, want: Priority): Options {
+  const list = models.filter((m) => !m.advanced), base = options(list, use, pc);
+  if (want === 'balanced' || !base.main) return base;
+  const good = list.filter((m) => m.use === use).map((m) => best(m, pc)).filter((c) => GOOD.includes(c.fit)).sort((a, b) => total(b.build) - total(a.build));
+  if (!good.length) return base;
+  const { fast, host } = memory(pc), half = (fast || host) / 2;
+  const main = want === 'quality' ? good[0] : (good.find((c) => total(c.build) <= half) ?? good.at(-1)!);
+  const left = good.filter((c) => c !== main), light = left.find((c) => total(c.build) < total(main.build) * 0.7);
+  const other = left.find((c) => c !== light);
+  return { main, light, other, rest: [...left, ...base.rest].filter((c, i, a) => c !== light && c !== other && c.model !== main.model && a.findIndex((x) => x.model === c.model) === i) };
+}
 /** Réponse courte pour un usage : oui, oui mais, non. */
 export function answer(o: Options): 'yes' | 'slow' | 'no' {
   return !o.main ? 'no' : o.main.fit === 'slow' ? 'slow' : 'yes';

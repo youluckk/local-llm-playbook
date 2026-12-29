@@ -73,6 +73,16 @@ const watch = defineCollection({
   }).strict(),
 });
 
+const news = defineCollection({
+  loader: file('../content/news.json', {
+    parser: (text) => JSON.parse(text).map((e: { url: string }, order: number) => ({ id: e.url, order, ...e })),
+  }),
+  schema: z.object({
+    id: z.string(), order: z.number(), date: day, added: day, section: z.enum(['models', 'speed', 'tools', 'media', 'research']),
+    title: t, summary: t, source: z.string().min(1), url: z.url(), lead: z.boolean().optional(),
+  }).strict(),
+});
+
 const sources = defineCollection({
   loader: file('../content/sources.json', {
     parser: (text) => JSON.parse(text).sources.map((e: { url: string }, order: number) => ({ id: e.url, order, ...e })),
@@ -111,4 +121,4 @@ const glossary = defineCollection({
   schema: z.object({ id: z.string(), order: z.number(), name: t, short: t, explain: t }).strict(),
 });
 
-export const collections = { tests, texts, watch, sources, models, glossary };
+export const collections = { tests, texts, watch, news, sources, models, glossary };

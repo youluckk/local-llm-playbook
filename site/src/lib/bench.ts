@@ -4,7 +4,7 @@ import type { Lang } from './i18n';
 // ---------- Connexion ----------
 export type AppId = 'llamacpp' | 'lmstudio' | 'ollama' | 'other';
 export const PORTS: Record<Exclude<AppId, 'other'>, string> = { llamacpp: 'http://127.0.0.1:8080', lmstudio: 'http://127.0.0.1:1234', ollama: 'http://127.0.0.1:11434' };
-export interface LocalModel { id: string; name: string; bits?: number; quant?: string; params?: number; context?: number; vision?: boolean; loaded?: boolean }
+export interface LocalModel { id: string; name: string; bits?: number; quant?: string; params?: number; context?: number; vision?: boolean; loaded?: boolean; size?: number }
 export interface Link { app: AppId; base: string; models: LocalModel[] }
 
 const loop = (url: string) => /^https?:\/\/(localhost|127\.|\[::1\])/.test(url);
@@ -30,6 +30,14 @@ export function quantBits(q?: string): number | undefined {
 }
 /** Un serveur local peut donner un chemin complet : on n'en garde que le nom du fichier. */
 export const shortName = (id: string) => (id.split(/[\\/]/).at(-1) || id).replace(/\.gguf$/i, '');
+/** Nom sans compression, découpage ni ponctuation : deux versions d'un même modèle donnent la même clé. */
+export function baseName(name: string): string {
+  const s = shortName(name).replace(/-\d{5}-of-\d{5}/, ''), q = readQuant(s);
+  return (q ? s.replace(new RegExp(`[-_.:@]${q.replace(' bits', 'bit')}`, 'i'), '') : s).toLowerCase().replace(/gguf|:latest$/g, '').replace(/[^a-z0-9]/g, '');
+}
+export const siblings = (list: LocalModel[], m: LocalModel) => list.filter((x) => x.id !== m.id && baseName(x.id) === baseName(m.id));
+/** Les modèles « cloud » d'Ollama passent par la liste locale mais répondent depuis Internet : on ne les propose pas. */
+export const remote = (id: string) => /[:-]cloud$/i.test(id);
 const embed = (id: string) => /embed|rerank|bge-|nomic/i.test(id);
 
 export type Probe = { state: 'ok'; link: Link } | { state: 'blocked' } | { state: 'absent' };
@@ -42,7 +50,7 @@ async function json(url: string, ms = 4000) {
 export async function probe(app: AppId, base: string): Promise<Probe> {
   try {
     const list = (await json(`${base}/v1/models`, 6000)).data as Record<string, any>[];
-    const models: LocalModel[] = list.filter((m) => !embed(m.id)).map((m) => {
+    const models: LocalModel[] = list.filter((m) => !embed(m.id) && !remote(m.id)).map((m) => {
       const quant = readQuant(shortName(m.id)) ?? readQuant(m.id);
       return { id: m.id, name: shortName(m.id), quant, bits: quantBits(quant), params: m.meta?.n_params, context: m.meta?.n_ctx, vision: m.architecture?.input_modalities?.includes('image') };
     });
@@ -54,6 +62,8 @@ export async function probe(app: AppId, base: string): Promise<Probe> {
       const q = (x.quantization ?? x.details?.quantization_level) as string | undefined;
       if (q) { m.quant = q.toUpperCase(); m.bits = quantBits(m.quant); }
       if (x.type) m.vision = x.type === 'vlm';
+      if (typeof x.size === 'number') m.size = x.size;
+      if (Array.isArray(x.capabilities) && app === 'ollama') m.vision = x.capabilities.includes('vision');
       if (x.state) m.loaded = x.state === 'loaded';
     }
     models.sort((a, b) => Number(b.loaded ?? false) - Number(a.loaded ?? false));
@@ -128,11 +138,13 @@ const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 export const CODE_NAME = 'ZEBRE-4187';
 
 /** Long texte banal avec une information glissée au milieu. */
-export function haystack(lang: Lang, lines = 80): string { // environ 2 700 tokens : tient dans les 4 096 qu'Ollama et LM Studio donnent par défaut
+export function haystack(lang: Lang, round = 0, lines = 80): string { // environ 2 700 tokens : tient dans les 4 096 qu'Ollama et LM Studio donnent par défaut
   const fr = lang === 'fr';
   const places = fr ? ['la cuisine', 'le grenier', 'la gare', 'le marché', 'la bibliothèque', 'le port', 'l’atelier'] : ['the kitchen', 'the attic', 'the station', 'the market', 'the library', 'the harbour', 'the workshop'];
   const things = fr ? ['une horloge', 'un parapluie', 'trois livres', 'une lampe', 'un panier', 'deux chaises', 'une valise', 'un vélo'] : ['a clock', 'an umbrella', 'three books', 'a lamp', 'a basket', 'two chairs', 'a suitcase', 'a bicycle'];
-  return Array.from({ length: lines }, (_, i) => {
+  // Un début différent à chaque essai : sinon l'application réutilise sa lecture précédente et paraît instantanée.
+  const head = round ? (fr ? `Carnet numéro ${round}.\n` : `Notebook number ${round}.\n`) : '';
+  return head + Array.from({ length: lines }, (_, i) => {
     if (i === Math.floor(lines * 0.55)) return fr ? `Note ${i + 1} : le code du coffre est ${CODE_NAME}.` : `Note ${i + 1}: the code of the safe is ${CODE_NAME}.`;
     const a = places[(i * 3) % places.length], b = things[(i * 5) % things.length], h = 8 + (i % 11);
     return fr ? `Note ${i + 1} : à ${h} h, quelqu’un a laissé ${b} près de ${a}, puis il est reparti sans rien dire.` : `Note ${i + 1}: at ${h}:00, someone left ${b} near ${a}, then went away without a word.`;
@@ -220,5 +232,31 @@ export function makeTests(lang: Lang): Test[] {
     { id: 'image', group: 'skill', max: 1500, prompt: L('Combien de ronds bleus vois-tu, et quel nombre est écrit ?', 'How many blue circles do you see, and what number is written?'), check: (x) => checkImage(x, lang) },
   ];
 }
+// ---------- La série de mesures ----------
+export type Block = 'speed' | 'heat' | 'skills' | 'versions';
+export const ROUNDS = 3, HEATS = [0, 0.7, 1.2], TRIES = 5, CHECKS = 2;
+export const SHORT = ['follow', 'math', 'json'];
+export interface Job { block: Exclude<Block, 'versions'>; test: string; round: number; temperature?: number; model: number }
+/** Liste des questions à poser, dans l'ordre. `models` : 1, ou 2 quand on compare deux versions. */
+export function plan(blocks: Block[], short: boolean, models: number, skills: string[]): Job[] {
+  const jobs: Job[] = [], both = blocks.includes('versions') && models > 1;
+  for (let model = 0; model < (both ? 2 : 1); model++) {
+    if (blocks.includes('speed') || both) for (let round = 1; round <= ROUNDS; round++) for (const test of ['write', 'read']) jobs.push({ block: 'speed', test, round, model });
+    if (blocks.includes('skills') || both) for (const test of skills.filter((x) => !short || SHORT.includes(x))) jobs.push({ block: 'skills', test, round: 1, model });
+    if (blocks.includes('heat') && !model) for (const temperature of HEATS) {
+      for (let round = 1; round <= TRIES; round++) jobs.push({ block: 'heat', test: 'name', round, temperature, model });
+      for (let round = 1; round <= CHECKS; round++) for (const test of ['math', 'json']) jobs.push({ block: 'heat', test, round, temperature, model });
+    }
+  }
+  return jobs;
+}
+export function stats(v: number[]): { mean: number; min: number; max: number } | undefined {
+  return v.length ? { mean: v.reduce((a, b) => a + b, 0) / v.length, min: Math.min(...v), max: Math.max(...v) } : undefined;
+}
+/** Deux réponses qui ne diffèrent que par la casse ou la ponctuation comptent pour une. */
+export const distinct = (answers: string[]) => new Set(answers.map((a) => plain(a).replace(/[^a-z0-9]+/g, ' ').trim())).size;
+/** Secondes restantes, d'après les réponses déjà reçues. Rien tant qu'il y en a moins de deux. */
+export const remaining = (seconds: number[], left: number) => (seconds.length < 2 ? undefined : (stats(seconds)!.mean) * left);
+
 /** Repère de vitesse, en tokens par seconde. */
 export function feel(v: number): 'slow' | 'read' | 'fast' | 'instant' { return v < 5 ? 'slow' : v < 20 ? 'read' : v < 60 ? 'fast' : 'instant'; }

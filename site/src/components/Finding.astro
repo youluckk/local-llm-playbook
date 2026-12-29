@@ -1,28 +1,29 @@
 ---
-// Une expérience : la question, le graphe, ce qu'on en retient, puis de quoi la refaire.
+// Une mesure : ce qu'elle montre, le graphe, les conditions, puis de quoi la refaire.
 import { REPO, ui, type Lang } from '../lib/i18n';
-interface Props { lang: Lang; id: string; ask: string; found: string; facts: [string, string][]; command?: string; raw: string[]; source?: { name: string; url: string }; cols: string[]; rows: (string | number)[][] }
-const { lang, id, ask, found, facts, command, raw, source, cols, rows } = Astro.props;
+interface Props { lang: Lang; id: string; name: string; found: string; facts: [string, string][]; command?: string; raw: string[]; source?: { name: string; url: string }; cols: string[]; rows: (string | number)[][] }
+const { lang, id, name, found, facts, command, raw, source, cols, rows } = Astro.props;
 const fr = lang === 'fr', t = ui[lang];
 ---
 <section id={id} class="finding">
-  <h2>{ask}</h2>
+  <h3>{name}</h3>
   <p class="found">{found}</p>
   <div class="chart"><slot /></div>
   <div class="more"><slot name="note" />
     <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <details><summary>{fr ? 'Les chiffres exacts' : 'The exact numbers'}</summary>
+    <details><summary>{fr ? 'Tableau des valeurs' : 'Table of values'}</summary>
       <table class="cards"><thead><tr>{cols.map((c) => <th scope="col">{c}</th>)}</tr></thead><tbody>{rows.map((r) => <tr>{r.map((v, i) => i ? <td data-l={cols[i]}><span>{v}</span></td> : <th scope="row">{v}</th>)}</tr>)}</tbody></table>
     </details>
-    {command && <details><summary>{fr ? 'Refaire l’expérience chez vous' : 'Repeat it at home'}</summary>
+    {command && <details><summary>{fr ? 'Refaire la mesure' : 'Repeat the measurement'}</summary>
       <p>{fr ? <>Avec le <a href={REPO}>labo de ce repo</a>, une fois un modèle installé :</> : <>With <a href={REPO}>this repo’s lab</a>, once a model is installed:</>}</p><pre><code>{command}</code></pre></details>}
     <p class="small soft">{source && <>{fr ? 'Source : ' : 'Source: '}<a href={source.url}>{source.name}</a>. </>}{t.rawData}{fr ? ' : ' : ': '}{raw.map((r, i) => <>{i > 0 && ', '}<a href={`${REPO}/blob/main/content/raw/${r}`}>{r}</a></>)}</p>
   </div>
 </section>
 <style>
-  .finding { padding-block: clamp(2.25rem, 2rem + 1.5vw, 3.5rem); scroll-margin-top: 0.5rem; }
+  .finding { padding-block: clamp(2.25rem, 2rem + 1.5vw, 3.5rem); }
   .finding + :global(.finding) { border-top: 1px solid var(--line); }
-  .found { margin-top: 0.6rem; font-size: 1.2rem; line-height: 1.45; max-width: 46rem; }
+  h3 { font-size: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem); }
+  .found { margin-top: 0.6rem; font-size: 1.12rem; line-height: 1.5; max-width: 46rem; }
   .chart { margin-top: 1.6rem; background: var(--raised); border-radius: 14px; padding: clamp(1.2rem, 1rem + 1.2vw, 2rem); }
   .more { margin-top: 1.1rem; display: grid; gap: 0.7rem; } .more :global(p) { max-width: 46rem; }
   dl { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0; } dt { color: var(--soft); font-size: 0.92rem; } dd { margin: 0; font-weight: 600; }

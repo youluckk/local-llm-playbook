@@ -1,8 +1,8 @@
 ---
 import '../styles/guide.css';
 import Base from '../layouts/Base.astro';
-import { asset, href, num, testHref, ui, type Lang } from '../lib/i18n';
-import { FAMILIES, VRAM_CHOICES } from '../lib/gpus';
+import { href, num, testHref, ui, type Lang } from '../lib/i18n';
+import PcForm from '../components/PcForm.astro';
 import { current, guide, optionCards, tiles, trays, type Ctx, type Proof, type State } from '../lib/guide';
 import { guideText, USES } from '../lib/guide-text';
 import { allTests, engineName, headline, modelList, watchList } from '../lib/tests';
@@ -19,7 +19,6 @@ const ctx: Ctx = { lang, models: (await modelList()).map(({ order: _, ...m }) =>
 // Un PC courant sert d'exemple tant que le navigateur n'a rien dit.
 const s: State = { pc: { kind: 'nvidia', vram: 8, ram: 16 }, os: 'windows', use: 'chat', way: 'app' };
 const { o, c } = current(ctx, s);
-const family = (f: string) => (fr ? f : f.replace('(portable)', '(laptop)').replace(' et ', ' and '));
 const next = (await watchList()).filter((w) => w.status === 'to-test').slice(0, 3);
 const speeds = tests.map((x) => headline(x)?.gen_tok_s ?? 0).filter(Boolean).sort((a, b) => b - a).slice(0, 4);
 const top = speeds[0];
@@ -35,24 +34,7 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
       <div class="wrap panel">
         <form class="who">
           <h2><b>1</b>{g.s1}</h2>
-          <p class="say">
-            {g.iHave}
-            <select name="os" aria-label={g.lMachine}><option value="windows">{g.win}</option><option value="linux">{g.linux}</option><option value="mac">{g.mac}</option></select>
-            <span data-with>{g.withCard}</span>
-            <span data-card>
-              <select name="gpu" aria-label={g.lCard}>
-                <option value="none">{g.noCard}</option>
-                {FAMILIES.map((f) => <optgroup label={family(f.family)}>{f.gpus.map((x) => <option value={x.name} selected={x.name === 'RTX 4060'}>{x.name}</option>)}</optgroup>)}
-                <optgroup label={g.others}><option value="nvidia">{g.otherNv}</option><option value="other">{g.otherAmd}</option></optgroup>
-              </select>
-              <span data-vram>{g.of} <select name="vram" aria-label={g.lVram}>{VRAM_CHOICES.map((v) => <option value={v} selected={v === 8}>{v} {g.gb}</option>)}</select></span>
-              {g.and}
-            </span>
-            <select name="ram" aria-label={g.lRam}>{[8, 12, 16, 24, 32, 48, 64, 96, 128].map((v) => <option value={v} selected={v === 16}>{v} {g.gb}</option>)}</select>
-            <span data-of>{g.ofRam}</span>
-          </p>
-          <p class="note" role="status" data-note>{g.example}</p>
-          <details class="small"><summary>{g.where}</summary><dl>{t.pcHowList.map(([os, how]) => <><dt>{os}</dt><dd>{how}</dd></>)}</dl></details>
+          <PcForm lang={lang} />
         </form>
         <div class="look" data-trays set:html={trays(ctx, s.pc, c)} />
       </div>
@@ -94,68 +76,19 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
   </section>
 </Base>
 <script>
-  import { GPUS, readRenderer, type Found } from '../lib/gpus';
-  import { current, guide, optionCards, tiles, trays, type Ctx, type State } from '../lib/guide';
+    import { current, guide, optionCards, tiles, trays, type Ctx, type State } from '../lib/guide';
   import { guideText, USES, type Use } from '../lib/guide-text';
-  import type { Os } from '../lib/fit';
+  import { pcForm } from '../lib/pc';
 
   const root = document.getElementById('guide')!;
   const ctx = JSON.parse(root.dataset.ctx!) as Ctx;
   const g = guideText(ctx.lang);
-  const form = root.querySelector('form')!;
-  const field = (n: string) => form.elements.namedItem(n) as HTMLSelectElement;
+  const form = root.querySelector('form')!, pc = pcForm(form, g);
   const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const s: State = { pc: { kind: 'nvidia', vram: 8, ram: 16 }, os: 'windows', use: 'chat', way: 'app' };
-  const has = (sel: HTMLSelectElement, v: string) => [...sel.options].some((o) => o.value === v);
-
-  // ---------- Détection, sans rien envoyer ----------
-  function renderer(): string {
-    try {
-      const gl = document.createElement('canvas').getContext('webgl', { powerPreference: 'high-performance' });
-      if (!gl) return '';
-      const info = gl.getExtension('WEBGL_debug_renderer_info');
-      const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return name;
-    } catch { return ''; }
-  }
-  function detect(): string {
-    const ua = navigator.userAgent;
-    if (/Android|iPhone|iPad|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return g.phone;
-    const found: Found = readRenderer(renderer());
-    const os: Os = /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'linux';
-    field('os').value = os;
-    const ram = (navigator as { deviceMemory?: number }).deviceMemory;
-    if (ram && has(field('ram'), String(ram))) field('ram').value = String(ram);
-    if (os === 'mac') return `${g.found} ${g.askRam}`;
-    if (!found || found.kind === 'mac') return g.example;
-    if (found.kind === 'gpu') {
-      field('gpu').value = found.gpu.name;
-      versions(true);
-      return `${g.found} ${found.gpu.vram.length > 1 ? g.askVram : g.askRam}`;
-    }
-    field('gpu').value = found.kind === 'brand' ? found.brand : 'none';
-    versions();
-    return `${g.found} ${found.kind === 'brand' ? g.askVram : g.askRam}`;
-  }
-  /** Ne propose que les mémoires qui existent pour la carte choisie. */
-  function versions(common = false) {
-    const gpu = GPUS.find((x) => x.name === field('gpu').value), sel = field('vram');
-    for (const o of sel.options) { const off = !!gpu && !gpu.vram.includes(Number(o.value)); o.hidden = off; o.disabled = off; }
-    if (gpu && (common || !gpu.vram.includes(Number(sel.value)))) sel.value = String(gpu.vram[0]);
-  }
 
   // ---------- Affichage ----------
-  function read() {
-    const gpu = field('gpu').value, mac = field('os').value === 'mac';
-    s.os = field('os').value as Os;
-    const kind = mac ? 'mac' : gpu === 'none' ? 'none' : (GPUS.find((x) => x.name === gpu)?.kind ?? (gpu as 'nvidia' | 'other'));
-    s.pc = { kind, vram: Number(field('vram').value), ram: Number(field('ram').value) };
-    q('[data-card]').hidden = mac;
-    q('[data-vram]').hidden = gpu === 'none';
-    q('[data-with]').textContent = mac ? g.withMem : gpu === 'none' ? ',' : g.withCard;
-    q('[data-of]').textContent = mac ? g.ofMem : g.ofRam;
-  }
+  const read = () => Object.assign(s, pc.read());
   function draw(only?: 'steps') {
     const { o, c } = current(ctx, s);
     q('[data-trays]').innerHTML = trays(ctx, s.pc, c);
@@ -174,16 +107,15 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
     q('[data-s3]').textContent = g.s3(USES[s.use].verb[ctx.lang === 'fr' ? 0 : 1]);
   }
   function save() {
-    const p = new URLSearchParams({ os: s.os, ram: String(s.pc.ram), use: s.use });
-    if (s.os !== 'mac') { p.set('gpu', field('gpu').value); if (s.pc.kind !== 'none') p.set('vram', String(s.pc.vram)); }
-    history.replaceState(null, '', `?${p}`);
+    ctx.pc = `${pc.params()}`;
+    history.replaceState(null, '', `?${ctx.pc}&use=${s.use}`);
   }
 
   form.addEventListener('submit', (e) => e.preventDefault());
   form.addEventListener('change', (e) => {
-    if ((e.target as HTMLElement).getAttribute('name') === 'gpu') versions(true);
+    if ((e.target as HTMLElement).getAttribute('name') === 'gpu') pc.versions(true);
     s.model = undefined;
-    read(); draw(); save();
+    read(); save(); draw();
     q('[data-note]').textContent = g.mine;
   });
   root.addEventListener('change', (e) => {
@@ -213,15 +145,10 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
 
   // ---------- Démarrage : le lien d'abord, sinon la détection ----------
   const asked = new URLSearchParams(location.search);
-  if (asked.has('os')) {
-    for (const n of ['os', 'gpu', 'ram']) { const v = asked.get(n); if (v && has(field(n), v)) field(n).value = v; }
-    versions();
-    const v = asked.get('vram'), opt = v && [...field('vram').options].find((o) => o.value === v && !o.disabled);
-    if (opt) field('vram').value = v;
-    q('[data-note]').textContent = g.mine;
-  } else q('[data-note]').textContent = detect();
+  q('[data-note]').textContent = pc.load(asked) ? g.mine : pc.detect();
   const use = asked.get('use');
   if (use && use in USES) s.use = use as Use;
   read();
+  ctx.pc = `${pc.params()}`;
   draw();
 </script>

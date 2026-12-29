@@ -4,6 +4,7 @@ import Bars from '../components/Bars.astro';
 import Finding from '../components/Finding.astro';
 import Refusals from '../components/Refusals.astro';
 import { date, href, num, testHref, ui, type Lang } from '../lib/i18n';
+import { family, FAMILIES, tint } from '../lib/families';
 import { allTests, engineName, headline } from '../lib/tests';
 import aa from '../../../content/raw/externe-artificial-analysis.json';
 import oe from '../../../content/raw/externe-openevals.json';
@@ -28,7 +29,9 @@ const named = (m: { id: string; model: string }) => { const s = tests.find((x) =
 const runs = energy.models.map((m) => ({ ...m, ...named(m) })).sort((a, b) => b.gen_tok_s - a.gen_tok_s);
 const by = [...runs].sort((a, b) => a.wh_per_1000_tokens - b.wh_per_1000_tokens);
 const slow = runs.at(-1)!, quick = runs[0], lean = by[0], hungry = by.at(-1)!;
-const pc = `${energy.hardware.gpu.replace('NVIDIA GeForce ', '')}, ${energy.hardware.cpu.replace(' 12-Core Processor', '').replace('AMD ', '')}`;
+const hw = energy.hardware;
+const gpu = hw.gpu.replace('NVIDIA GeForce ', ''), cpuName = hw.cpu.replace(' 12-Core Processor', '');
+const pc = `${gpu}, ${cpuName.replace('AMD ', '')}`;
 
 // Vitesse sur texte court, puis sur le plus long texte essayé avec les mêmes réglages.
 const long = tests.filter((x) => x.kind === 'model').flatMap((x) => {
@@ -44,7 +47,7 @@ const strict = Object.entries(french.models).map(([slug, m]) => {
   const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
   return { name: tests.find((x) => x.slug === slug)!.title[lang], on: mean(pick(true)), off: mean(pick(false)) };
 });
-const home = aa.models.filter((m) => m.where === 'home'), best = aa.models[0], bestHome = home[0];
+const best = aa.models[0], bestHome = aa.models.find((m) => m.where === 'home')!;
 const where = { online: L('en ligne', 'online'), server: L('ouvert, pour serveur', 'open, needs a server'), home: L('ouvert, tourne sur un PC', 'open, runs on a PC') } as Record<string, string>;
 const q = (id: string) => oe.versions.find((v) => v.quant.includes(id))!;
 
@@ -55,44 +58,45 @@ const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p.share_pct).toFixed(1)} ${Y
 const last = pts.at(-1)!, prev = pts.at(-2)!, cpu = pts[0];
 const cold = heat.points[0], hot = heat.points.at(-1)!;
 const when = (d: string) => date(lang, d);
-const jump: [string, string][] = [['ecart', L('Face aux modèles en ligne', 'Against online models')], ['compression', 'Compression'], ['vitesse', L('Vitesse', 'Speed')], ['energie', L('Électricité', 'Electricity')], ['longs-textes', L('Longs textes', 'Long texts')], ['carte', L('Carte ou processeur', 'Card or processor')], ['reflexion', L('Réflexion', 'Thinking')], ['temperature', L('Température', 'Temperature')], ['mesures', L('Toutes les fiches', 'All sheets')]];
+const groups: [string, string, [string, string][]][] = [
+  ['notre-pc', L('Mesuré sur notre PC', 'Measured on our PC'), [['vitesse', L('Vitesse d’écriture', 'Writing speed')], ['energie', L('Consommation électrique', 'Power use')], ['longs-textes', L('Longs documents', 'Long documents')], ['carte', L('Carte et processeur', 'Card and processor')], ['reflexion', L('Mode réflexion', 'Thinking mode')], ['temperature', L('Température', 'Temperature')], ['mesures', L('Fiches par modèle', 'Sheets by model')]]],
+  ['scores-publics', L('Scores publics', 'Public scores'), [['ecart', L('Modèles locaux et en ligne', 'Local and online models')], ['compression', L('Effet de la compression', 'Effect of compression')]]],
+];
+const machine: [string, string, string][] = [
+  [L('Carte graphique', 'Graphics card'), hw.gpu, L(`${n(hw.vram_total_mib / 1024)} Go de VRAM, la mémoire rapide où l’on charge le modèle`, `${n(hw.vram_total_mib / 1024)} GB of VRAM, the fast memory that holds the model`)],
+  [L('Processeur', 'Processor'), cpuName, L('12 cœurs. Il calcule ce qui ne tient pas sur la carte', '12 cores. It computes whatever does not fit on the card')],
+  [L('Mémoire du PC', 'PC memory'), L(`${n(hw.ram_total_mib / 1024, 1)} Go de RAM`, `${n(hw.ram_total_mib / 1024, 1)} GB of RAM`), L('Valeur vue par le système. Elle reçoit la partie du modèle qui dépasse', 'As seen by the system. It holds the part of the model that spills over')],
+  [L('Moteur', 'Engine'), energy.engine, L(`Le programme qui fait tourner les modèles. Mesures du ${when(energy.date)}, sauf mention contraire`, `The program that runs the models. Measured on ${when(energy.date)}, unless stated otherwise`)],
+];
 const cond = (m: { engine: string; date: string }): [string, string][] => [[L('Machine', 'Machine'), pc], [L('Moteur', 'Engine'), m.engine], [L('Date', 'Date'), when(m.date)]];
+const longKeys = [...new Set(long.map((x) => family(x.name)))].filter((f) => !!f);
 ---
-<Base lang={lang} page="measures" title={L('Mesures', 'Measurements')} description={L('Vitesse, électricité, compression : ce qu’on a mesuré, en graphes simples, et comment le refaire.', 'Speed, electricity, compression: what we measured, in simple charts, and how to repeat it.')} alternate={href(fr ? 'en' : 'fr', 'measures')}>
+<Base lang={lang} page="measures" title={L('Mesures', 'Measurements')} description={L('Vitesse, consommation électrique et réglages : nos mesures de modèles locaux sur un PC avec une RTX 4070 SUPER, données brutes comprises.', 'Speed, power use and settings: our measurements of local models on a PC with an RTX 4070 SUPER, raw data included.')} alternate={href(fr ? 'en' : 'fr', 'measures')}>
   <div class="head"><div class="wrap">
-    <h1>{L('Ce qu’on a mesuré', 'What we measured')}</h1>
-    <p class="lede">{L('Une question par graphe, la réponse en une phrase, et de quoi refaire l’essai chez vous.', 'One question per chart, the answer in one sentence, and what you need to repeat it at home.')}</p>
-    <ul class="jump">{jump.map(([id, name]) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
+    <h1>{L('Mesures', 'Measurements')}</h1>
+    <p class="lede">{L('Vitesse, consommation et effet des réglages de plusieurs modèles, tous lancés sur le même PC.', 'Speed, power use and the effect of settings for several models, all run on the same PC.')}</p>
   </div></div>
 
   <div class="wrap">
-    <Finding lang={lang} id="ecart" ask={L('Quel écart avec les meilleurs modèles en ligne ?', 'How far behind the best online models?')}
-      found={L(`Il est réel : ${best.index} points pour le premier, ${bestHome.index} pour le meilleur modèle de cette liste qui tourne sur un PC. Mais celui-ci fait presque aussi bien que de petits modèles en ligne récents.`, `It is real: ${best.index} points for the leader, ${bestHome.index} for the best model on this list that runs on a PC. But that one does almost as well as recent small online models.`)}
-      facts={[[L('Mesure', 'Metric'), aa.metric], [L('Relevé le', 'Read on'), when(aa.read_on)]]} raw={['externe-artificial-analysis.json']} source={{ name: aa.source, url: aa.url }}
-      cols={[t.colModel, L('Type', 'Type'), 'Score']} rows={aa.models.map((m) => [m.name, where[m.where], m.index])}>
-      <p class="legend small"><span><i></i>{L('tourne sur un PC', 'runs on a PC')}</span><span><i class="far"></i>{L('en ligne ou sur serveur', 'online or on a server')}</span></p>
-      <Bars max={100} rows={aa.models.map((m) => ({ label: m.name, sub: where[m.where], value: m.index, text: String(m.index), home: m.where === 'home' }))} />
-      <p slot="note">{L('Ces scores ne viennent pas de nous. Ils portent sur la version complète de chaque modèle, réglée au maximum de sa réflexion : compressé et chez vous, un modèle peut faire un peu moins bien. Les tâches sont difficiles (code, science, travail de bureau). Pour écrire un mail, l’écart se sent beaucoup moins.', 'These scores are not ours. They cover the full version of each model, at its maximum thinking setting: compressed and at home, a model may do a little worse. The tasks are hard (code, science, office work). For writing an email, the gap is much less noticeable.')}</p>
-    </Finding>
+    <section class="rig" aria-labelledby="rig">
+      <h2 id="rig">{L('Le PC utilisé', 'The PC we used')}</h2>
+      <dl>{machine.map(([k, v, why]) => <div><dt>{k}</dt><dd><strong>{v}</strong><span>{why}</span></dd></div>)}</dl>
+      <p>{L('Avec une autre carte, un autre moteur ou d’autres réglages, les chiffres changent. Pour connaître ceux de votre PC, utilisez la page', 'With another card, engine or settings, the numbers change. To get those of your own PC, use the')} <a href={href(lang, 'tests')}>{t.bench}</a>{L('.', ' page.')}</p>
+    </section>
+    <nav class="toc" aria-label={L('Sur cette page', 'On this page')}>{groups.map(([id, name, links]) => <div><a href={`#${id}`}><strong>{name}</strong></a><ul>{links.map(([to, label]) => <li><a href={`#${to}`}>{label}</a></li>)}</ul></div>)}</nav>
 
-    <Finding lang={lang} id="compression" ask={L('Que perd-on en compressant un modèle ?', 'What do you lose by compressing a model?')}
-      found={L(`Peu, jusqu’à un certain point. En passant de ${n(q('Q8').file_gb)} à ${n(q('Q2').file_gb)} Go, Qwen4 perd ${n(q('Q8').index - q('Q2').index, 1)} points, moins que la marge d’erreur. À 1 bit, il s’effondre.`, `Little, up to a point. Going from ${n(q('Q8').file_gb)} to ${n(q('Q2').file_gb)} GB, Qwen4 loses ${n(q('Q8').index - q('Q2').index, 1)} points, less than the margin of error. At 1 bit, it collapses.`)}
-      facts={[[L('Modèle', 'Model'), oe.model], [L('Mesure', 'Metric'), oe.metric], [L('Relevé le', 'Read on'), when(oe.read_on)]]} raw={['externe-openevals.json']} source={{ name: oe.source, url: oe.url }}
-      cols={['Version', t.colSize, 'Score', L('Marge (95 %)', 'Margin (95%)')]} rows={oe.versions.map((v) => [v.quant, `${n(v.file_gb, 1)} ${t.gb}`, n(v.index, 1), `${n(v.ci_low, 1)} – ${n(v.ci_high, 1)}`])}>
-      <Bars max={100} rows={oe.versions.map((v) => ({ label: v.quant, sub: `${n(v.file_gb)} ${t.gb}`, value: v.index, text: n(v.index, 1), lo: v.ci_low, hi: v.ci_high }))} />
-      <p slot="note">{L('Le trait noir montre la marge d’erreur : quand deux traits se recouvrent largement, on ne peut pas dire que l’un est meilleur. Les épreuves sont du code et des tâches dans un terminal, menées par un agent.', 'The black line shows the margin of error: when two lines overlap widely, you cannot say one is better. The tasks are coding and terminal work, carried out by an agent.')}</p>
-    </Finding>
+    <header class="group" id="notre-pc"><h2>{groups[0][1]}</h2><p>{L('Une couleur par famille de modèles, la même dans tous les graphes.', 'One colour per model family, the same in every chart.')}</p></header>
 
-    <Finding lang={lang} id="vitesse" ask={L('Lequel écrit le plus vite sur un même PC ?', 'Which one writes fastest on the same PC?')}
-      found={L(`${quick.name} écrit ${n(energy.tokens)} tokens en ${n(quick.seconds, 1)} secondes. ${slow.name} en met ${n(slow.seconds, 1)}. La taille ne dit pas tout : les modèles « mélange d’experts » sont devant, même plus gros.`, `${quick.name} writes ${n(energy.tokens)} tokens in ${n(quick.seconds, 1)} seconds. ${slow.name} takes ${n(slow.seconds, 1)}. Size does not say it all: “mixture of experts” models come first, even when larger.`)}
+    <Finding lang={lang} id="vitesse" name={L('Vitesse d’écriture', 'Writing speed')}
+      found={L(`Pour écrire ${n(energy.tokens)} tokens, ${quick.name} met ${n(quick.seconds, 1)} secondes et ${slow.name} ${n(slow.seconds, 1)}. Un token est un morceau de mot. Les modèles « mélange d’experts » (Gemma 4 26B, Nemotron, Qwen4) n’utilisent qu’une partie d’eux-mêmes à chaque mot : ils sont plus rapides ici, même en étant plus gros.`, `To write ${n(energy.tokens)} tokens, ${quick.name} takes ${n(quick.seconds, 1)} seconds and ${slow.name} ${n(slow.seconds, 1)}. A token is a piece of a word. “Mixture of experts” models (Gemma 4 26B, Nemotron, Qwen4) use only part of themselves for each word: they are faster here, even though they are larger.`)}
       facts={cond(quick)} command={`python3 playbook.py experiment energy ${runs[0].id}`} raw={['experience-energie.json']}
       cols={[t.colModel, L('Vitesse', 'Speed'), L(`Temps pour ${energy.tokens} tokens`, `Time for ${energy.tokens} tokens`), 'VRAM', t.colEngine]} rows={runs.map((m) => [m.name, `${n(m.gen_tok_s, 1)} ${tok}`, `${n(m.seconds, 1)} s`, `${n(m.vram_mib / 1024, 1)} ${t.gb}`, m.engine])}>
       <Bars rows={runs.map((m) => ({ label: m.name, sub: L(`${energy.tokens} tokens en ${n(m.seconds, 1)} s`, `${energy.tokens} tokens in ${n(m.seconds, 1)} s`), value: m.gen_tok_s, text: `${n(m.gen_tok_s, 1)} ${tok}` }))} />
       <p slot="note">{L('Même demande pour tous : raconter la journée d’un boulanger. Moyenne de trois essais, réflexion coupée quand le modèle le permet. Un moteur plus spécialisé peut aller plus vite : voir la fiche de Qwen4.', 'Same request for all: tell the story of a baker’s day. Average of three runs, thinking off when the model allows it. A more specialised engine can go faster: see the Qwen4 sheet.')}</p>
     </Finding>
 
-    <Finding lang={lang} id="energie" ask={L('Combien d’électricité pour une réponse ?', 'How much electricity for an answer?')}
-      found={L(`Très peu : ${n(lean.wh_per_1000_tokens, 2)} Wh pour 1 000 tokens avec ${lean.name}, ${n(hungry.wh_per_1000_tokens, 2)} avec ${hungry.name}. Un modèle rapide consomme moins, car il finit plus tôt.`, `Very little: ${n(lean.wh_per_1000_tokens, 2)} Wh per 1,000 tokens with ${lean.name}, ${n(hungry.wh_per_1000_tokens, 2)} with ${hungry.name}. A fast model uses less, because it finishes sooner.`)}
+    <Finding lang={lang} id="energie" name={L('Consommation électrique', 'Power use')}
+      found={L(`Pour 1 000 tokens, la carte graphique consomme de ${n(lean.wh_per_1000_tokens, 2)} Wh (${lean.name}) à ${n(hungry.wh_per_1000_tokens, 2)} Wh (${hungry.name}). La durée compte plus que la puissance : un modèle rapide termine plus tôt et consomme moins au total.`, `For 1,000 tokens, the graphics card uses from ${n(lean.wh_per_1000_tokens, 2)} Wh (${lean.name}) to ${n(hungry.wh_per_1000_tokens, 2)} Wh (${hungry.name}). Duration matters more than power: a fast model finishes sooner and uses less overall.`)}
       facts={cond(lean)} command={`python3 playbook.py experiment energy ${lean.id}`} raw={['experience-energie.json']}
       cols={[t.colModel, 'Wh / 1000 tokens', L('Puissance moyenne', 'Average power'), L('Au repos', 'Idle')]} rows={by.map((m) => [m.name, n(m.wh_per_1000_tokens, 2), `${n(m.avg_w)} W`, `${n(m.idle_w, 1)} W`])}>
       <Bars rows={by.map((m) => ({ label: m.name, sub: L(`${n(m.avg_w)} W en écrivant`, `${n(m.avg_w)} W while writing`), value: m.wh_per_1000_tokens, text: `${n(m.wh_per_1000_tokens, 2)} Wh` }))} />
@@ -103,58 +107,76 @@ const cond = (m: { engine: string; date: string }): [string, string][] => [[L('M
       <p slot="note">{L('Mesuré sur la carte graphique seule. Le processeur, l’écran et le reste du PC s’ajoutent, et une carte qui attend, modèle chargé, continue de consommer.', 'Measured on the graphics card only. The processor, screen and rest of the PC come on top, and a card waiting with a model loaded keeps drawing power.')}</p>
     </Finding>
 
-    <Finding lang={lang} id="longs-textes" ask={L('Ralentissent-ils avec un long document ?', 'Do they slow down with a long document?')}
-      found={L(`Oui, mais pas tous autant. Après son plus long texte, ${long[0].name} garde ${long[0].keep}\u00a0% de sa vitesse, ${long.at(-1)!.name} ${long.at(-1)!.keep}\u00a0%.`, `Yes, but not equally. After its longest text, ${long[0].name} keeps ${long[0].keep}% of its speed, ${long.at(-1)!.name} ${long.at(-1)!.keep}%.`)}
+    <Finding lang={lang} id="longs-textes" name={L('Longs documents', 'Long documents')}
+      found={L(`Plus le texte à relire est long, plus l’écriture ralentit. À son plus long texte, ${long[0].name} garde ${long[0].keep}\u00a0% de sa vitesse de départ, et ${long.at(-1)!.name} ${long.at(-1)!.keep}\u00a0%.`, `The longer the text to keep in mind, the slower the writing. At its longest text, ${long[0].name} keeps ${long[0].keep}% of its starting speed, and ${long.at(-1)!.name} ${long.at(-1)!.keep}%.`)}
       facts={[[L('Machine', 'Machine'), pc], [L('Moteur', 'Engine'), L('voir le tableau', 'see the table')]]} raw={['long-context.json', 'gemma-4-12b.json', 'gemma-4-26b.json']} command="python3 playbook.py bench gemma-4-e2b --suites long_context"
       cols={[t.colModel, L('Texte court', 'Short text'), L('Long texte', 'Long text'), L('Longueur', 'Length'), t.colEngine]} rows={long.map((x) => [x.name, `${n(x.a, 1)} ${tok}`, `${n(x.b, 1)} ${tok}`, `${n(x.at)} tokens`, x.engine])}>
+      <p class="legend small">{longKeys.map((f) => <span><i style={`background:var(--f-${f})`}></i>{FAMILIES[f!]}</span>)}<span><i class="dot open"></i>{L('texte court', 'short text')}</span><span><i class="dot"></i>{L('long texte', 'long text')}</span><span>{tok}</span></p>
       <ul class="dumb">{long.map((x) => (
-        <li><span class="who"><strong>{x.name}</strong><small>{L(`après ${n(Math.floor(x.at / 1000) * 1000)} tokens`, `after ${n(Math.floor(x.at / 1000) * 1000)} tokens`)}</small></span>
+        <li style={`--c:${tint(x.name)}`}><span class="who"><strong>{x.name}</strong><small>{L(`après ${n(Math.floor(x.at / 1000) * 1000)} tokens`, `after ${n(Math.floor(x.at / 1000) * 1000)} tokens`)}</small></span>
           <span class="lane" aria-hidden="true"><i style={`left:${(x.b / longMax) * 100}%;width:${((x.a - x.b) / longMax) * 100}%`}></i><b class="to" style={`left:${(x.b / longMax) * 100}%`}></b><b style={`left:${(x.a / longMax) * 100}%`}></b></span>
           <span class="val">{n(x.a, 1)} {L('puis', 'then')} {n(x.b, 1)}</span></li>
       ))}</ul>
-      <p class="legend small"><span><i class="dot open"></i>{L('texte court', 'short text')}</span><span><i class="dot"></i>{L('long texte', 'long text')}</span><span>{tok}</span></p>
       <p slot="note">{L('Les longueurs diffèrent d’un modèle à l’autre : chacun est allé aussi loin que nos réglages le permettaient. Comparez surtout chaque ligne avec elle-même.', 'Lengths differ between models: each went as far as our settings allowed. Mostly compare each row with itself.')}</p>
     </Finding>
 
-    <Finding lang={lang} id="carte" ask={L('Faut-il vraiment tout mettre sur la carte graphique ?', 'Does everything really have to fit on the card?')}
-      found={L(`Pour un modèle classique, oui. Avec ${prev.share_pct}\u00a0% de Gemma 4 12B sur la carte, on reste à ${n(prev.gen_tok_s, 1)} tokens/s. Avec 100\u00a0%, on passe à ${n(last.gen_tok_s, 1)}. Le dernier quart change tout.`, `For a classic model, yes. With ${prev.share_pct}% of Gemma 4 12B on the card, it stays at ${n(prev.gen_tok_s, 1)} tokens/s. With 100%, it jumps to ${n(last.gen_tok_s, 1)}. The last quarter changes everything.`)}
-      facts={cond(offload)} command={`python3 playbook.py experiment offload ${offload.points.length ? 'local:gemma-4-12b-it-qat-q4_0.gguf' : ''} --layers ${offload.layers}`} raw={['experience-carte.json']}
+    <Finding lang={lang} id="carte" name={L('Répartition entre la carte et le processeur', 'Split between card and processor')}
+      found={L(`Un modèle trop gros pour la carte graphique laisse une part de son travail au processeur. Avec ${prev.share_pct}\u00a0% de Gemma 4 12B sur la carte, il écrit ${n(prev.gen_tok_s, 1)} tokens/s. Avec 100\u00a0%, il en écrit ${n(last.gen_tok_s, 1)}.`, `A model too large for the graphics card leaves part of its work to the processor. With ${prev.share_pct}% of Gemma 4 12B on the card, it writes ${n(prev.gen_tok_s, 1)} tokens/s. With 100%, it writes ${n(last.gen_tok_s, 1)}.`)}
+      facts={[[L('Modèle', 'Model'), 'Gemma 4 12B'], ...cond(offload)]} command={`python3 playbook.py experiment offload local:gemma-4-12b-it-qat-q4_0.gguf --layers ${offload.layers}`} raw={['experience-carte.json']}
       cols={[L('Part sur la carte', 'Share on the card'), L('Vitesse', 'Speed'), 'VRAM']} rows={pts.map((p) => [`${p.share_pct} %`, `${n(p.gen_tok_s, 1)} ${tok}`, `${n(p.vram_mib / 1024, 1)} ${t.gb}`])}>
       <svg class="curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={L(`Vitesse selon la part du modèle sur la carte : de ${n(cpu.gen_tok_s, 1)} à ${n(last.gen_tok_s, 1)} tokens par seconde.`, `Speed by share of the model on the card: from ${n(cpu.gen_tok_s, 1)} to ${n(last.gen_tok_s, 1)} tokens per second.`)}>
         <line x1="44" x2={W - 36} y1={Y(0)} y2={Y(0)} class="axis" />
         <path d={line} />
-        {pts.map((p) => <><circle cx={X(p.share_pct)} cy={Y(p.gen_tok_s)} r="6" /><text x={X(p.share_pct)} y={Y(p.gen_tok_s) - 14} text-anchor="middle" class="v">{n(p.gen_tok_s, 1)}</text><text x={X(p.share_pct)} y={H - 14} text-anchor="middle">{p.share_pct} %</text></>)}
+        {pts.map((p) => <><circle cx={X(p.share_pct)} cy={Y(p.gen_tok_s)} r="6"><title>{`${p.share_pct} % : ${n(p.gen_tok_s, 1)} ${tok}`}</title></circle><text x={X(p.share_pct)} y={Y(p.gen_tok_s) - 14} text-anchor="middle" class="v">{n(p.gen_tok_s, 1)}</text><text x={X(p.share_pct)} y={H - 14} text-anchor="middle">{p.share_pct} %</text></>)}
       </svg>
       <p class="legend small"><span>{L('En bas : part du modèle sur la carte. En haut : tokens par seconde.', 'Bottom: share of the model on the card. Top: tokens per second.')}</span></p>
-      <p slot="note">{L('À chaque mot, la carte attend le processeur, bien plus lent. Les modèles « mélange d’experts » font exception : c’est pourquoi Gemma 4 26B, qui déborde, reste rapide.', 'For each word, the card waits for the much slower processor. “Mixture of experts” models are the exception: this is why Gemma 4 26B, which spills over, stays fast.')}</p>
+      <p slot="note">{L('À chaque mot, la carte attend le processeur, bien plus lent. Les modèles « mélange d’experts » supportent mieux ce partage : Gemma 4 26B dépasse la mémoire de la carte et reste rapide.', 'For each word, the card waits for the much slower processor. “Mixture of experts” models cope better with this split: Gemma 4 26B exceeds the card’s memory and stays fast.')}</p>
     </Finding>
 
-    <Finding lang={lang} id="reflexion" ask={L('Laisser réfléchir le modèle, ça vaut le coup ?', 'Is letting the model think worth it?')}
-      found={L(`Pas pour une demande simple. Les 12 essais sont réussis, avec ou sans réflexion. Mais avec, il faut ${n(Math.min(...strict.map((s) => s.on)))} à ${n(Math.max(...strict.map((s) => s.on)))} secondes en moyenne, au lieu d’une au plus.`, `Not for a simple request. All 12 runs succeed, with or without thinking. But with it, they take ${n(Math.min(...strict.map((s) => s.on)))} to ${n(Math.max(...strict.map((s) => s.on)))} seconds on average, instead of one at most.`)}
+    <Finding lang={lang} id="reflexion" name={L('Mode réflexion', 'Thinking mode')}
+      found={L(`En mode réflexion, un modèle écrit un brouillon avant de répondre. Sur une consigne simple, les 12 essais sont réussis avec ou sans. Le brouillon fait passer la réponse d’une seconde au plus à ${n(Math.min(...strict.map((s) => s.on)))} à ${n(Math.max(...strict.map((s) => s.on)))} secondes en moyenne.`, `In thinking mode, a model writes a draft before answering. On a simple instruction, all 12 runs succeed with or without it. The draft takes the answer from one second at most to ${n(Math.min(...strict.map((s) => s.on)))} to ${n(Math.max(...strict.map((s) => s.on)))} seconds on average.`)}
       facts={cond({ engine: french.models['gemma-4-12b'].engine, date: french.date })} raw={['gemma-4-francais.json']}
       cols={[t.colModel, L('Avec réflexion', 'With thinking'), L('Sans', 'Without')]} rows={strict.map((s) => [s.name, `${n(s.on, 1)} s`, `${n(s.off, 1)} s`])}>
       <Bars rows={strict.flatMap((s) => [{ label: s.name, sub: L('avec réflexion', 'with thinking'), value: s.on, text: `${n(s.on, 1)} s` }, { label: s.name, sub: L('sans réflexion', 'without thinking'), value: s.off, text: `${n(s.off, 1)} s` }])} />
       <p slot="note">{L('La demande : cinq idées de repas, exactement quatre mots chacune. Trois essais par ligne. Pour un vrai problème de logique ou de code, la réflexion peut aider : cet essai ne le mesure pas.', 'The request: five meal ideas, exactly four words each. Three runs per row. For a real logic or coding problem, thinking may help: this test does not measure that.')}</p>
     </Finding>
 
-    <Finding lang={lang} id="temperature" ask={L('Que change la température ?', 'What does temperature change?')}
-      found={L(`La variété. À 0, ${cold.tries} essais donnent ${cold.distinct === 1 ? 'toujours la même réponse' : `${cold.distinct} réponses différentes`}. À ${n(hot.temperature, 1)}, ils en donnent ${hot.distinct} différentes.`, `Variety. At 0, ${cold.tries} tries ${cold.distinct === 1 ? 'always give the same answer' : `give ${cold.distinct} different answers`}. At ${n(hot.temperature, 1)}, they give ${hot.distinct} different ones.`)}
+    <Finding lang={lang} id="temperature" name={L('Température', 'Temperature')}
+      found={L(`La température règle la part de hasard dans le choix des mots. À 0, ${cold.tries} essais donnent ${cold.distinct === 1 ? 'une seule réponse' : `${cold.distinct} réponses différentes`}. À ${n(hot.temperature, 1)}, ils en donnent ${hot.distinct}.`, `Temperature sets how much chance goes into picking words. At 0, ${cold.tries} tries give ${cold.distinct === 1 ? 'a single answer' : `${cold.distinct} different answers`}. At ${n(hot.temperature, 1)}, they give ${hot.distinct}.`)}
       facts={[[L('Modèle', 'Model'), 'Gemma 4 26B'], ...cond(heat)]} command="python3 playbook.py experiment temperature local:gemma-4-26B_q4_0-it.gguf" raw={['experience-temperature.json']}
       cols={[t.temp, L('Réponses différentes', 'Different answers'), L('Exemples', 'Examples')]} rows={heat.points.map((p) => [n(p.temperature, 1), t.refusedOf(p.distinct, p.tries), [...new Set(p.answers)].slice(0, 4).join(', ')])}>
-      <Bars max={cold.tries} rows={heat.points.map((p) => ({ label: L(`Température ${n(p.temperature, 1)}`, `Temperature ${n(p.temperature, 1)}`), sub: [...new Set(p.answers)].slice(0, 2).join(', '), value: p.distinct, text: t.refusedOf(p.distinct, p.tries) }))} />
-      <p slot="note">{L(`La demande, posée ${cold.tries} fois à chaque réglage : inventer un nom pour un café tenu par des chats. Vous pouvez faire l’essai sur votre modèle, page « Tester ».`, `The request, asked ${cold.tries} times at each setting: invent a name for a café run by cats. You can try it on your own model, on the “Test” page.`)}</p>
+      <Bars max={cold.tries} rows={heat.points.map((p) => ({ label: L(`Température ${n(p.temperature, 1)}`, `Temperature ${n(p.temperature, 1)}`), sub: [...new Set(p.answers)].slice(0, 2).join(', '), value: p.distinct, text: t.refusedOf(p.distinct, p.tries), model: 'Gemma' }))} />
+      <p slot="note">{L(`La demande, posée ${cold.tries} fois à chaque réglage : inventer un nom pour un café tenu par des chats.`, `The request, asked ${cold.tries} times at each setting: invent a name for a café run by cats.`)}</p>
     </Finding>
 
     <section class="all" id="mesures">
-      <h2>{t.oursTitle}</h2>
-      <p class="found">{t.oursText}</p>
-      <ul class="ours">{tests.map((x) => <li><a href={testHref(lang, x.slug)}>{x.title[lang]}</a><span class="soft">{x.summary[lang]}</span></li>)}</ul>
-      <h2 id="uncensored">{t.uncTitle}</h2>
+      <h3>{L('Fiches par modèle', 'Sheets by model')}</h3>
+      <p class="measure">{L('Chaque fiche donne les réglages exacts, les réussites et les échecs.', 'Each sheet gives the exact settings, what worked and what failed.')}</p>
+      <ul class="ours">{tests.map((x) => <li style={`--c:${tint(x.title[lang])}`}><a href={testHref(lang, x.slug)}>{x.title[lang]}</a><span class="soft">{x.summary[lang]}</span></li>)}</ul>
+      <h3 id="uncensored">{t.uncTitle}</h3>
       <p class="measure">{t.uncText}</p>
       <p class="measure"><strong>{t.uncFinding}</strong></p>
       <Refusals lang={lang} tests={tests.filter((x) => x.kind === 'model')} link />
       <p class="small soft">{t.uncLimit} <a href={href(lang, 'method')}>{t.method}</a></p>
     </section>
+
+    <header class="group" id="scores-publics"><h2>{groups[1][1]}</h2><p>{L('Ces deux graphes ne viennent pas de notre PC. Ils reprennent des classements publiés par d’autres, avec leur lien et la date du relevé.', 'These two charts do not come from our PC. They reuse rankings published by others, with their link and the date we read them.')}</p></header>
+
+    <Finding lang={lang} id="ecart" name={L('Modèles locaux et en ligne', 'Local and online models')}
+      found={L(`Sur cet indice, le premier modèle en ligne obtient ${best.index} points. Le meilleur modèle de la liste qui tourne sur un PC, ${bestHome.name}, en obtient ${bestHome.index}.`, `On this index, the top online model scores ${best.index} points. The best model on the list that runs on a PC, ${bestHome.name}, scores ${bestHome.index}.`)}
+      facts={[[L('Indice', 'Index'), aa.metric], [L('Relevé le', 'Read on'), when(aa.read_on)]]} raw={['externe-artificial-analysis.json']} source={{ name: aa.source, url: aa.url }}
+      cols={[t.colModel, L('Type', 'Type'), 'Score']} rows={aa.models.map((m) => [m.name, where[m.where], m.index])}>
+      <Bars max={100} away={L('en ligne ou sur serveur', 'online or on a server')} rows={aa.models.map((m) => ({ label: m.name, sub: where[m.where], value: m.index, text: String(m.index), home: m.where === 'home' }))} />
+      <p slot="note">{L('Ces scores portent sur la version complète de chaque modèle, réglée au maximum de sa réflexion : compressé et chez vous, un modèle peut faire un peu moins bien. Les tâches sont difficiles (code, science, travail de bureau). Pour écrire un mail, l’écart se sent beaucoup moins.', 'These scores cover the full version of each model, at its maximum thinking setting: compressed and at home, a model may do a little worse. The tasks are hard (code, science, office work). For writing an email, the gap is much less noticeable.')}</p>
+    </Finding>
+
+    <Finding lang={lang} id="compression" name={L('Effet de la compression', 'Effect of compression')}
+      found={L(`Compresser un modèle réduit sa taille, au prix d’un peu de précision. Entre la version de ${n(q('Q8').file_gb)} Go et celle de ${n(q('Q2').file_gb)} Go, Qwen4 perd ${n(q('Q8').index - q('Q2').index, 1)} points, moins que la marge d’erreur. La version à 1 bit descend à ${n(q('IQ1').index, 1)}.`, `Compressing a model makes it smaller, at the cost of some precision. Between the ${n(q('Q8').file_gb)} GB and ${n(q('Q2').file_gb)} GB versions, Qwen4 loses ${n(q('Q8').index - q('Q2').index, 1)} points, less than the margin of error. The 1-bit version drops to ${n(q('IQ1').index, 1)}.`)}
+      facts={[[L('Modèle', 'Model'), oe.model], [L('Indice', 'Index'), oe.metric], [L('Relevé le', 'Read on'), when(oe.read_on)]]} raw={['externe-openevals.json']} source={{ name: oe.source, url: oe.url }}
+      cols={['Version', t.colSize, 'Score', L('Marge (95 %)', 'Margin (95%)')]} rows={oe.versions.map((v) => [v.quant, `${n(v.file_gb, 1)} ${t.gb}`, n(v.index, 1), `${n(v.ci_low, 1)} – ${n(v.ci_high, 1)}`])}>
+      <Bars max={100} rows={oe.versions.map((v) => ({ label: v.quant, sub: `${n(v.file_gb)} ${t.gb}`, value: v.index, text: n(v.index, 1), lo: v.ci_low, hi: v.ci_high, model: oe.model }))} />
+      <p slot="note">{L('Le trait noir montre la marge d’erreur : quand deux traits se recouvrent largement, on ne peut pas dire que l’un est meilleur. Les épreuves sont du code et des tâches dans un terminal, menées par un agent.', 'The black line shows the margin of error: when two lines overlap widely, you cannot say one is better. The tasks are coding and terminal work, carried out by an agent.')}</p>
+    </Finding>
   </div>
 </Base>
 <script>
@@ -168,14 +190,18 @@ const cond = (m: { engine: string; date: string }): [string, string][] => [[L('M
 </script>
 <style>
   .head { background: var(--hero); color: #fff; padding-block: clamp(2.25rem, 1.5rem + 3vw, 4rem); } .head h1 { font-size: clamp(2.1rem, 1.3rem + 3.4vw, 3.8rem); letter-spacing: -0.03em; } .head .lede { margin-top: 0.9rem; }
-  .jump { display: flex; flex-wrap: wrap; gap: 0.55rem; list-style: none; padding: 0; margin: 1.75rem 0 0; } .jump a { display: block; padding: 0.45rem 0.95rem; border-radius: 99px; background: #ffffff1f; color: #fff; text-decoration: none; } .jump a:hover { background: #ffffff38; }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; color: var(--soft); } .bars + .legend, .dumb + .legend, .curve + .legend { margin-top: 1.1rem; } .legend + :global(.bars) { margin-top: 1.1rem; }
-  .legend span { display: inline-flex; align-items: center; gap: 0.45rem; } .legend i { width: 0.9rem; height: 0.9rem; border-radius: 3px; background: var(--card); } .legend .far { background: var(--soft); } .legend .dot { border-radius: 50%; } .legend .open { background: var(--raised); border: 3px solid var(--card); }
+  .rig { padding-top: clamp(2rem, 1.5rem + 2vw, 3rem); } .rig dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 2rem; margin: 1.3rem 0 1.4rem; padding-block: 1.4rem; border-block: 1px solid var(--line); }
+  .rig dt { color: var(--soft); font-size: 0.92rem; } .rig dd { margin: 0.15rem 0 0; } .rig strong { display: block; font-size: 1.15rem; font-weight: 650; line-height: 1.3; } .rig dd span { display: block; margin-top: 0.35rem; font-size: 0.95rem; color: var(--soft); line-height: 1.45; } .rig > p { max-width: 46rem; }
+  .toc { display: grid; grid-template-columns: 2fr 1fr; gap: 1.2rem 3rem; margin-top: 2.2rem; } .toc > div > a { color: inherit; } .toc ul { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1.4rem; }
+  .group { margin-top: clamp(3rem, 2.5rem + 2vw, 4.5rem); padding-top: 1.6rem; border-top: 3px solid var(--ink); } .group h2 { font-size: clamp(1.8rem, 1.4rem + 1.7vw, 2.7rem); } .group p { margin-top: 0.5rem; color: var(--soft); max-width: 46rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; color: var(--soft); margin-bottom: 1.2rem; } .curve + .legend { margin: 1.1rem 0 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 0.45rem; } .legend i { width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--soft); } .legend .dot { border-radius: 50%; } .legend .open { background: var(--raised); border: 3px solid var(--soft); }
   .price { margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.6rem; } .price input { font: inherit; width: 6rem; padding: 0.4rem 0.6rem; margin-left: 0.4rem; border: 1.5px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); } .price strong { font-size: 1.35rem; }
   .dumb { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.95rem; } .dumb li { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) 9rem; gap: 1.2rem; align-items: center; } .dumb .who { line-height: 1.25; } .dumb small { display: block; color: var(--soft); font-size: 0.88rem; } .dumb .val { font-weight: 650; font-variant-numeric: tabular-nums; }
-  .dumb .lane { position: relative; height: 1.2rem; } .dumb .lane::before { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--code); } .dumb .lane i { position: absolute; top: calc(50% - 3px); height: 6px; background: color-mix(in srgb, var(--card) 40%, var(--raised)); } .dumb .lane b { position: absolute; top: calc(50% - 8px); width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--raised); border: 3px solid var(--card); } .dumb .lane .to { background: var(--card); z-index: 1; }
-  .curve { display: block; width: 100%; max-width: 46rem; height: auto; overflow: visible; } .curve path { fill: none; stroke: var(--card); stroke-width: 2.5; } .curve circle { fill: var(--card); stroke: var(--raised); stroke-width: 2; } .curve text { fill: var(--soft); font-size: 15px; } .curve .v { fill: var(--ink); font-weight: 650; font-size: 17px; } .curve .axis { stroke: var(--line); }
-  .all { padding-block: 3rem 5rem; border-top: 1px solid var(--line); } .all > * + * { margin-top: 0.8rem; } .all h2:not(:first-child) { margin-top: 3rem; } .found { font-size: 1.2rem; }
-  .ours { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0.9rem; } .ours li { background: var(--raised); border-radius: 12px; padding: 1.1rem 1.25rem; } .ours a { font-weight: 650; } .ours span { display: block; margin-top: 0.3rem; font-size: 0.97rem; }
-  @media (max-width: 38rem) { .dumb li { grid-template-columns: 1fr auto; gap: 0.2rem 0.8rem; } .dumb .lane { grid-column: 1 / -1; grid-row: 2; margin-inline: 8px; } }
+  .dumb .lane { position: relative; height: 1.2rem; } .dumb .lane::before { content: ''; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: var(--code); } .dumb .lane i { position: absolute; top: calc(50% - 3px); height: 6px; background: color-mix(in srgb, var(--c) 40%, var(--raised)); } .dumb .lane b { position: absolute; top: calc(50% - 8px); width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--raised); border: 3px solid var(--c); } .dumb .lane .to { background: var(--c); z-index: 1; }
+  .curve { display: block; width: 100%; max-width: 46rem; height: auto; overflow: visible; } .curve path { fill: none; stroke: var(--f-gemma); stroke-width: 2.5; } .curve circle { fill: var(--f-gemma); stroke: var(--raised); stroke-width: 2; } .curve text { fill: var(--soft); font-size: 15px; } .curve .v { fill: var(--ink); font-weight: 650; font-size: 17px; } .curve .axis { stroke: var(--line); }
+  .all { padding-block: 3rem 1rem; border-top: 1px solid var(--line); } .all > * + * { margin-top: 0.8rem; } .all h3 { font-size: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem); } .all h3:not(:first-child) { margin-top: 3rem; }
+  .ours { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 0.9rem; } .ours li { background: var(--raised); border-radius: 12px; padding: 1.1rem 1.25rem; } .ours a { font-weight: 650; } .ours a::before { content: ''; display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; background: var(--c); margin-right: 0.5rem; } .ours span { display: block; margin-top: 0.3rem; font-size: 0.97rem; }
+  @media (max-width: 62rem) { .rig dl { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 38rem) { .rig dl, .toc { grid-template-columns: 1fr; } .dumb li { grid-template-columns: 1fr auto; gap: 0.2rem 0.8rem; } .dumb .lane { grid-column: 1 / -1; grid-row: 2; margin-inline: 8px; } }
 </style>

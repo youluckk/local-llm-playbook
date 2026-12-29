@@ -127,6 +127,13 @@ def main() -> int:
             errors.append(f"watch : entrée invalide « {e['title']} »")
         if e["status"] == "tested" and e.get("slug") not in slugs:
             errors.append(f"watch : « {e['title']} » testé mais sans fiche")
+    news = json.loads((CONTENT / "news.json").read_text(encoding="utf-8"))
+    bilingual("news", news, errors)
+    for e in news:
+        if e["section"] not in ("models", "speed", "tools", "media", "research") or not e["url"].startswith("https://") or e["date"] > e["added"]:
+            errors.append(f"news : entrée invalide « {e['title']['fr']} »")
+    seen = [e["url"].rstrip("/") for e in news]
+    errors += [f"news : doublon {u}" for u in sorted({u for u in seen if seen.count(u) > 1})]
     sources = json.loads((CONTENT / "sources.json").read_text(encoding="utf-8"))["sources"]
     bilingual("sources", sources, errors)
     for s in sources:

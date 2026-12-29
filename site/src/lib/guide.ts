@@ -5,13 +5,13 @@ import type { Lang } from './i18n';
 
 export interface SiteModel extends Model { license: string; why: { fr: string; en: string }; test?: string; template?: string }
 export interface Proof { href: string; speed: string }
-export interface Ctx { lang: Lang; models: SiteModel[]; proofs: Record<string, Proof>; bench: string }
+export interface Ctx { lang: Lang; models: SiteModel[]; proofs: Record<string, Proof>; bench: string; pc?: string }
 export interface State { pc: Pc; os: Os; use: Use; model?: string; way: 'app' | 'cli' }
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const num = (lang: Lang, v: number, d = 1) => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { maximumFractionDigits: d, minimumFractionDigits: v % 1 && d ? d : 0 }).format(v);
 const pick = <T,>(lang: Lang, v: readonly [T, T]) => v[lang === 'fr' ? 0 : 1];
-const ext = (url: string, text: string, cls = '') => `<a href="${esc(url)}"${cls && ` class="${cls}"`}>${text}</a>`;
+export const ext = (url: string, text: string, cls = '') => `<a href="${esc(url)}"${cls && ` class="${cls}"`}>${text}</a>`;
 
 /** La mémoire du PC en carrés, remplie par le modèle choisi. */
 export function trays(ctx: Ctx, pc: Pc, c?: Choice): string {
@@ -74,8 +74,9 @@ const evidence = (ctx: Ctx, c: Choice) => {
   return t.calc;
 };
 
-export function optionCards(ctx: Ctx, s: State, o: Options): string {
-  const t = guideText(ctx.lang);
+/** `words` : ce que disent les boutons, quand la page fait autre chose qu'afficher les étapes plus bas. */
+export function optionCards(ctx: Ctx, s: State, o: Options, words?: { show: string; shown: string }): string {
+  const g = guideText(ctx.lang), t = { ...g, ...(words ?? { show: g.show, shown: g.shown }) };
   if (!o.main) {
     const can = (Object.keys(USES) as Use[]).filter((u) => answer(options(ctx.models, u, s.pc)) === 'yes');
     return `<div class="nope"><p class="big">${t.none}</p><p>${missing(ctx, s)}</p>${can.length ? `<p>${t.meanwhile}</p><p class="row">${can.map((u) => `<button type="button" class="ghost" data-use="${u}">${pick(ctx.lang, USES[u].name)}</button>`).join('')}</p>` : ''}</div>`;
@@ -94,8 +95,8 @@ export function optionCards(ctx: Ctx, s: State, o: Options): string {
 
 // ---------- Étapes ----------
 interface Step { title: string; body: string }
-const copyBox = (ctx: Ctx, text: string) => { const t = guideText(ctx.lang); return `<div class="copy"><code>${esc(text)}</code><button type="button" data-copy="${esc(text)}">${t.copy}</button></div>`; };
-const install = (os: Os) => (os === 'windows' ? 'irm https://llama.app/install.ps1 | iex' : 'curl -LsSf https://llama.app/install.sh | sh');
+export const copyBox = (ctx: Pick<Ctx, 'lang'>, text: string) => { const t = guideText(ctx.lang); return `<div class="copy"><code>${esc(text)}</code><button type="button" data-copy="${esc(text)}">${t.copy}</button></div>`; };
+export const install = (os: Os) => (os === 'windows' ? 'irm https://llama.app/install.ps1 | iex' : 'curl -LsSf https://llama.app/install.sh | sh');
 
 function steps(ctx: Ctx, s: State, c: Choice): Step[] {
   const fr = ctx.lang === 'fr', L = (a: string, b: string) => (fr ? nb(a) : b), m = c.model as SiteModel, b = c.build;
@@ -144,7 +145,7 @@ function steps(ctx: Ctx, s: State, c: Choice): Step[] {
   };
   const bench: Step = {
     title: L('Testez-le sur votre PC', 'Test it on your PC'),
-    body: `<p>${L('Notre page de tests mesure sa vitesse chez vous et vérifie ce qu’il sait faire.', 'Our test page measures its speed on your machine and checks what it can do.')}</p><p>${ext(`${ctx.bench}?app=${s.way === 'cli' ? 'llamacpp' : 'lmstudio'}`, L('Tester ce modèle', 'Test this model'), 'button')}</p>`,
+    body: `<p>${L('Notre page de tests mesure sa vitesse chez vous et vérifie ce qu’il sait faire.', 'Our test page measures its speed on your machine and checks what it can do.')}</p><p>${ext(`${ctx.bench}?${ctx.pc ? `${ctx.pc}&` : ''}app=${s.way === 'cli' ? 'llamacpp' : 'lmstudio'}&use=${s.use}&model=${m.id}`, L('Tester ce modèle', 'Test this model'), 'button')}</p>`,
   };
   if (s.way === 'cli') return [engine, {
     title: L('Lancez le modèle', 'Start the model'),
