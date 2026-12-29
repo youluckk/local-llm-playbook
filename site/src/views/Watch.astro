@@ -1,55 +1,91 @@
 ---
 import Base from '../layouts/Base.astro';
-import { date, href, testHref, ui, type Lang } from '../lib/i18n';
-import { ICONS, type Use } from '../lib/guide-text';
-import { allTests, watchList } from '../lib/tests';
+import { date, href, ui, type Lang } from '../lib/i18n';
+import { newsList, watchList } from '../lib/tests';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang];
-const items = await watchList();
-const tests = await allTests();
-const icon: Record<string, Use> = { text: 'chat', image: 'draw', video: 'film', audio: 'listen', decision: 'sort', '3d': 'draw' };
+const news = await newsList(), items = await watchList();
+type News = (typeof news)[number];
+const lead = news.find((n) => n.lead) ?? news[0], rest = news.filter((n) => n !== lead);
+// Un mois sous les yeux, compté depuis la dernière nouvelle ; le reste est replié.
+const limit = lead ? new Date(new Date(`${news[0].date}T12:00:00Z`).getTime() - 30 * 864e5).toISOString().slice(0, 10) : '';
+const byDay = (list: News[]) => [...new Set(list.map((n) => n.date))].map((day) => ({ day, list: list.filter((n) => n.date === day) }));
+const groups = [{ old: false, days: byDay(rest.filter((n) => n.date >= limit)) }, { old: true, days: byDay(rest.filter((n) => n.date < limit)) }].filter((g) => g.days.length);
+const sections = (Object.keys(t.section) as News['section'][]).filter((s) => news.some((n) => n.section === s));
 const to = items.filter((w) => w.status === 'to-test'), no = items.filter((w) => w.status === 'dismissed');
+const site = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+const updated = news.map((n) => n.added).sort().at(-1);
 ---
-<Base lang={lang} page="watch" title={t.watch} alternate={href(lang === 'fr' ? 'en' : 'fr', 'watch')}>
+<Base lang={lang} page="watch" title={t.watch} description={t.watchPage} alternate={href(lang === 'fr' ? 'en' : 'fr', 'watch')}>
   <div class="head"><div class="wrap">
     <h1>{t.watchHead}</h1>
     <p class="lede">{t.watchPage}</p>
-    <p class="more"><a href={href(lang, 'sources')}>{t.sourcesLink}</a></p>
+    <p class="meta small">{updated && <span>{t.newsUpdated} {date(lang, updated)}</span>}<a href={href(lang, 'sources')}>{t.sourcesLink}</a></p>
   </div></div>
-  <div class="wrap page">
-    <section>
-      <h2>{t.groupTo} <span>{to.length}</span></h2>
-      <ul class="grid">{to.map((w) => (
-        <li>
-          <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" set:html={ICONS[icon[w.domain]]} />
-          <div><h3><a href={w.url}>{w.title}</a></h3><p class="small soft">{t.kind[w.kind]}, {t.domain[w.domain]}. {date(lang, w.added)}</p><p>{w.why[lang]}</p></div>
-        </li>
-      ))}</ul>
-    </section>
-    <div class="two">
-      <section>
-        <h2>{t.groupDone} <span>{tests.length}</span></h2>
-        <ul class="plain">{tests.map((x) => <li><a href={testHref(lang, x.slug)}>{x.title[lang]}</a><span class="soft">{t.verdict[x.verdict]}</span></li>)}</ul>
-      </section>
-      <section>
-        <h2>{t.groupNo} <span>{no.length}</span></h2>
-        <ul class="plain">{no.map((w) => <li class="why"><a href={w.url}>{w.title}</a><p class="small">{w.why[lang]}</p></li>)}</ul>
-      </section>
-    </div>
+  <div class="wrap page" id="news">
+    {!lead ? <p class="empty">{t.newsEmpty}</p> : <>
+      <div class="filter" role="group" aria-label={t.newsFilter} hidden>
+        <button type="button" data-s="" aria-pressed="true">{t.newsAll}</button>
+        {sections.map((s) => <button type="button" data-s={s} aria-pressed="false">{t.section[s]}</button>)}
+      </div>
+      <article class="lead" data-section={lead.section}>
+        <p class="tag"><b>{t.newsLead}</b> {t.section[lead.section]}</p>
+        <h2><a href={lead.url}>{lead.title[lang]}</a></h2>
+        <p class="sum">{lead.summary[lang]}</p>
+        <p class="small soft">{date(lang, lead.date)}, {lead.source}. <a href={lead.url}>{t.newsRead} ({site(lead.url)})</a></p>
+      </article>
+      {groups.map((g) => {
+        const body = g.days.map(({ day, list }) => (
+          <section class="day"><h2><time datetime={day}>{date(lang, day)}</time></h2>
+            <div class="list">{list.map((n) => (
+              <article data-section={n.section}>
+                <p class="tag">{t.section[n.section]}</p>
+                <h3><a href={n.url}>{n.title[lang]}</a></h3>
+                <p>{n.summary[lang]}</p>
+                <p class="small soft">{n.source}. <a href={n.url}>{t.newsRead} ({site(n.url)})</a></p>
+              </article>
+            ))}</div>
+          </section>
+        ));
+        return g.old ? <details class="old"><summary>{t.newsOlder}</summary>{body}</details> : body;
+      })}
+      <p class="small soft note">{t.newsNote}</p>
+    </>}
   </div>
+  <section class="soon"><div class="wrap">
+    <h2>{t.soonTitle}</h2>
+    <p>{t.soonText}</p>
+    <ul>{to.map((w) => <li><a href={w.url}>{w.title}</a> <span class="soft small">{t.kind[w.kind]}, {t.domain[w.domain]}</span><p>{w.why[lang]}</p></li>)}</ul>
+    {no.length > 0 && <details><summary>{t.soonNo} ({no.length})</summary><ul>{no.map((w) => <li><a href={w.url}>{w.title}</a><p>{w.why[lang]}</p></li>)}</ul></details>}
+  </div></section>
 </Base>
+<script>
+  const root = document.getElementById('news')!, bar = root.querySelector<HTMLElement>('.filter');
+  if (bar) {
+    bar.hidden = false; // sans JavaScript, tout reste affiché et le filtre n'apparaît pas
+    const show = (s: string) => {
+      for (const b of bar.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.s === s));
+      for (const a of root.querySelectorAll<HTMLElement>('article')) a.hidden = !!s && a.dataset.section !== s;
+      for (const d of root.querySelectorAll<HTMLElement>('.day, .old')) d.hidden = !d.querySelector('article:not([hidden])');
+      history.replaceState(null, '', s ? `#${s}` : location.pathname + location.search);
+    };
+    bar.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b) show(b.dataset.s!); });
+    const asked = location.hash.slice(1);
+    if (asked && bar.querySelector(`[data-s="${CSS.escape(asked)}"]`)) show(asked);
+  }
+</script>
 <style>
-  .head { background: var(--hero); color: #fff; padding-block: clamp(2.25rem, 1.5rem + 3vw, 4rem); }
-  .head h1 { font-size: clamp(2.1rem, 1.3rem + 3.4vw, 3.8rem); letter-spacing: -0.03em; }
-  .head .lede { margin-top: 0.9rem; } .more { margin-top: 1.4rem; } .more a { display: inline-block; padding: 0.6rem 1.15rem; border-radius: 7px; background: #fff; color: #14233c; font-weight: 600; text-decoration: none; }
-  .page { padding-block: clamp(2.5rem, 2rem + 2vw, 4rem) 5rem; }
-  h2 span { display: inline-grid; place-items: center; min-width: 1.9rem; height: 1.9rem; padding-inline: 0.5rem; border-radius: 99px; background: var(--code); font-size: 1rem; vertical-align: 0.15em; margin-left: 0.3rem; letter-spacing: 0; }
-  ul { list-style: none; padding: 0; margin: 1.25rem 0 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }
-  .grid li { display: grid; grid-template-columns: auto 1fr; gap: 1rem; background: var(--raised); border-radius: 12px; padding: 1.3rem 1.4rem; }
-  .grid svg { color: var(--card); } .grid h3 a { color: inherit; } .grid p + p { margin-top: 0.5rem; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 4rem; margin-top: 3.5rem; }
-  .plain li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 1rem; padding-block: 0.8rem; border-bottom: 1px solid var(--line); } .plain a { font-weight: 600; } .why p { flex-basis: 100%; }
-  @media (max-width: 52rem) { .two { grid-template-columns: 1fr; } }
+  .head { background: var(--hero); color: #fff; padding-block: clamp(2.25rem, 1.5rem + 3vw, 4rem); } .head h1 { font-size: clamp(2.1rem, 1.3rem + 3.4vw, 3.8rem); letter-spacing: -0.03em; } .head .lede { margin-top: 0.9rem; }
+  .meta { margin-top: 1.3rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; } .meta a { color: #fff; }
+  .page { padding-block: clamp(1.75rem, 1.5rem + 1vw, 2.5rem) 4rem; } [hidden] { display: none !important; }
+  .filter { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; } .filter button { padding: 0.5rem 1.05rem; border-radius: 7px; border: 2px solid var(--line); background: var(--raised); font-weight: 600; } .filter button:hover { border-color: var(--soft); } .filter [aria-pressed='true'] { background: var(--btn); border-color: var(--btn); color: #fff; }
+  .tag { font-weight: 600; font-size: 0.95rem; color: var(--soft); } .tag b { display: inline-block; margin-right: 0.5rem; padding: 0.1rem 0.7rem; border-radius: 99px; background: var(--btn); color: #fff; }
+  article h2 a, article h3 a { color: inherit; text-decoration-color: transparent; } article h2 a:hover, article h3 a:hover { text-decoration-color: currentColor; }
+  .lead { padding-bottom: 2.25rem; } .lead h2 { margin-top: 0.7rem; font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.1rem); letter-spacing: -0.025em; max-width: 24ch; } .sum { margin-top: 0.9rem; font-size: 1.2rem; line-height: 1.55; max-width: 46rem; } .lead .small { margin-top: 0.9rem; }
+  .day { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem 2.5rem; padding-block: 1.8rem; border-top: 1px solid var(--line); } .day > h2 { font-size: 1.05rem; line-height: 1.4; }
+  .list { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem; } .list h3 { margin-top: 0.25rem; font-size: 1.3rem; line-height: 1.25; } .list h3 + p { margin-top: 0.5rem; } .list .small { margin-top: 0.5rem; }
+  .old > summary { cursor: pointer; padding-block: 1.2rem; border-top: 1px solid var(--line); color: var(--link); font-weight: 600; } .note { padding-top: 1.5rem; border-top: 1px solid var(--line); max-width: none; } .empty { font-size: 1.2rem; }
+  .soon { background: var(--band); padding-block: clamp(2.25rem, 2rem + 1.5vw, 3.5rem) 4rem; } .soon h2 + p { margin-top: 0.4rem; } .soon ul { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1.5rem 2.5rem; } .soon a { font-weight: 650; } .soon li p { margin-top: 0.25rem; } .soon details { margin-top: 2rem; } .soon summary { cursor: pointer; color: var(--link); }
+  @media (max-width: 58rem) { .list { grid-template-columns: 1fr; } } @media (max-width: 46rem) { .day { grid-template-columns: 1fr; } }
 </style>

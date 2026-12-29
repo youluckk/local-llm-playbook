@@ -24,6 +24,8 @@ const measure = z.object({
   gen_tokens: z.number().int().positive().optional(),
   elapsed_s: z.number().positive().optional(),
   latency_ms: z.number().positive().optional(),
+  audio_s: z.number().positive().optional(), // durée de l'enregistrement transcrit
+  wer_pct: z.number().nonnegative().optional(), // mots faux, oubliés ou ajoutés, pour 100 mots
   vram_mib: z.number().nonnegative().optional(),
   recalled: z.boolean().optional(),
   recall_note: t.optional(),
@@ -73,6 +75,16 @@ const watch = defineCollection({
   }).strict(),
 });
 
+const news = defineCollection({
+  loader: file('../content/news.json', {
+    parser: (text) => JSON.parse(text).map((e: { url: string }, order: number) => ({ id: e.url, order, ...e })),
+  }),
+  schema: z.object({
+    id: z.string(), order: z.number(), date: day, added: day, section: z.enum(['models', 'speed', 'tools', 'media', 'research']),
+    title: t, summary: t, source: z.string().min(1), url: z.url(), lead: z.boolean().optional(),
+  }).strict(),
+});
+
 const sources = defineCollection({
   loader: file('../content/sources.json', {
     parser: (text) => JSON.parse(text).sources.map((e: { url: string }, order: number) => ({ id: e.url, order, ...e })),
@@ -93,7 +105,7 @@ const models = defineCollection({
   schema: z.object({
     id: z.string(), order: z.number(), use: z.enum(['chat', 'work', 'see', 'draw', 'film', 'listen', 'speak', 'sort']),
     name: z.string(), license: z.string(), why: t, moe: z.boolean().optional(), cpu: z.boolean().optional(),
-    advanced: z.boolean().optional(), test: z.string().optional(), template: z.string().optional(),
+    advanced: z.boolean().optional(), test: z.string().optional(), measure: z.string().optional(), template: z.string().optional(),
     // Du plus complet au plus léger : la page prend le premier qui passe à l'aise.
     builds: z.array(z.object({
       files: z.array(z.object({ repo: z.string(), path: z.string(), bytes: z.number().int().positive() }).strict()).min(1),
@@ -111,4 +123,4 @@ const glossary = defineCollection({
   schema: z.object({ id: z.string(), order: z.number(), name: t, short: t, explain: t }).strict(),
 });
 
-export const collections = { tests, texts, watch, sources, models, glossary };
+export const collections = { tests, texts, watch, news, sources, models, glossary };

@@ -1,0 +1,243 @@
+{
+  "slug": "cohere-transcribe-2-nano",
+  "kind": "model",
+  "order": 9,
+  "date": "2026-12-29",
+  "verdict": "keep",
+  "uncensored": false,
+  "title": {
+    "fr": "Cohere Transcribe 2 Nano",
+    "en": "Cohere Transcribe 2 Nano"
+  },
+  "use": {
+    "fr": "Dicter, transcrire",
+    "en": "Dictation, transcription"
+  },
+  "summary": {
+    "fr": "Notre choix pour dicter en français : moins d'erreurs que Whisper Turbo dans nos deux tests, et quatre fois plus rapide sur le processeur. Son défaut : il invente des phrases si l'enregistrement est totalement muet.",
+    "en": "Our pick for dictation in French: fewer mistakes than Whisper Turbo in both our tests, and four times faster on the processor. Its flaw: it makes up sentences when the recording is completely silent."
+  },
+  "model": {
+    "publisher": {
+      "fr": "Cohere, converti par l'équipe de Handy",
+      "en": "Cohere, converted by the Handy team"
+    },
+    "repo": "handy-computer/cohere-transcribe-2.0-nano-gguf",
+    "params": {
+      "fr": "450M",
+      "en": "450M"
+    },
+    "quant": "Q8_0",
+    "license": "apache-2.0",
+    "size_gib": 0.49
+  },
+  "glossary": [],
+  "measures": [
+    {
+      "id": "cohere-cuda",
+      "label": {
+        "fr": "Cohere Nano, carte graphique",
+        "en": "Cohere Nano, graphics card"
+      },
+      "engine": "transcribe.cpp v0.6.0 (CUDA)",
+      "config": "Q8_0, language=fr",
+      "date": "2026-12-29",
+      "latency_ms": 529.0,
+      "audio_s": 182.1,
+      "vram_mib": 749,
+      "source": {
+        "raw": "transcription-fr.json",
+        "paths": {
+          "latency_ms": [
+            "/models/cohere/speed/cuda/trois_minutes/median_ms"
+          ],
+          "audio_s": [
+            "/models/cohere/speed/cuda/trois_minutes/audio_s"
+          ],
+          "vram_mib": [
+            "/models/cohere/speed/cuda/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cohere-cpu",
+      "label": {
+        "fr": "Cohere Nano, processeur seul",
+        "en": "Cohere Nano, processor only"
+      },
+      "engine": "transcribe.cpp v0.6.0 (CPU, 12 threads)",
+      "config": "Q8_0, language=fr",
+      "date": "2026-12-29",
+      "latency_ms": 3404.0,
+      "audio_s": 182.1,
+      "source": {
+        "raw": "transcription-fr.json",
+        "paths": {
+          "latency_ms": [
+            "/models/cohere/speed/cpu/trois_minutes/median_ms"
+          ],
+          "audio_s": [
+            "/models/cohere/speed/cpu/trois_minutes/audio_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-cuda",
+      "label": {
+        "fr": "Whisper Turbo, carte graphique",
+        "en": "Whisper Turbo, graphics card"
+      },
+      "engine": "transcribe.cpp v0.6.0 (CUDA)",
+      "config": "Q8_0, language=fr",
+      "date": "2026-12-29",
+      "latency_ms": 1075.0,
+      "audio_s": 182.1,
+      "vram_mib": 1125,
+      "source": {
+        "raw": "transcription-fr.json",
+        "paths": {
+          "latency_ms": [
+            "/models/whisper/speed/cuda/trois_minutes/median_ms"
+          ],
+          "audio_s": [
+            "/models/whisper/speed/cuda/trois_minutes/audio_s"
+          ],
+          "vram_mib": [
+            "/models/whisper/speed/cuda/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-cpu",
+      "label": {
+        "fr": "Whisper Turbo, processeur seul",
+        "en": "Whisper Turbo, processor only"
+      },
+      "engine": "transcribe.cpp v0.6.0 (CPU, 12 threads)",
+      "config": "Q8_0, language=fr",
+      "date": "2026-12-29",
+      "latency_ms": 14802.0,
+      "audio_s": 182.1,
+      "source": {
+        "raw": "transcription-fr.json",
+        "paths": {
+          "latency_ms": [
+            "/models/whisper/speed/cpu/trois_minutes/median_ms"
+          ],
+          "audio_s": [
+            "/models/whisper/speed/cpu/trois_minutes/audio_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cohere-fleurs",
+      "label": {
+        "fr": "Cohere Nano, 676 phrases lues",
+        "en": "Cohere Nano, 676 sentences read aloud"
+      },
+      "engine": "transcribe.cpp v0.6.0 (CUDA)",
+      "config": "Q8_0, language=fr",
+      "date": "2026-12-29",
+      "wer_pct": 4.73,
+      "source": {
+        "raw": "transcription-fr.json",
+        "paths": {
+          "wer_pct": [
+            "/models/cohere/fleurs/wer_pct"
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-fleurs",
+      "label": {
+        "fr": "Whisper Turbo, 676 phrases lues",
+        "en": "Whisper Turbo, 676 sentences read aloud"
+      },
+      "engine": "transcribe.cpp v0.6.0 (CUDA)",
+      "config": "Q8_0, language=fr",
+      "date": "2026-12-29",
+      "wer_pct": 5.55,
+      "source": {
+        "raw": "transcription-fr.json",
+        "paths": {
+          "wer_pct": [
+            "/models/whisper/fleurs/wer_pct"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cohere-voxpopuli",
+      "label": {
+        "fr": "Cohere Nano, 566 extraits de débats",
+        "en": "Cohere Nano, 566 clips of debates"
+      },
+      "engine": "transcribe.cpp v0.6.0 (CUDA)",
+      "config": "Q8_0, language=fr",
+      "date": "2026-12-29",
+      "wer_pct": 8.32,
+      "source": {
+        "raw": "transcription-fr.json",
+        "paths": {
+          "wer_pct": [
+            "/models/cohere/voxpopuli/wer_pct"
+          ]
+        }
+      }
+    },
+    {
+      "id": "whisper-voxpopuli",
+      "label": {
+        "fr": "Whisper Turbo, 566 extraits de débats",
+        "en": "Whisper Turbo, 566 clips of debates"
+      },
+      "engine": "transcribe.cpp v0.6.0 (CUDA)",
+      "config": "Q8_0, language=fr",
+      "date": "2026-12-29",
+      "wer_pct": 9.77,
+      "source": {
+        "raw": "transcription-fr.json",
+        "paths": {
+          "wer_pct": [
+            "/models/whisper/voxpopuli/wer_pct"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "cohere-cuda",
+  "refusals": [],
+  "lab_id": null,
+  "command": "uv run scripts/mesure_voix.py vitesse cohere-transcribe-2.0-nano-Q8_0.gguf --fleurs fleurs/ --backend cpu",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf"
+    },
+    {
+      "label": "Modèle d’origine / original model",
+      "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"
+    },
+    {
+      "label": "Whisper Turbo testé / tested Whisper Turbo",
+      "url": "https://huggingface.co/handy-computer/whisper-large-v3-turbo-gguf"
+    },
+    {
+      "label": "transcribe.cpp",
+      "url": "https://github.com/handy-computer/transcribe.cpp"
+    },
+    {
+      "label": "Phrases lues (FLEURS) / read sentences (FLEURS)",
+      "url": "https://huggingface.co/datasets/google/fleurs"
+    },
+    {
+      "label": "Débats (VoxPopuli) / debates (VoxPopuli)",
+      "url": "https://huggingface.co/datasets/facebook/voxpopuli"
+    }
+  ]
+}

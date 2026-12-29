@@ -24,6 +24,10 @@ export const engineName = (e: string) => e.replace(/ (b\d+|v[\d.]+)/, '');
 export async function watchList() {
   return (await getCollection('watch')).map((w) => tidy(w.data)).sort((a, b) => b.added.localeCompare(a.added) || a.order - b.order);
 }
+/** Les nouvelles validées, la plus récente d'abord. */
+export async function newsList() {
+  return (await getCollection('news')).map((n) => tidy(n.data)).sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order);
+}
 export async function glossaryList() {
   return (await getCollection('glossary')).map((g) => tidy(g.data)).sort((a, b) => a.order - b.order);
 }

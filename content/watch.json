@@ -96,7 +96,7 @@
     }
   },
   {
-    "status": "to-test",
+    "status": "tested",
     "added": "2026-12-27",
     "title": "Cohere Transcribe 2 Nano",
     "kind": "model",
@@ -105,7 +105,8 @@
     "why": {
       "fr": "Transforme la voix en texte dans 14 langues, dont le français. Avec 0,85 Go, il pourrait se passer de carte graphique.",
       "en": "Turns speech into text in 14 languages. At 0.85 GB, it might not need a graphics card."
-    }
+    },
+    "slug": "cohere-transcribe-2-nano"
   },
   {
     "status": "to-test",

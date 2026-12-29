@@ -1,16 +1,19 @@
 ---
-// Barres horizontales. Bleu : tourne chez soi. Gris : le reste. La valeur est toujours écrite à côté.
-interface Row { label: string; sub?: string; value: number; text: string; home?: boolean; lo?: number; hi?: number }
-interface Props { rows: Row[]; max?: number }
-const { rows, max = Math.max(...rows.map((r) => r.hi ?? r.value)) } = Astro.props;
+// Barres horizontales. Une couleur par famille de modèles, gris pour ce qui ne tourne pas sur un PC. La valeur est toujours écrite à côté.
+import { family, FAMILIES, tint } from '../lib/families';
+interface Row { label: string; sub?: string; value: number; text: string; home?: boolean; model?: string; lo?: number; hi?: number }
+interface Props { rows: Row[]; max?: number; away?: string }
+const { rows, max = Math.max(...rows.map((r) => r.hi ?? r.value)), away } = Astro.props;
 const pct = (v: number) => `${Math.max(0.5, (v / max) * 100)}%`;
+const keys = [...new Set(rows.filter((r) => r.home !== false).map((r) => family(r.model ?? r.label)).filter((f) => !!f))];
 ---
+{(keys.length > 1 || away) && <p class="legend small">{keys.map((f) => <span><i style={`background:var(--f-${f})`}></i>{FAMILIES[f!]}</span>)}{away && <span><i style="background:var(--f-away)"></i>{away}</span>}</p>}
 <ul class="bars">
   {rows.map((r) => (
-    <li>
+    <li title={`${r.label}${r.sub ? `, ${r.sub}` : ''} : ${r.text}`}>
       <span class="who"><strong>{r.label}</strong>{r.sub && <small>{r.sub}</small>}</span>
       <span class="lane" aria-hidden="true">
-        <i class={r.home === false ? 'far' : ''} style={`width:${pct(r.value)}`}></i>
+        <i style={`width:${pct(r.value)};background:${tint(r.model ?? r.label, r.home !== false)}`}></i>
         {r.lo !== undefined && <b style={`left:${pct(r.lo)};width:${((r.hi! - r.lo) / max) * 100}%`}></b>}
       </span>
       <span class="val">{r.text}</span>
@@ -18,13 +21,14 @@ const pct = (v: number) => `${Math.max(0.5, (v / max) * 100)}%`;
   ))}
 </ul>
 <style>
-  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
   li { display: grid; /* Colonnes fixes : toutes les barres partagent exactement la même échelle. */ grid-template-columns: 11.5rem minmax(0, 1fr) 7.5rem; gap: 0.9rem; align-items: center; }
   .who { line-height: 1.25; } .who strong { font-weight: 600; } small { display: block; color: var(--soft); font-size: 0.88rem; }
-  .lane { position: relative; height: 1.35rem; background: var(--code); border-radius: 0 4px 4px 0; }
-  i { display: block; height: 100%; background: var(--card); border-radius: 0 4px 4px 0; }
-  i.far { background: var(--soft); }
+  .lane { position: relative; height: 1.1rem; border-left: 1px solid var(--line); }
+  .lane i { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+  li:hover .lane i { filter: brightness(1.08); }
   b { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--ink); } b::before, b::after { content: ''; position: absolute; top: -5px; height: 12px; border-left: 2px solid var(--ink); } b::after { right: 0; }
   .val { font-variant-numeric: tabular-nums; font-weight: 650; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; color: var(--soft); margin-bottom: 1.2rem; } .legend span { display: inline-flex; align-items: center; gap: 0.45rem; } .legend i { width: 0.8rem; height: 0.8rem; border-radius: 3px; }
   @media (max-width: 38rem) { li { grid-template-columns: 1fr auto; gap: 0.15rem 0.8rem; } .lane { grid-column: 1 / -1; grid-row: 2; } }
 </style>

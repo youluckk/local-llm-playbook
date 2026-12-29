@@ -83,7 +83,7 @@ def readme_table(lang: str, sheets: list[dict]) -> str:
             continue
         h = next(m for m in d["measures"] if m["id"] == d["headline"])
         longest = max((m.get("prompt_tokens") or 0 for m in d["measures"] if m.get("recalled")), default=0)
-        speed = f"{n(h['gen_tok_s'], 1)} {tok_s}" if h.get("gen_tok_s") else f"{n(h['latency_ms'])} {ms}"
+        speed = f"{n(h['gen_tok_s'], 1)} {tok_s}" if h.get("gen_tok_s") else f"{n(h['audio_s'] / 60)} min audio : {n(h['latency_ms'] / 1000, 1)} s".replace(" :", " :" if lang == "fr" else ":") if h.get("audio_s") else f"{n(h['latency_ms'])} {ms}"
         rows.append(f"| {d['title'][lang]} | {n(d['model']['size_gib'], 1)} {gb} | {speed} | {h['engine']} | "
                     f"{n(longest) + ' ' + tok if longest else none if h.get('gen_tok_s') else na} | {verdicts[d['verdict']]} |")
     return "\n".join(rows)
@@ -127,6 +127,13 @@ def main() -> int:
             errors.append(f"watch : entrée invalide « {e['title']} »")
         if e["status"] == "tested" and e.get("slug") not in slugs:
             errors.append(f"watch : « {e['title']} » testé mais sans fiche")
+    news = json.loads((CONTENT / "news.json").read_text(encoding="utf-8"))
+    bilingual("news", news, errors)
+    for e in news:
+        if e["section"] not in ("models", "speed", "tools", "media", "research") or not e["url"].startswith("https://") or e["date"] > e["added"]:
+            errors.append(f"news : entrée invalide « {e['title']['fr']} »")
+    seen = [e["url"].rstrip("/") for e in news]
+    errors += [f"news : doublon {u}" for u in sorted({u for u in seen if seen.count(u) > 1})]
     sources = json.loads((CONTENT / "sources.json").read_text(encoding="utf-8"))["sources"]
     bilingual("sources", sources, errors)
     for s in sources:
@@ -134,6 +141,7 @@ def main() -> int:
             errors.append(f"sources : compte X sans preuve d'identité « {s['name']['fr']} »")
     models = json.loads((CONTENT / "models.json").read_text(encoding="utf-8"))["models"]
     bilingual("models", models, errors)
+    errors += [f"models : mesure sans fiche « {m['id']} »" for m in models if m.get("measure") and not m.get("test")]
     errors += [f"models : fiche inconnue « {m['test']} »" for m in models if m.get("test") and m["test"] not in slugs]
     urls = [s["url"] for s in sources]
     errors += [f"sources : doublon {u}" for u in sorted({u for u in urls if urls.count(u) > 1})]

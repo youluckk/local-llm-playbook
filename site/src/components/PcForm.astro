@@ -1,0 +1,28 @@
+---
+// « J'ai un PC sous Windows avec une RTX 4060... » : la phrase à compléter, partagée par l'accueil et la page Tester. Logique : lib/pc.ts.
+import { FAMILIES, VRAM_CHOICES } from '../lib/gpus';
+import { guideText } from '../lib/guide-text';
+import { ui, type Lang } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const g = guideText(lang), t = ui[lang];
+const family = (f: string) => (lang === 'fr' ? f : f.replace('(portable)', '(laptop)').replace(' et ', ' and '));
+---
+<p class="say">
+  {g.iHave}
+  <select name="os" aria-label={g.lMachine}><option value="windows">{g.win}</option><option value="linux">{g.linux}</option><option value="mac">{g.mac}</option></select>
+  <span data-with>{g.withCard}</span>
+  <span data-card>
+    <select name="gpu" aria-label={g.lCard}>
+      <option value="none">{g.noCard}</option>
+      {FAMILIES.map((f) => <optgroup label={family(f.family)}>{f.gpus.map((x) => <option value={x.name} selected={x.name === 'RTX 4060'}>{x.name}</option>)}</optgroup>)}
+      <optgroup label={g.others}><option value="nvidia">{g.otherNv}</option><option value="other">{g.otherAmd}</option></optgroup>
+    </select>
+    <span data-vram>{g.of} <select name="vram" aria-label={g.lVram}>{VRAM_CHOICES.map((v) => <option value={v} selected={v === 8}>{v} {g.gb}</option>)}</select></span>
+    {g.and}
+  </span>
+  <select name="ram" aria-label={g.lRam}>{[8, 12, 16, 24, 32, 48, 64, 96, 128].map((v) => <option value={v} selected={v === 16}>{v} {g.gb}</option>)}</select>
+  <span data-of>{g.ofRam}</span>
+</p>
+<p class="note" role="status" data-note>{g.example}</p>
+<details class="small"><summary>{g.where}</summary><dl>{t.pcHowList.map(([os, how]) => <><dt>{os}</dt><dd>{how}</dd></>)}</dl></details>

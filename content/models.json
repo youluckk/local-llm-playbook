@@ -607,45 +607,55 @@
       ]
     },
     {
-      "id": "whisper-turbo",
+      "id": "cohere-nano",
       "use": "listen",
-      "name": "Whisper Turbo",
-      "license": "MIT",
+      "name": "Cohere Transcribe 2 Nano",
+      "license": "Apache 2.0",
       "cpu": true,
+      "test": "cohere-transcribe-2-nano",
       "why": {
-        "fr": "Le classique d’OpenAI, dans une centaine de langues.",
-        "en": "The OpenAI classic, in about a hundred languages."
+        "fr": "Notre choix en français : moins d’erreurs que Whisper dans nos essais, et rapide même sans carte graphique. 14 langues.",
+        "en": "Our pick for French: fewer mistakes than Whisper in our tests, and fast even without a graphics card. 14 languages."
       },
       "builds": [
         {
+          "tested": {
+            "vram": 12,
+            "ram": 32
+          },
           "files": [
             {
-              "repo": "handy-computer/whisper-large-v3-turbo-gguf",
-              "path": "whisper-large-v3-turbo-Q8_0.gguf",
-              "bytes": 886381728
+              "repo": "handy-computer/cohere-transcribe-2.0-nano-gguf",
+              "path": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+              "bytes": 527797280
             }
           ]
         }
       ]
     },
     {
-      "id": "cohere-nano",
+      "id": "whisper-turbo",
       "use": "listen",
-      "name": "Cohere Transcribe 2 Nano",
-      "license": "Apache 2.0",
+      "name": "Whisper Turbo",
+      "license": "MIT",
       "cpu": true,
-      "advanced": true,
+      "test": "cohere-transcribe-2-nano",
+      "measure": "whisper-cuda",
       "why": {
-        "fr": "Plus récent, 14 langues dont le français. S’utilise en Python : pour les curieux.",
-        "en": "More recent, 14 languages. Used from Python: for tinkerers."
+        "fr": "Le classique d’OpenAI, dans une centaine de langues. À prendre si Cohere ne connaît pas la vôtre.",
+        "en": "The OpenAI classic, in about a hundred languages. Take it if Cohere does not know yours."
       },
       "builds": [
         {
+          "tested": {
+            "vram": 12,
+            "ram": 32
+          },
           "files": [
             {
-              "repo": "CohereLabs/cohere-transcribe-2.0-nano",
-              "path": "model.safetensors",
-              "bytes": 912147414
+              "repo": "handy-computer/whisper-large-v3-turbo-gguf",
+              "path": "whisper-large-v3-turbo-Q8_0.gguf",
+              "bytes": 886381728
             }
           ]
         }
