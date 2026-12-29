@@ -3,7 +3,7 @@ import { atOnce, answer, fit, margin, memory, options, staged, total, type Choic
 import { guideText, ICONS, nb, USES, type Use } from './guide-text';
 import type { Lang } from './i18n';
 
-export interface SiteModel extends Model { license: string; why: { fr: string; en: string }; test?: string; template?: string }
+export interface SiteModel extends Model { license: string; why: { fr: string; en: string }; test?: string; measure?: string; template?: string }
 export interface Proof { href: string; speed: string }
 export interface Ctx { lang: Lang; models: SiteModel[]; proofs: Record<string, Proof>; bench: string; pc?: string }
 export interface State { pc: Pc; os: Os; use: Use; model?: string; way: 'app' | 'cli' }
@@ -67,8 +67,9 @@ function missing(ctx: Ctx, s: State): string {
   return r ? t.needR(gb(r)) : '';
 }
 
+const proofOf = (ctx: Ctx, m: SiteModel) => (m.test ? ctx.proofs[m.measure ? `${m.test}#${m.measure}` : m.test] : undefined);
 const evidence = (ctx: Ctx, c: Choice) => {
-  const t = guideText(ctx.lang), m = c.model as SiteModel, p = m.test ? ctx.proofs[m.test] : undefined;
+  const t = guideText(ctx.lang), m = c.model as SiteModel, p = proofOf(ctx, m);
   if (c.fit === 'tested' && p) return `${t.proof(p.speed)} (${ext(p.href, t.proofLink)}).`;
   if (c.fit === 'claimed') return t.claimed(ext(c.build.claimed!.url, c.build.claimed!.by), `${c.build.claimed!.vram} ${t.gb}`);
   return t.calc;
@@ -119,11 +120,12 @@ function steps(ctx: Ctx, s: State, c: Choice): Step[] {
       { title: L('Décrivez, puis lancez', 'Describe, then run'), body: `<p>${L('Remplacez le texte d’exemple par le vôtre et cliquez sur « Run ». Pour essayer :', 'Replace the sample text with yours and click “Run”. To try:')}</p>${box(ask)}` },
     ];
   }
-  if (s.use === 'listen' && m.id === 'whisper-turbo') {
+  if (s.use === 'listen') {
+    const cohere = m.id === 'cohere-nano';
     const cmd = s.os === 'windows' ? 'winget install cjpais.Handy' : s.os === 'mac' ? 'brew install --cask handy' : '';
     return [
       { title: L('Installez Handy', 'Install Handy'), body: `<p>${L('Une application libre qui écrit ce que vous dites, dans n’importe quel champ de texte, sans Internet.', 'An open-source app that types what you say, in any text field, without Internet.')}</p><p>${ext('https://handy.computer', L('Télécharger Handy', 'Download Handy'), 'button')}</p>${cmd ? `<p>${L('Ou dans le terminal :', 'Or in the terminal:')}</p>${box(cmd)}` : ''}` },
-      { title: L('Choisissez le modèle', 'Choose the model'), body: `<p>${s.pc.kind === 'none' ? L('Prenez « Parakeet V3 » : ses auteurs l’ont prévu pour le processeur. « Whisper Turbo » marche aussi, plus lentement.', 'Take “Parakeet V3”: it is designed for processors. “Whisper Turbo” also works, more slowly.') : L('Prenez « Whisper Turbo ». Handy utilise votre carte graphique si elle est disponible.', 'Take “Whisper Turbo”. Handy uses your graphics card when available.')}</p>` },
+      { title: L('Choisissez le modèle', 'Choose the model'), body: `<p>${cohere ? L('Prenez « Cohere Transcribe 2 Nano ». Il faut Handy 0.10.3 ou plus récent. Choisissez aussi votre langue dans les réglages.', 'Take “Cohere Transcribe 2 Nano”. You need Handy 0.10.3 or later. Also pick your language in the settings.') : s.pc.kind === 'none' ? L('Prenez « Whisper Large v3 Turbo ». Sans carte graphique, il est nettement plus lent que Cohere Transcribe 2 Nano.', 'Take “Whisper Large v3 Turbo”. Without a graphics card, it is much slower than Cohere Transcribe 2 Nano.') : L('Prenez « Whisper Large v3 Turbo ». Handy utilise votre carte graphique si elle est disponible.', 'Take “Whisper Large v3 Turbo”. Handy uses your graphics card when available.')}</p>` },
       { title: L('Autorisez le micro et parlez', 'Allow the microphone and speak'), body: `<p>${L('Maintenez le raccourci clavier, parlez, relâchez. Le texte apparaît là où se trouve votre curseur.', 'Hold the keyboard shortcut, speak, release. The text appears where your cursor is.')}</p>` },
     ];
   }
@@ -164,7 +166,7 @@ export function guide(ctx: Ctx, s: State, c: Choice): string {
   const t = guideText(ctx.lang), fr = ctx.lang === 'fr', L = (a: string, b: string) => (fr ? nb(a) : b), m = c.model as SiteModel, b = c.build;
   const text = ['chat', 'work', 'see'].includes(s.use);
   const list = steps(ctx, s, c);
-  const p = m.test ? ctx.proofs[m.test] : undefined;
+  const p = proofOf(ctx, m);
   const expect = [
     { tested: '', fits: L('Tout tient dans la mémoire rapide : c’est le cas le plus confortable.', 'Everything fits in fast memory: the most comfortable case.'), claimed: '', shared: L('Une partie du modèle attend en RAM. Le premier message est plus long à démarrer.', 'Part of the model waits in RAM. The first message takes longer to start.'), cpu: L('Le processeur fait tout le travail. Fermez les gros logiciels avant de commencer.', 'The processor does all the work. Close heavy programs before starting.'), slow: L('Le modèle dépasse nettement la mémoire rapide. Essayez-le, mais gardez une option plus légère sous la main.', 'The model is well beyond fast memory. Try it, but keep a lighter option at hand.'), no: '' }[c.fit],
     p ? `${L('Sur notre PC de test (carte de 12 Go) :', 'On our test PC (12 GB card):')} ${p.speed}. ${ext(p.href, L('Lire ce qu’on a observé', 'Read what we observed'))}.` : L('Nous n’avons pas encore testé ce modèle.', 'We have not tested this model yet.'),

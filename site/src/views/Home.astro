@@ -1,20 +1,26 @@
 ---
 import '../styles/guide.css';
 import Base from '../layouts/Base.astro';
-import { href, num, testHref, ui, type Lang } from '../lib/i18n';
+import { audioTime, href, num, testHref, ui, type Lang } from '../lib/i18n';
 import PcForm from '../components/PcForm.astro';
 import { current, guide, optionCards, tiles, trays, type Ctx, type Proof, type State } from '../lib/guide';
 import { guideText, USES } from '../lib/guide-text';
-import { allTests, engineName, headline, modelList, watchList } from '../lib/tests';
+import { allTests, engineName, headline, modelList, watchList, type Test } from '../lib/tests';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang], g = guideText(lang), fr = lang === 'fr';
 const tests = await allTests();
-const proofs: Record<string, Proof> = Object.fromEntries(tests.filter((x) => headline(x)).map((x) => {
-  const h = headline(x)!;
-  const speed = h.gen_tok_s ? `${num(lang, h.gen_tok_s, 1)} ${t.tokS}` : `${num(lang, h.latency_ms!)} ${t.perAnswer}`;
-  return [x.slug, { href: testHref(lang, x.slug), speed: `${speed}, ${fr ? 'avec' : 'with'} ${engineName(h.engine)}` }];
-}));
+const proof = (x: Test, h: Test['measures'][number]): Proof => {
+  const speed = h.gen_tok_s ? `${num(lang, h.gen_tok_s, 1)} ${t.tokS}` : h.audio_s ? audioTime(lang, h.latency_ms!, h.audio_s) : `${num(lang, h.latency_ms!)} ${t.perAnswer}`;
+  return { href: testHref(lang, x.slug), speed: `${speed}, ${fr ? 'avec' : 'with'} ${engineName(h.engine)}` };
+};
+const proofs: Record<string, Proof> = Object.fromEntries(tests.filter((x) => headline(x)).map((x) => [x.slug, proof(x, headline(x)!)]));
+// Une fiche peut mesurer deux modèles : `measure` dit laquelle de ses mesures concerne celui-ci.
+for (const m of await modelList()) if (m.measure) {
+  const x = tests.find((y) => y.slug === m.test), h = x?.measures.find((y) => y.id === m.measure);
+  if (!x || !h) throw new Error(`models.json : mesure inconnue pour ${m.id}`);
+  proofs[`${m.test}#${m.measure}`] = proof(x, h);
+}
 const ctx: Ctx = { lang, models: (await modelList()).map(({ order: _, ...m }) => m), proofs, bench: href(lang, 'tests') };
 // Un PC courant sert d'exemple tant que le navigateur n'a rien dit.
 const s: State = { pc: { kind: 'nvidia', vram: 8, ram: 16 }, os: 'windows', use: 'chat', way: 'app' };

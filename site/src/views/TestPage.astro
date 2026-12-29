@@ -13,7 +13,8 @@ const text = await getEntry('texts', `${x.slug}/${lang}`);
 if (!text) throw new Error(`Texte manquant : ${x.slug}/${lang}`);
 await render(text);
 const html = typo(lang, text.rendered?.html ?? '').replace(/href="test:([\w-]+)"/g, (_, s) => `href="${testHref(lang, s)}"`);
-const h = headline(x);
+const h = headline(x), fr = lang === 'fr';
+const err = x.measures.find((m) => m.wer_pct !== undefined)?.wer_pct;
 const terms = (await glossaryList()).filter((g) => x.glossary.includes(g.id));
 const engines = new Set(x.measures.map((m) => m.engine));
 // Une colonne n'apparaît que si au moins une mesure la remplit.
@@ -27,7 +28,9 @@ const all: [string, (m: M) => string | undefined][] = [
   [t.colEngine, (m) => (engines.size > 1 ? m.engine : undefined)],
   [t.colWrite, (m) => speed(m.gen_tok_s, 1)],
   [t.colRead, (m) => speed(m.prefill_tok_s)],
-  [t.colTime, (m) => (m.latency_ms !== undefined ? `${num(lang, m.latency_ms)} ms` : m.elapsed_s !== undefined ? `${num(lang, m.elapsed_s)} s` : undefined)],
+  [t.colErr, (m) => (m.wer_pct !== undefined ? `${num(lang, m.wer_pct, 2)} %` : undefined)],
+  [t.colAudio, (m) => (m.audio_s !== undefined ? `${num(lang, m.audio_s)} s` : undefined)],
+  [t.colTime, (m) => (m.latency_ms !== undefined && m.audio_s !== undefined ? `${num(lang, m.latency_ms / 1000, 1)} s` : m.latency_ms !== undefined ? `${num(lang, m.latency_ms)} ms` : m.elapsed_s !== undefined ? `${num(lang, m.elapsed_s)} s` : undefined)],
   [t.colTokens, (m) => (m.latency_ms !== undefined && m.prompt_tokens !== undefined ? num(lang, m.prompt_tokens) : undefined)],
   [t.colWritten, (m) => (m.gen_tokens !== undefined ? num(lang, m.gen_tokens) : undefined)],
   [t.colMem, (m) => (m.vram_mib !== undefined ? `${num(lang, m.vram_mib / 1024, 1)} ${t.gb}` : undefined)],
@@ -48,7 +51,9 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
     <div class="key">
       <p class="take"><span>{t.colVerdict}</span><strong>{t.verdict[x.verdict]}</strong></p>
       {h?.gen_tok_s && <p><span>{t.colWrite}</span><strong>{num(lang, h.gen_tok_s, 1)}</strong> {t.tokS}</p>}
-      {h?.latency_ms && <p><span>{t.colTime}</span><strong>{num(lang, h.latency_ms)}</strong> ms</p>}
+      {err && <p><span>{t.colErr}</span><strong>{num(lang, err, 2)}</strong> %</p>}
+      {h?.latency_ms && h.audio_s && <p><span>{t.colTime}</span><strong>{num(lang, h.latency_ms / 1000, 1)}</strong> s {fr ? 'pour' : 'for'} {num(lang, h.audio_s / 60)} min</p>}
+      {h?.latency_ms && !h.audio_s && <p><span>{t.colTime}</span><strong>{num(lang, h.latency_ms)}</strong> ms</p>}
       {x.model && <p><span>{t.colSize}</span><strong>{num(lang, x.model.size_gib, 1)}</strong> {t.gb}</p>}
       {longest(x) > 0 && <p><span>{t.colLongest}</span><strong>{num(lang, Math.floor(longest(x) / 1000) * 1000)}</strong> {t.tokens}</p>}
       <p><span>{t.tested}</span><strong><time datetime={x.date}>{date(lang, x.date)}</time></strong>{h && <> {engineName(h.engine)}</>}</p>
@@ -84,7 +89,7 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
           {x.measures.map((m) => (
             <tr>
               <th scope="row">{m.label[lang]}</th>
-              {cols.map(([label, get]) => <td data-l={label} class:list={{ n: /^\d/.test(get(m) ?? '') }}>{get(m) ?? t.noLong}</td>)}
+              {cols.map(([label, get]) => <td data-l={label} class:list={{ n: /^\d/.test(get(m) ?? '') }}>{get(m) ?? (m.wer_pct !== undefined || m.audio_s !== undefined ? '' : t.noLong)}</td>)}
             </tr>
           ))}
         </tbody>
@@ -99,7 +104,7 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
     {(x.lab_id || x.command) && (
       <section class="measure stack"><h2>{t.reproTitle}</h2>
         {x.lab_id && <><p>{t.reproLab}</p><pre><code>python3 playbook.py download {x.lab_id}{'\n'}python3 playbook.py bench {x.lab_id} --preset quick</code></pre><p class="small soft">{t.reproLabNote}</p></>}
-        {x.command && <><p>{t.reproCmd}</p><pre><code>{x.command}</code></pre></>}
+        {x.command && <><p>{h ? `${fr ? 'Avec' : 'With'} ${engineName(h.engine).replace(/ \(.*/, '')}${fr ? ' :' : ':'}` : t.reproCmd}</p><pre><code>{x.command}</code></pre></>}
       </section>
     )}
 
@@ -134,7 +139,8 @@ const configs = [...new Map(x.measures.map((m) => [m.engine + m.config, m])).val
   .cfg p { margin-bottom: 0.3rem; }
   .cfg pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .body :global(h2) { margin: 3.25rem 0 0.9rem; }
-  .body :global(p + p) { margin-top: 0.9rem; }
+  .body :global(p + p), .body :global(p + ul) { margin-top: 0.9rem; }
+  @media (max-width: 46rem) { td:empty { display: none; } }
   .body :global(ul), section ul { padding-left: 1.2rem; margin: 0; }
   .body :global(li + li), section li + li { margin-top: 0.6rem; }
   section .terms { list-style: none; padding: 0; }

@@ -1,0 +1,403 @@
+{
+  "experiment": "transcription-fr",
+  "date": "2026-12-29",
+  "engine": "transcribe.cpp v0.6.0",
+  "language": "fr",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "vram_total_mib": 12282,
+    "cpu": "AMD Ryzen 9 7900X 12-Core Processor",
+    "ram_total_mib": 31210
+  },
+  "datasets": {
+    "fleurs": {
+      "url": "https://huggingface.co/datasets/google/fleurs",
+      "subset": "fr_fr, test, 676 clips",
+      "kind": "phrases lues"
+    },
+    "voxpopuli": {
+      "url": "https://huggingface.co/datasets/facebook/voxpopuli",
+      "subset": "fr, test, un extrait sur trois, transcriptions vérifiées",
+      "kind": "débats au Parlement européen"
+    }
+  },
+  "normalization": "minuscules, ponctuation retirée, apostrophe et trait d’union séparent les mots, accents et chiffres conservés",
+  "difference_95pct": {
+    "comment": "erreurs de Whisper moins erreurs de Cohere, en points ; rééchantillonnage par phrase (fleurs) ou par orateur (voxpopuli)",
+    "fleurs": [
+      0.41,
+      1.22
+    ],
+    "voxpopuli": [
+      0.83,
+      2.16
+    ]
+  },
+  "dropped_speech": {
+    "comment": "voxpopuli : extraits d’au moins 8 mots dont un modèle rend moins de la moitié alors que l’autre transcrit correctement la plus grande partie",
+    "whisper_only": 5,
+    "cohere_only": 0,
+    "examples": [
+      {
+        "reference": "Je voudrais féliciter le rapporteur Peter Liese pour l'encadrement des tests génétiques, des tests d'autodiagnostics en particulier, en prévoyant plus d'informations, le consentement préalable et l'accompagnement des patients, sachant que les résultats de ces tests peuvent avoir des conséquences importantes pour eux.",
+        "cohere": "Je voudrais aussi féliciter le rapporteur Peter Lieser sur l'encadrement des tests génétiques et des tests d'autodiagnostic en particulier, en apportant plus d'informations, un consentement préalable et l'accompagnement des patients, sachant que les résultats de ces tests peuvent avoir des conséquences importantes sur les patients. Merci.",
+        "whisper": "Merci."
+      },
+      {
+        "reference": "Nous vous posons une question orale et je vous ai trouvé extrêmement léger s'agissant de la concurrence déloyale que doit subir notre industrie ferroviaire s'agissant de la Chine.",
+        "cohere": "Nous posons une question orale et je vous ai trouvé extrêmement léger, s'agissant de la concurrence déloyale qu'a à subir notre industrie ferroviaire, s'agissant de la Chine.",
+        "whisper": "..."
+      },
+      {
+        "reference": "Monsieur le Président, soyons réalistes, la discrimination, la ghettoïsation et la marginalisation des populations roms en Europe sont réelles, tout comme l'inefficacité des actions de leurs pays d'origine.",
+        "cohere": "Merci, Monsieur le Président. Soyons réalistes, la discrimination, la ghettoïsation et la marginalisation des populations roms en Europe sont réelles, tout comme l'inefficacité des actions de la République.",
+        "whisper": "Une minute pour vous, madame."
+      }
+    ]
+  },
+  "models": {
+    "cohere": {
+      "model": "Cohere Transcribe 2 Nano",
+      "repo": "handy-computer/cohere-transcribe-2.0-nano-gguf",
+      "file": "cohere-transcribe-2.0-nano-Q8_0.gguf",
+      "sha256": "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89",
+      "fleurs": {
+        "clips": 676,
+        "audio_s": 7024.1,
+        "words": 17997,
+        "errors": 852,
+        "wer_pct": 4.73,
+        "wrong": 665,
+        "missing": 112,
+        "added": 75,
+        "perfect": 314
+      },
+      "voxpopuli": {
+        "clips": 566,
+        "audio_s": 5738.4,
+        "words": 16163,
+        "errors": 1345,
+        "wer_pct": 8.32,
+        "wrong": 637,
+        "missing": 376,
+        "added": 332,
+        "perfect": 213
+      },
+      "speed": {
+        "cuda": {
+          "load_s": 0.17,
+          "vram_mib": 749,
+          "device": "NVIDIA GeForce RTX 4070 SUPER",
+          "phrase": {
+            "audio_s": 10.4,
+            "seconds": [
+              0.046,
+              0.042,
+              0.041
+            ],
+            "median_s": 0.042,
+            "median_ms": 42.0,
+            "times_real_time": 248.6,
+            "chars": 167
+          },
+          "trois_minutes": {
+            "audio_s": 182.1,
+            "seconds": [
+              0.565,
+              0.526,
+              0.529
+            ],
+            "median_s": 0.529,
+            "median_ms": 529.0,
+            "times_real_time": 344.2,
+            "chars": 2710
+          }
+        },
+        "cpu": {
+          "load_s": 0.02,
+          "vram_mib": null,
+          "device": "AMD Ryzen 9 7900X 12-Core Processor",
+          "threads": 12,
+          "phrase": {
+            "audio_s": 10.4,
+            "seconds": [
+              0.216,
+              0.192,
+              0.197
+            ],
+            "median_s": 0.197,
+            "median_ms": 197.0,
+            "times_real_time": 53.0,
+            "chars": 167
+          },
+          "trois_minutes": {
+            "audio_s": 182.1,
+            "seconds": [
+              3.404,
+              3.431,
+              3.373
+            ],
+            "median_s": 3.404,
+            "median_ms": 3404.0,
+            "times_real_time": 53.5,
+            "chars": 2710
+          }
+        }
+      },
+      "silence": [
+        {
+          "kind": "silence",
+          "seconds": 3,
+          "text": "C'est un peu comme ça, mais c'est un peu comme ça."
+        },
+        {
+          "kind": "souffle",
+          "seconds": 3,
+          "text": ""
+        },
+        {
+          "kind": "souffle fort",
+          "seconds": 3,
+          "text": ""
+        },
+        {
+          "kind": "silence",
+          "seconds": 10,
+          "text": "Et puis, on va aller voir ce que ça donne. Et puis, on va aller voir ce que ça donne. Et puis, on va aller voir ce que ça donne. Et puis, on va aller voir ce qu [...]"
+        },
+        {
+          "kind": "souffle",
+          "seconds": 10,
+          "text": ""
+        },
+        {
+          "kind": "souffle fort",
+          "seconds": 10,
+          "text": ""
+        },
+        {
+          "kind": "silence",
+          "seconds": 30,
+          "text": "[coupé] Et puis, on va aller voir ce que ça donne. Et puis, on va aller voir ce que ça donne. Et puis, on va aller voir ce que ça donne. Et puis, on va aller vo [...]"
+        },
+        {
+          "kind": "souffle",
+          "seconds": 30,
+          "text": ""
+        },
+        {
+          "kind": "souffle fort",
+          "seconds": 30,
+          "text": ""
+        },
+        {
+          "kind": "silence",
+          "seconds": 60,
+          "text": "[coupé] Et puis, on va aller voir ce que ça donne. Et puis, on va aller voir ce que ça donne. Et puis, on va aller voir ce que ça donne. Et puis, on va aller vo [...]"
+        },
+        {
+          "kind": "souffle",
+          "seconds": 60,
+          "text": ""
+        },
+        {
+          "kind": "souffle fort",
+          "seconds": 60,
+          "text": ""
+        }
+      ],
+      "voxpopuli_clean": {
+        "clips": 566,
+        "audio_s": 5738.4,
+        "words": 16163,
+        "errors": 1307,
+        "wer_pct": 8.09,
+        "wrong": 629,
+        "missing": 382,
+        "added": 296,
+        "perfect": 220
+      }
+    },
+    "whisper": {
+      "model": "Whisper Large v3 Turbo",
+      "repo": "handy-computer/whisper-large-v3-turbo-gguf",
+      "file": "whisper-large-v3-turbo-Q8_0.gguf",
+      "sha256": "257aa7ec9121c22c167d5e2c49e3e76b4ba0e6e27ebc13074eba0a80f8190220",
+      "fleurs": {
+        "clips": 676,
+        "audio_s": 7024.1,
+        "words": 17997,
+        "errors": 999,
+        "wer_pct": 5.55,
+        "wrong": 769,
+        "missing": 139,
+        "added": 91,
+        "perfect": 284
+      },
+      "voxpopuli": {
+        "clips": 566,
+        "audio_s": 5738.4,
+        "words": 16163,
+        "errors": 1579,
+        "wer_pct": 9.77,
+        "wrong": 747,
+        "missing": 537,
+        "added": 295,
+        "perfect": 182
+      },
+      "speed": {
+        "cuda": {
+          "load_s": 0.2,
+          "vram_mib": 1125,
+          "device": "NVIDIA GeForce RTX 4070 SUPER",
+          "phrase": {
+            "audio_s": 10.4,
+            "seconds": [
+              0.102,
+              0.096,
+              0.095
+            ],
+            "median_s": 0.096,
+            "median_ms": 96.0,
+            "times_real_time": 108.7,
+            "chars": 168
+          },
+          "trois_minutes": {
+            "audio_s": 182.1,
+            "seconds": [
+              1.076,
+              1.068,
+              1.075
+            ],
+            "median_s": 1.075,
+            "median_ms": 1075.0,
+            "times_real_time": 169.4,
+            "chars": 2701
+          }
+        },
+        "cpu": {
+          "load_s": 0.02,
+          "vram_mib": null,
+          "device": "AMD Ryzen 9 7900X 12-Core Processor",
+          "threads": 12,
+          "phrase": {
+            "audio_s": 10.4,
+            "seconds": [
+              1.906,
+              1.888,
+              1.904
+            ],
+            "median_s": 1.904,
+            "median_ms": 1904.0,
+            "times_real_time": 5.5,
+            "chars": 168
+          },
+          "trois_minutes": {
+            "audio_s": 182.1,
+            "seconds": [
+              14.763,
+              14.834,
+              14.802
+            ],
+            "median_s": 14.802,
+            "median_ms": 14802.0,
+            "times_real_time": 12.3,
+            "chars": 2703
+          }
+        }
+      },
+      "silence": [
+        {
+          "kind": "silence",
+          "seconds": 3,
+          "text": "Sous-titrage Société Radio-Canada"
+        },
+        {
+          "kind": "souffle",
+          "seconds": 3,
+          "text": "..."
+        },
+        {
+          "kind": "souffle fort",
+          "seconds": 3,
+          "text": "..."
+        },
+        {
+          "kind": "silence",
+          "seconds": 10,
+          "text": "Sous-titrage Société Radio-Canada"
+        },
+        {
+          "kind": "souffle",
+          "seconds": 10,
+          "text": "..."
+        },
+        {
+          "kind": "souffle fort",
+          "seconds": 10,
+          "text": "..."
+        },
+        {
+          "kind": "silence",
+          "seconds": 30,
+          "text": "Sous-titrage Société Radio-Canada"
+        },
+        {
+          "kind": "souffle",
+          "seconds": 30,
+          "text": "..."
+        },
+        {
+          "kind": "souffle fort",
+          "seconds": 30,
+          "text": "..."
+        },
+        {
+          "kind": "silence",
+          "seconds": 60,
+          "text": "Sous-titrage Société Radio-Canada Sous-titrage Société Radio-Canada"
+        },
+        {
+          "kind": "souffle",
+          "seconds": 60,
+          "text": "... ..."
+        },
+        {
+          "kind": "souffle fort",
+          "seconds": 60,
+          "text": "... ..."
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "set": "fleurs",
+      "file": "10143749263702132703.wav",
+      "reference": "Le rugissement du tigre ne ressemble pas au rugissement ample du lion, mais plutôt à une phrase dont les mots seraient des cris et des grondements.",
+      "cohere": "Le rugissement du tigre ne ressemble pas au rugissement en plus du gland, mais plutôt à une phrase dont les mots seraient des cris et des grondements.",
+      "whisper": "L'eurgissement du tigre ne ressemble pas au reurgissement en plus du lion, mais plutôt à une phrase dans les mots sur les écrits et des grondements."
+    },
+    {
+      "set": "fleurs",
+      "file": "17222990354643634448.wav",
+      "reference": "Le chef suprême Tupua Tamasese Lealofi III fut assassiné lors un rassemblement pacifique qui se tenait en ville, durant la luttee de l’indépendance organisée par le mouvement Mau.",
+      "cohere": "Le chef suprême, Tupoa-Tamassés, Leodafi III, fut assassiné lors d'un rassemblement pacifique qui se tenait en ville durant la lutte de l'indépendance organisée par le mouvement MO.",
+      "whisper": "Le chef suprême, Tupo A, Tamasès, Léo de la fille III, fut assassiné lors d'un rassemblement pacifique qui se tenait en ville durant la lutte et de l'indépendance organisée par le mouvement Mo."
+    },
+    {
+      "set": "fleurs",
+      "file": "7469247452439955166.wav",
+      "reference": "Six otages, dont des enfants et des personnes âgées, ont été libérés prématurément, tout comme les photographes philippins.",
+      "cohere": "Six otages dont des enfants et des personnes âgées ont été libérés prématurément, tout comme les photographes philippins.",
+      "whisper": "6 otages dans des enfants et des personnages âgés ont été libérés prématurément tout comme les photographes philippins."
+    },
+    {
+      "set": "fleurs",
+      "file": "10550408276028637262.wav",
+      "reference": "Sa réputation en tant qu'épicentre du luxe a débuté aux environs de l'an 400, et duré jusqu'à 1100 environ.",
+      "cohere": "Sa réputation en tant qu'épicentre du luxe a débuté aux environs de l'an quatre cents et a duré jusqu'à mille cents environ.",
+      "whisper": "Sa réputation en tant qu'épicentre du luxe a débuté aux environs de l'an 400 et a duré jusqu'à 1100 environ."
+    }
+  ]
+}

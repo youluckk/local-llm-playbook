@@ -22,6 +22,7 @@ Our advice rests on tests run on a real PC (RTX 4070 SUPER, 12 GB of VRAM), fail
 | Laya | 0.4 GB | 48 ms per request | llama.cpp b13528 (CPU, 8 threads) | not applicable | For a specific use |
 | Gemma 4 12B | 6.5 GB | 58.4 tokens/s | llama.cpp b13528 | 56,210 tokens | We keep it |
 | Gemma 4 26B | 13.4 GB | 117.5 tokens/s | llama.cpp b13528 | 28,094 tokens | We keep it |
+| Cohere Transcribe 2 Nano | 0.5 GB | 3 min audio: 0.5 s | transcribe.cpp v0.6.0 (CUDA) | not applicable | We keep it |
 <!-- tests:end -->
 
 Speed depends on the engine as much as on the model, so rows with different engines are not directly comparable. Every number comes from a file published in [`content/raw`](content/raw), and a script checks that it matches. One machine, often one measurement: your results will differ.

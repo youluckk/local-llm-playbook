@@ -14,6 +14,8 @@ export const testHref = (lang: Lang, slug: string) => `${base}${lang === 'en' ? 
 
 export const num = (lang: Lang, v: number, digits = 0) =>
   v.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+/** Transcription : temps de calcul rapporté à la durée de l'enregistrement. */
+export const audioTime = (lang: Lang, ms: number, audio: number) => lang === 'fr' ? `${num(lang, audio / 60)} minutes d’audio en ${num(lang, ms / 1000, 1)} s` : `${num(lang, audio / 60)} minutes of audio in ${num(lang, ms / 1000, 1)} s`;
 export const date = (lang: Lang, d: string) =>
   new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -53,7 +55,7 @@ const fr = {
   failTitle: 'Ce que les scores ne montrent pas', readTest: 'Lire le test',
   watchTitle: 'À tester bientôt', allWatch: 'Voir toute la veille',
   labTitle: 'Refaire les tests chez vous', labText: "Le labo est un tableau de bord qui tourne sur votre PC, sous Linux ou macOS. Il repère votre matériel, propose des modèles adaptés et lance les mêmes mesures. Python 3.10 suffit.", labLink: 'Voir le code sur GitHub',
-  tested: 'Testé le', measuresTitle: 'Mesures', colCase: 'Situation', colEngine: 'Moteur', colRead: 'Lecture', colWrite: 'Écriture', colMem: 'VRAM', colRecall: 'Clé cachée', colTime: 'Temps', colTokens: 'Tokens lus', colWritten: 'Tokens écrits',
+  tested: 'Testé le', measuresTitle: 'Mesures', colCase: 'Situation', colEngine: 'Moteur', colRead: 'Lecture', colWrite: 'Écriture', colMem: 'VRAM', colRecall: 'Clé cachée', colTime: 'Temps', colAudio: 'Audio', colErr: 'Mots faux', colTokens: 'Tokens lus', colWritten: 'Tokens écrits',
   found: 'retrouvée', missed: 'non donnée',
   recallHelp: "Clé cachée : on glisse un code au milieu du document, puis on le demande au modèle.",
   rawData: 'Données brutes', config: 'Réglages utilisés', reproTitle: 'Refaire ce test', reproLab: 'Avec le labo de ce repo :', reproLabNote: "Le labo choisit ses propres réglages selon votre PC, avec llama.cpp. Vos chiffres seront donc différents.", reproCmd: 'Avec llama.cpp :',
@@ -115,7 +117,7 @@ const en: typeof fr = {
   failTitle: 'What the scores do not show', readTest: 'Read the test',
   watchTitle: 'Up next', allWatch: 'See the full watchlist',
   labTitle: 'Run the tests yourself', labText: 'The lab is a dashboard that runs on your PC, on Linux or macOS. It detects your hardware, suggests suitable models and runs the same measurements. Python 3.10 is all you need.', labLink: 'See the code on GitHub',
-  tested: 'Tested on', measuresTitle: 'Measurements', colCase: 'Case', colEngine: 'Engine', colRead: 'Reading', colWrite: 'Writing', colMem: 'VRAM', colRecall: 'Hidden key', colTime: 'Time', colTokens: 'Tokens read', colWritten: 'Tokens written',
+  tested: 'Tested on', measuresTitle: 'Measurements', colCase: 'Case', colEngine: 'Engine', colRead: 'Reading', colWrite: 'Writing', colMem: 'VRAM', colRecall: 'Hidden key', colTime: 'Time', colAudio: 'Audio', colErr: 'Wrong words', colTokens: 'Tokens read', colWritten: 'Tokens written',
   found: 'found', missed: 'not given',
   recallHelp: 'Hidden key: we slip a code into the middle of the document, then ask the model for it.',
   rawData: 'Raw data', config: 'Settings used', reproTitle: 'Run this test', reproLab: 'With the lab in this repo:', reproLabNote: 'The lab picks its own settings for your PC and uses llama.cpp, so your figures will differ.', reproCmd: 'With llama.cpp:',

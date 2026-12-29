@@ -22,6 +22,7 @@ Nos conseils s'appuient sur des tests faits sur un vrai PC (RTX 4070 SUPER, 12 G
 | Laya | 0,4 Go | 48 ms par tri | llama.cpp b13528 (CPU, 8 threads) | sans objet | Pour un usage précis |
 | Gemma 4 12B | 6,5 Go | 58,4 tokens/s | llama.cpp b13528 | 56 210 tokens | On le garde |
 | Gemma 4 26B | 13,4 Go | 117,5 tokens/s | llama.cpp b13528 | 28 094 tokens | On le garde |
+| Cohere Transcribe 2 Nano | 0,5 Go | 3 min audio : 0,5 s | transcribe.cpp v0.6.0 (CUDA) | sans objet | On le garde |
 <!-- tests:fin -->
 
 La vitesse dépend du moteur autant que du modèle : les lignes ne se comparent pas directement si le moteur change. Chaque chiffre vient d'un fichier publié dans [`content/raw`](content/raw), et un script vérifie qu'il correspond. Une seule machine, souvent une seule mesure : vos résultats seront différents.

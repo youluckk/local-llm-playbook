@@ -2,7 +2,7 @@
 
 Veille sur l'IA locale : on repère des modèles, moteurs et repos, on les teste sur un vrai PC (RTX 4070 SUPER 12 Go), on publie ce qu'on a mesuré. Le site est le produit. Le labo (dashboard + CLI) sert à refaire les tests.
 
-Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que soit leur type : texte, image, vidéo, voix, 3D, modèles de décision (Jev, Laya). Le lecteur type débute : il doit comprendre les notions, savoir ce que son propre PC peut faire, et pouvoir aller en profondeur s'il le veut. Expliquer chaque terme technique ou le relier au glossaire.
+Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que soit leur type : texte, image, vidéo, voix, 3D, modèles de décision (Jev, Laya). Le lecteur type veut s'initier à l'IA locale : il est à l'aise avec un PC, sait installer une application ou coller une commande, mais ne connaît pas encore les notions propres aux modèles. Il doit les comprendre, savoir ce que son propre PC peut faire, et pouvoir aller en profondeur s'il le veut. Expliquer chaque terme propre à l'IA ou le relier au glossaire, pas l'informatique de base.
 
 ## Où est quoi
 
@@ -34,6 +34,7 @@ python3 scripts/check_models.py               # tailles vs Hugging Face ; --writ
 npm --prefix site run check && npm --prefix site test && npm --prefix site run build
 ./start.sh                                    # labo
 python3 playbook.py publish <run_id> --slug x # mesure du labo -> brouillon de fiche
+uv run scripts/mesure_voix.py erreurs <gguf> --fleurs <dossier> # transcription en français : erreurs, vitesse, silence (seul script avec dépendances)
 python3 playbook.py experiment energy --publish <id> # ajoute un modèle aux graphes vitesse et électricité (aussi : offload, temperature)
 ```
 
