@@ -5,7 +5,7 @@ It suits work where speed matters: long analyses, drafts, code. Its files take 2
 ## What we saw
 
 - The engine changes everything. Betelgeuse, paired with a small model that guesses the next words (DFlash2), reaches 147 tokens per second. On llama.cpp the same file gives 89.
-- Since then, [Strata](test:strata) has done better: 192.6 tokens per second on average over eight answers, against 103.5 for Betelgeuse in that second test.
+- Since then, [Strata](test:strata) has done better: 206.1 tokens per second over twenty answers, against 96.5 for Betelgeuse in that second test.
 - The gap narrows on long texts: 84 tokens per second at 30,000 tokens, 79 at 91,000.
 - At 91,000 tokens it found the hidden key while reasoning, then left it out of its answer. We do not count that test as passed.
 
