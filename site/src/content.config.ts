@@ -5,6 +5,8 @@ import { z } from 'astro/zod';
 const t = z.object({ fr: z.string().min(1), en: z.string().min(1) });
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
+const domain = z.enum(['text', 'image', 'video', 'audio', '3d', 'decision']);
+
 // Une mesure sans source est refusée : soit un pointeur vers content/raw, soit une note explicite.
 const source = z.union([
   z.object({ raw: z.string(), paths: z.record(z.string(), z.array(z.string()).min(1)) }).strict(),
@@ -24,6 +26,7 @@ const measure = z.object({
   gen_tokens: z.number().int().positive().optional(),
   elapsed_s: z.number().positive().optional(),
   latency_ms: z.number().positive().optional(),
+  acc_pct: z.number().min(0).max(100).optional(), // bonnes réponses, pour 100 questions
   audio_s: z.number().positive().optional(), // durée de l'enregistrement transcrit
   wer_pct: z.number().nonnegative().optional(), // mots faux, oubliés ou ajoutés, pour 100 mots
   vram_mib: z.number().nonnegative().optional(),
@@ -36,10 +39,12 @@ const tests = defineCollection({
   schema: z.object({
     slug: z.string(),
     draft: z.boolean().default(false),
-    kind: z.enum(['model', 'method']),
+    kind: z.enum(['model', 'engine', 'experience']), // les deux premiers sont des tests, le dernier ce qu'on a construit ou essayé
     order: z.number(),
     date: day,
-    verdict: z.enum(['keep', 'niche', 'skip', 'finding']),
+    verdict: z.enum(['keep', 'niche', 'skip', 'finding', 'works', 'wip']),
+    domain: z.array(domain).min(1),
+    related: z.array(z.string()).default([]), // fiches utilisées ou prolongées ; le lien s'affiche dans les deux sens
     uncensored: z.boolean(),
     title: t,
     use: t,
@@ -71,7 +76,7 @@ const watch = defineCollection({
   schema: z.object({
     id: z.string(), order: z.number(), status: z.enum(['to-test', 'tested', 'dismissed']), added: day, title: z.string(),
     kind: z.enum(['model', 'engine', 'tool', 'paper']),
-    domain: z.enum(['text', 'image', 'video', 'audio', '3d', 'decision']), url: z.url(), why: t, slug: z.string().optional(),
+    domain, url: z.url(), why: t, slug: z.string().optional(),
   }).strict(),
 });
 

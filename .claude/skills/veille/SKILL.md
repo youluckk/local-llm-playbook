@@ -1,13 +1,13 @@
 ---
 name: veille
-description: Cherche les nouveautés de l'IA locale (texte, image, vidéo, voix, 3D, modèles de décision, moteurs, repos GitHub, papiers), prépare le journal de la page Veille et propose des modèles à tester. À utiliser quand on demande « quoi de neuf », une veille, ou quoi tester ensuite.
+description: Cherche les nouveautés de l'IA locale (texte, image, vidéo, voix, 3D, modèles de décision, moteurs, repos GitHub, papiers), prépare les nouvelles de la page Journal et propose des modèles à tester. À utiliser quand on demande « quoi de neuf », une veille, ou quoi tester ensuite.
 ---
 
 # Veille
 
-Deux listes à ne pas confondre : `content/news.json` est le journal affiché sur la page Veille, `content/watch.json` ce qu'on prévoit de tester.
+Deux listes à ne pas confondre : `content/news.json` contient les nouvelles affichées dans la page Journal, à côté des tests et des expériences ; `content/watch.json` ce qu'on prévoit de tester. Clés, modèle local et bot Discord : `notice.md`.
 
-## Le journal
+## Les nouvelles
 
 1. Lancer `python3 scripts/veille.py collect --days 7`. Il lit les flux de `content/sources.json`, Hugging Face, GitHub, Hacker News, Daily Papers et Bluesky, puis fait trier et résumer par un modèle gratuit (`OPENROUTER_API_KEY`) ou local (`VEILLE_API`, `VEILLE_MODEL`, `VEILLE_LOT`). Signaler les sources en panne.
 2. Lire les brouillons dans `results/veille/queue.json` (`state: draft`). Ouvrir la page source de ceux qui comptent : le modèle qui résume se trompe parfois. Corriger ce qui est faux, trop technique ou vendeur.

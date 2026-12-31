@@ -1,0 +1,156 @@
+{
+ "date": "2026-12-31",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "vram_total_mib": 12282,
+  "cpu": "AMD Ryzen 9 7900X"
+ },
+ "writer": "Qwen4 35B-A3B UD-IQ3_XXS sur Strata",
+ "images": "FLUX.2 Klein sur ComfyUI, détourage BiRefNet",
+ "image_reader": "qwen3.5:9b sur Ollama",
+ "note": "La note additionne les défauts mesurés dans un vrai navigateur : 0 veut dire « rien trouvé », pas « beau ». Le contrôle a changé entre les lots, leurs notes ne se comparent pas.",
+ "lots": {
+  "A": {
+   "id": "1231-0207-A-libre",
+   "sites": 1,
+   "total_s": 569,
+   "seconds_per_site": 569.0,
+   "notes": {
+    "herbes-folles": 4.0
+   }
+  },
+  "B": {
+   "id": "1231-0219-B-cartes",
+   "sites": 3,
+   "total_s": 1218,
+   "seconds_per_site": 406.0,
+   "notes": {
+    "herbes-folles": 4.5,
+    "atelier-roue-libre": 14.0,
+    "ble-noir-et-compagnie": 1.0
+   }
+  },
+  "C": {
+   "id": "1231-0239-C-fiches",
+   "sites": 3,
+   "total_s": 772,
+   "seconds_per_site": 257.3,
+   "notes": {
+    "atelier-roue-libre": 3.5,
+    "ble-noir-et-compagnie": 22.5,
+    "herbes-folles": 12.0
+   }
+  },
+  "D": {
+   "id": "1231-0255-D-neufs",
+   "sites": 4,
+   "total_s": 1315,
+   "seconds_per_site": 328.8,
+   "notes": {
+    "glacier-banquise": 0.0,
+    "disques-sillon": 4.5,
+    "club-boxe-cloche": 4.5,
+    "imprimerie-plomb": 2.0
+   }
+  },
+  "E": {
+   "id": "1231-0320-E-neufs",
+   "sites": 4,
+   "total_s": 1000,
+   "seconds_per_site": 250.0,
+   "notes": {
+    "miel-versant": 3.0,
+    "observatoire-nuit": 10.0,
+    "menuiserie-aubier": 1.5,
+    "harbour-rota": 3.0
+   }
+  },
+  "F": {
+   "id": "1231-0339-F-neufs",
+   "sites": 6,
+   "total_s": 2378,
+   "seconds_per_site": 396.3,
+   "notes": {
+    "lame-et-frene": 0.0,
+    "gite-les-melezes": 0.0,
+    "ble-noir-et-compagnie": 2.0,
+    "cabinet-kine-des-tilleuls": 0.0,
+    "herbes-folles": 4.5,
+    "atelier-roue-libre": 3.0
+   }
+  },
+  "E2": {
+   "id": "1231-0419-E2-retouche",
+   "sites": 4,
+   "total_s": 556,
+   "seconds_per_site": 139.0,
+   "notes": {
+    "harbour-rota": 3.0,
+    "menuiserie-aubier": 3.0,
+    "miel-versant": 0.0,
+    "observatoire-nuit": 1.0
+   }
+  },
+  "D2": {
+   "id": "1231-0428-D2-retouche",
+   "sites": 4,
+   "total_s": 277,
+   "seconds_per_site": 69.2,
+   "notes": {
+    "club-boxe-cloche": 0.0,
+    "disques-sillon": 0.0,
+    "glacier-banquise": 1.5,
+    "imprimerie-plomb": 1.0
+   }
+  },
+  "F2": {
+   "id": "1231-0435-F2-retouche",
+   "sites": 6,
+   "total_s": 176,
+   "seconds_per_site": 29.3,
+   "notes": {
+    "atelier-roue-libre": 0.0,
+    "ble-noir-et-compagnie": 0.0,
+    "cabinet-kine-des-tilleuls": 0.0,
+    "gite-les-melezes": 0.0,
+    "herbes-folles": 0.0,
+    "lame-et-frene": 0.0
+   }
+  },
+  "G": {
+   "id": "1231-0438-G-neufs",
+   "sites": 5,
+   "total_s": 1691,
+   "seconds_per_site": 338.2,
+   "notes": {
+    "boulangerie-minuit": 1.5,
+    "relieur-dos-rond": 1.5,
+    "pizzeria-quatre-feux": 1.5,
+    "theatre-trappe": 0.0,
+    "loueur-pagaie": 0.0
+   }
+  },
+  "G2": {
+   "id": "1231-0510-G2-reecrit",
+   "sites": 2,
+   "total_s": 356,
+   "seconds_per_site": 178.0,
+   "notes": {
+    "theatre-trappe": 0.0,
+    "boulangerie-minuit": 0.0
+   }
+  },
+  "G3": {
+   "id": "1231-0516-G3-retouche",
+   "sites": 2,
+   "total_s": 55,
+   "seconds_per_site": 27.5,
+   "notes": {
+    "pizzeria-quatre-feux": 1.5,
+    "relieur-dos-rond": 1.5
+   }
+  }
+ },
+ "new_sites_D_to_G": 19,
+ "total_s_D_to_G": 6384
+}

@@ -59,7 +59,7 @@ const last = pts.at(-1)!, prev = pts.at(-2)!, cpu = pts[0];
 const cold = heat.points[0], hot = heat.points.at(-1)!;
 const when = (d: string) => date(lang, d);
 const groups: [string, string, [string, string][]][] = [
-  ['notre-pc', L('Mesuré sur notre PC', 'Measured on our PC'), [['vitesse', L('Vitesse d’écriture', 'Writing speed')], ['energie', L('Consommation électrique', 'Power use')], ['longs-textes', L('Longs documents', 'Long documents')], ['carte', L('Carte et processeur', 'Card and processor')], ['reflexion', L('Mode réflexion', 'Thinking mode')], ['temperature', L('Température', 'Temperature')], ['mesures', L('Fiches par modèle', 'Sheets by model')]]],
+  ['notre-pc', L('Mesuré sur notre PC', 'Measured on our PC'), [['vitesse', L('Vitesse d’écriture', 'Writing speed')], ['energie', L('Consommation électrique', 'Power use')], ['longs-textes', L('Longs documents', 'Long documents')], ['carte', L('Carte et processeur', 'Card and processor')], ['reflexion', L('Mode réflexion', 'Thinking mode')], ['temperature', L('Température', 'Temperature')], ['mesures', L('Fiches de test', 'Test sheets')]]],
   ['scores-publics', L('Scores publics', 'Public scores'), [['ecart', L('Modèles locaux et en ligne', 'Local and online models')], ['compression', L('Effet de la compression', 'Effect of compression')]]],
 ];
 const machine: [string, string, string][] = [
@@ -92,7 +92,7 @@ const longKeys = [...new Set(long.map((x) => family(x.name)))].filter((f) => !!f
       facts={cond(quick)} command={`python3 playbook.py experiment energy ${runs[0].id}`} raw={['experience-energie.json']}
       cols={[t.colModel, L('Vitesse', 'Speed'), L(`Temps pour ${energy.tokens} tokens`, `Time for ${energy.tokens} tokens`), 'VRAM', t.colEngine]} rows={runs.map((m) => [m.name, `${n(m.gen_tok_s, 1)} ${tok}`, `${n(m.seconds, 1)} s`, `${n(m.vram_mib / 1024, 1)} ${t.gb}`, m.engine])}>
       <Bars rows={runs.map((m) => ({ label: m.name, sub: L(`${energy.tokens} tokens en ${n(m.seconds, 1)} s`, `${energy.tokens} tokens in ${n(m.seconds, 1)} s`), value: m.gen_tok_s, text: `${n(m.gen_tok_s, 1)} ${tok}` }))} />
-      <p slot="note">{L('Même demande pour tous : raconter la journée d’un boulanger. Moyenne de trois essais, réflexion coupée quand le modèle le permet. Un moteur plus spécialisé peut aller plus vite : voir la fiche de Qwen4.', 'Same request for all: tell the story of a baker’s day. Average of three runs, thinking off when the model allows it. A more specialised engine can go faster: see the Qwen4 sheet.')}</p>
+      <p slot="note">{L('Même demande pour tous : raconter la journée d’un boulanger. Moyenne de trois essais, réflexion coupée quand le modèle le permet. Un moteur plus spécialisé peut aller plus vite : voir notre test de Strata.', 'Same request for all: tell the story of a baker’s day. Average of three runs, thinking off when the model allows it. A more specialised engine can go faster: see our Strata test.')}</p>
     </Finding>
 
     <Finding lang={lang} id="energie" name={L('Consommation électrique', 'Power use')}
@@ -150,9 +150,9 @@ const longKeys = [...new Set(long.map((x) => family(x.name)))].filter((f) => !!f
     </Finding>
 
     <section class="all" id="mesures">
-      <h3>{L('Fiches par modèle', 'Sheets by model')}</h3>
-      <p class="measure">{L('Chaque fiche donne les réglages exacts, les réussites et les échecs.', 'Each sheet gives the exact settings, what worked and what failed.')}</p>
-      <ul class="ours">{tests.map((x) => <li style={`--c:${tint(x.title[lang])}`}><a href={testHref(lang, x.slug)}>{x.title[lang]}</a><span class="soft">{x.summary[lang]}</span></li>)}</ul>
+      <h3>{L('Fiches de test', 'Test sheets')}</h3>
+      <p class="measure">{L('Chaque fiche donne les réglages exacts, les réussites et les échecs. Nos expériences sont dans', 'Each sheet gives the exact settings, what worked and what failed. Our experiments are in')} <a href={href(lang, 'journal')}>{L('le journal', 'the journal')}</a>.</p>
+      <ul class="ours">{tests.filter((x) => x.kind !== 'experience').map((x) => <li style={`--c:${tint(x.title[lang])}`}><a href={testHref(lang, x.slug)}>{x.title[lang]}</a><span class="soft">{x.summary[lang]}</span></li>)}</ul>
       <h3 id="uncensored">{t.uncTitle}</h3>
       <p class="measure">{t.uncText}</p>
       <p class="measure"><strong>{t.uncFinding}</strong></p>

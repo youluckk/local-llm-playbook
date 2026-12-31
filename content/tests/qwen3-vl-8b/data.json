@@ -4,6 +4,11 @@
   "order": 4,
   "date": "2026-12-24",
   "verdict": "niche",
+  "domain": [
+    "image",
+    "text"
+  ],
+  "related": [],
   "uncensored": false,
   "title": {
     "fr": "Qwen3-VL 8B",

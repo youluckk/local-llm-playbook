@@ -1,0 +1,231 @@
+{
+ "date": "2026-12-29",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "vram_total_mib": 12282,
+  "cpu": "AMD Ryzen 9 7900X"
+ },
+ "protocol": "1 000 textes en anglais par jeu, moitié-moitié, absents de l'entraînement. acc : bonnes réponses en %. ms : temps moyen par décision, une à la fois. mean_conf : confiance moyenne affichée. acc_conf90 : bonnes réponses parmi celles données avec au moins 90 % de confiance. Un cinquième jeu (christinacdl/clickbait_notclickbait_dataset) a été écarté : trop d'étiquettes fausses à la relecture.",
+ "datasets": {
+  "cb": {
+   "what": "titre putaclic ou titre d'actualité",
+   "dataset": "marksverdhei/clickbait_title_classification"
+  },
+  "isot": {
+   "what": "vrai ou faux, titres d'articles",
+   "dataset": "ErfanMoosaviMonazzah/fake-news-detection-dataset-English"
+  },
+  "liar": {
+   "what": "vrai ou faux, déclarations vérifiées",
+   "dataset": "chengxuphd/liar2"
+  },
+  "covid": {
+   "what": "vrai ou faux, tweets sur le Covid",
+   "dataset": "nanyy1025/covid_fake_news"
+  }
+ },
+ "engine": "laya 0.7.1 (PyTorch, CUDA)",
+ "training": "outil officiel laya.train, 4 époques, micro-lots de 8",
+ "before": {
+  "isot": {
+   "acc": 57.6,
+   "ms": 9.0,
+   "mean_conf": 80.8,
+   "n_conf90": 305,
+   "acc_conf90": 60.3
+  },
+  "liar": {
+   "acc": 55.2,
+   "ms": 8.7,
+   "mean_conf": 81.1,
+   "n_conf90": 331,
+   "acc_conf90": 62.8
+  },
+  "covid": {
+   "acc": 59.0,
+   "ms": 9.0,
+   "mean_conf": 86.1,
+   "n_conf90": 553,
+   "acc_conf90": 69.4
+  },
+  "cb": {
+   "acc": 62.7,
+   "ms": 8.6,
+   "mean_conf": 83.8,
+   "n_conf90": 487,
+   "acc_conf90": 86.7
+  }
+ },
+ "after": {
+  "cb100": {
+   "train_s": 11.9,
+   "peak_mib": 8516,
+   "cb": {
+    "acc": 93.7,
+    "ms": 8.7,
+    "mean_conf": 98.8,
+    "n_conf90": 981,
+    "acc_conf90": 94.9
+   }
+  },
+  "cb500": {
+   "train_s": 38.8,
+   "peak_mib": 8520,
+   "cb": {
+    "acc": 96.7,
+    "ms": 8.7,
+    "mean_conf": 99.6,
+    "n_conf90": 990,
+    "acc_conf90": 97.2
+   }
+  },
+  "cb2000": {
+   "train_s": 98.7,
+   "peak_mib": 8462,
+   "cb": {
+    "acc": 98.7,
+    "ms": 8.7,
+    "mean_conf": 97.5,
+    "n_conf90": 994,
+    "acc_conf90": 98.8
+   }
+  },
+  "isot2000": {
+   "train_s": 103.2,
+   "peak_mib": 8492,
+   "isot": {
+    "acc": 99.6,
+    "ms": 8.8,
+    "mean_conf": 99.4,
+    "n_conf90": 998,
+    "acc_conf90": 99.8
+   },
+   "liar": {
+    "acc": 54.1,
+    "ms": 8.8,
+    "mean_conf": 98.6,
+    "n_conf90": 978,
+    "acc_conf90": 54.1
+   },
+   "covid": {
+    "acc": 57.6,
+    "ms": 9.2,
+    "mean_conf": 97.9,
+    "n_conf90": 954,
+    "acc_conf90": 57.7
+   }
+  },
+  "liar2000": {
+   "train_s": 103.8,
+   "peak_mib": 8506,
+   "liar": {
+    "acc": 73.9,
+    "ms": 8.9,
+    "mean_conf": 93.6,
+    "n_conf90": 887,
+    "acc_conf90": 75.2
+   }
+  }
+ },
+ "tfidf": {
+  "isot2000->isot": 89.6,
+  "isot2000->liar": 49.7,
+  "isot2000->covid": 47.9,
+  "liar2000->liar": 72.3,
+  "cb100->cb": 55.2,
+  "cb500->cb": 86.9,
+  "cb2000->cb": 94.5
+ },
+ "nemotron": {
+  "isot": {
+   "acc": 76.5,
+   "ms": 35.2,
+   "mean_conf": 80.1,
+   "n_conf90": 355,
+   "acc_conf90": 91.5
+  },
+  "liar": {
+   "acc": 71.7,
+   "ms": 35.6,
+   "mean_conf": 77.0,
+   "n_conf90": 271,
+   "acc_conf90": 88.9
+  },
+  "covid": {
+   "acc": 78.2,
+   "ms": 38.7,
+   "mean_conf": 86.7,
+   "n_conf90": 564,
+   "acc_conf90": 88.5
+  },
+  "cb": {
+   "acc": 84.7,
+   "ms": 35.4,
+   "mean_conf": 90.6,
+   "n_conf90": 696,
+   "acc_conf90": 91.2
+  }
+ },
+ "first_250": {
+  "nemotron": {
+   "isot": {
+    "acc": 80.8,
+    "ms": 35.0,
+    "mean_conf": 80.6,
+    "n_conf90": 86,
+    "acc_conf90": 93.0
+   },
+   "liar": {
+    "acc": 74.8,
+    "ms": 35.7,
+    "mean_conf": 78.1,
+    "n_conf90": 77,
+    "acc_conf90": 92.2
+   },
+   "covid": {
+    "acc": 78.8,
+    "ms": 38.8,
+    "mean_conf": 86.9,
+    "n_conf90": 143,
+    "acc_conf90": 88.8
+   },
+   "cb": {
+    "acc": 84.8,
+    "ms": 35.4,
+    "mean_conf": 92.4,
+    "n_conf90": 183,
+    "acc_conf90": 91.3
+   }
+  },
+  "mobius": {
+   "isot": {
+    "acc": 73.6,
+    "ms": 771.1,
+    "mean_conf": 86.3,
+    "n_conf90": 132,
+    "acc_conf90": 88.6
+   },
+   "liar": {
+    "acc": 71.6,
+    "ms": 775.1,
+    "mean_conf": 81.4,
+    "n_conf90": 65,
+    "acc_conf90": 90.8
+   },
+   "covid": {
+    "acc": 76.4,
+    "ms": 782.6,
+    "mean_conf": 89.2,
+    "n_conf90": 156,
+    "acc_conf90": 89.1
+   },
+   "cb": {
+    "acc": 92.8,
+    "ms": 771.4,
+    "mean_conf": 91.8,
+    "n_conf90": 191,
+    "acc_conf90": 97.4
+   }
+  }
+ }
+}

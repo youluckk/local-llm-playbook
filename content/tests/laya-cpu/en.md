@@ -10,7 +10,9 @@ Laya does not write. You give it a message and closed questions, and it returns 
 
 ## Pitfalls
 
-Our first notes claimed 35 to 49 milliseconds. That holds for a short question, not for real use.
+- **This version is made for English.** We sent it several messages in French, which puts it at a disadvantage. Its authors offer [Laya Multilingual](https://huggingface.co/convaiinnovations/laya-multilingual) for other languages; we have not tested it yet.
+- Our first notes claimed 35 to 49 milliseconds. That holds for a short question, not for real use.
+- Without training, it is often wrong: 53.1% correct on [1,071 questions in English](test:nemotron-decision-8b). Trained on a single task, it becomes [very good](test:entrainer-laya).
 
 ## Limits of this test
 

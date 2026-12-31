@@ -165,6 +165,9 @@ def main() -> int:
         for g in data["glossary"]:
             if g not in glossary:
                 errors.append(f"{slug} : notion inconnue « {g} »")
+        for r in data.get("related", []):
+            if r not in slugs or r == slug:
+                errors.append(f"{slug} : lien vers une fiche inconnue ({r})")
         for kind in ("measures", "refusals"):
             for i, row in enumerate(data[kind]):
                 checked += check_values(f"{slug}.{kind}[{i}]", row, errors)

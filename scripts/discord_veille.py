@@ -32,7 +32,7 @@ class Refused(Exception):
 def ready() -> str | None:
     missing = [n for n in NAMES if not os.environ.get(n)]
     if missing:
-        return f"Il manque {', '.join(missing)} : voir « Valider depuis Discord » dans le README."
+        return f"Il manque {', '.join(missing)} : voir « Valider depuis Discord » dans .claude/skills/veille/notice.md."
     bad = [n for n in NAMES[1:] if not os.environ[n].isdigit()]
     return f"{', '.join(bad)} doit être un identifiant : une suite de chiffres." if bad else None
 

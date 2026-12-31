@@ -1,0 +1,173 @@
+{
+  "slug": "usine-a-sites",
+  "kind": "experience",
+  "order": 13,
+  "date": "2026-12-30",
+  "verdict": "works",
+  "domain": [
+    "text",
+    "image"
+  ],
+  "related": [
+    "strata",
+    "qwen4-35b-a3b",
+    "qwen3-vl-8b"
+  ],
+  "uncensored": false,
+  "title": {
+    "fr": "Une usine à sites web sur un seul PC",
+    "en": "A website factory on a single PC"
+  },
+  "use": {
+    "fr": "Générer des sites vitrines complets",
+    "en": "Generating complete small-business websites"
+  },
+  "summary": {
+    "fr": "Quelques lignes de description deviennent un site complet : Qwen4 écrit les textes, FLUX.2 Klein crée les photos, le code garde les prix et les horaires. Huit sites en un quart d’heure environ, à relire avant de publier.",
+    "en": "A few lines of description become a complete site: Qwen4 writes the text, FLUX.2 Klein makes the photos, the code keeps prices and opening hours. Eight sites in about a quarter of an hour, to proofread before publishing."
+  },
+  "model": null,
+  "glossary": [
+    "moe"
+  ],
+  "measures": [
+    {
+      "id": "lot",
+      "label": {
+        "fr": "Huit sites, contrôles compris",
+        "en": "Eight sites, checks included"
+      },
+      "engine": "Strata + ComfyUI",
+      "config": "Qwen4 35B-A3B UD-IQ3_XXS, FLUX.2 Klein 4B",
+      "date": "2026-12-30",
+      "elapsed_s": 955,
+      "source": {
+        "raw": "usine-sites.json",
+        "paths": {
+          "elapsed_s": [
+            "/runs/finitions/total_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "photos",
+      "label": {
+        "fr": "dont création des photos",
+        "en": "of which making the photos"
+      },
+      "engine": "Strata + ComfyUI",
+      "config": "Qwen4 35B-A3B UD-IQ3_XXS, FLUX.2 Klein 4B",
+      "date": "2026-12-30",
+      "elapsed_s": 344,
+      "source": {
+        "raw": "usine-sites.json",
+        "paths": {
+          "elapsed_s": [
+            "/runs/finitions/seconds/Photos"
+          ]
+        }
+      }
+    },
+    {
+      "id": "textes",
+      "label": {
+        "fr": "dont écriture des textes",
+        "en": "of which writing the text"
+      },
+      "engine": "Strata + ComfyUI",
+      "config": "Qwen4 35B-A3B UD-IQ3_XXS, FLUX.2 Klein 4B",
+      "date": "2026-12-30",
+      "elapsed_s": 218,
+      "source": {
+        "raw": "usine-sites.json",
+        "paths": {
+          "elapsed_s": [
+            "/runs/finitions/seconds/Textes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "lecture",
+      "label": {
+        "fr": "dont vérification des photos par un modèle",
+        "en": "of which a model checking the photos"
+      },
+      "engine": "Ollama",
+      "config": "qwen3.5:9b",
+      "date": "2026-12-30",
+      "elapsed_s": 180,
+      "source": {
+        "raw": "usine-sites.json",
+        "paths": {
+          "elapsed_s": [
+            "/runs/finitions/seconds/Lecture des photos"
+          ]
+        }
+      }
+    },
+    {
+      "id": "captures",
+      "label": {
+        "fr": "dont contrôles dans un vrai navigateur",
+        "en": "of which checks in a real browser"
+      },
+      "engine": "Strata + ComfyUI",
+      "config": "Qwen4 35B-A3B UD-IQ3_XXS, FLUX.2 Klein 4B",
+      "date": "2026-12-30",
+      "elapsed_s": 165,
+      "source": {
+        "raw": "usine-sites.json",
+        "paths": {
+          "elapsed_s": [
+            "/runs/finitions/seconds/Contrôles et captures"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "lot",
+  "refusals": [],
+  "lab_id": null,
+  "gallery": [
+    {
+      "image": "img/planche.webp",
+      "status": "pass",
+      "caption": {
+        "fr": "Quatre des huit sites, premier écran, sans retouche. Les commerces sont inventés et les photos générées.",
+        "en": "Four of the eight sites, first screen, untouched. The businesses are made up and the photos generated."
+      }
+    },
+    {
+      "image": "img/promesse.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "Le bouton « Start a free trial » promet un essai gratuit que la description ne mentionnait pas. Ces mots sont maintenant refusés.",
+        "en": "The “Start a free trial” button promises something the description never mentioned. Such words are now rejected."
+      }
+    },
+    {
+      "image": "img/galettes.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "La crêperie : un beau titre, mais la pâte étalée en anneaux ne ressemble pas à une galette.",
+        "en": "The buckwheat pancake restaurant: a good headline, but batter spread in rings does not look like a pancake."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "Qwen4 (GGUF)",
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF"
+    },
+    {
+      "label": "Strata",
+      "url": "https://github.com/Niko1221/Strata"
+    },
+    {
+      "label": "ComfyUI",
+      "url": "https://github.com/comfyanonymous/ComfyUI"
+    }
+  ]
+}

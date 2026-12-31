@@ -1,0 +1,226 @@
+{
+  "slug": "nemotron-decision-8b",
+  "kind": "model",
+  "order": 11,
+  "date": "2026-12-29",
+  "verdict": "keep",
+  "domain": [
+    "decision"
+  ],
+  "related": [
+    "laya-cpu"
+  ],
+  "uncensored": false,
+  "title": {
+    "fr": "Nemotron 3.5 Decision 8B",
+    "en": "Nemotron 3.5 Decision 8B"
+  },
+  "use": {
+    "fr": "Trier et décider, sans entraînement",
+    "en": "Sorting and deciding, no training"
+  },
+  "summary": {
+    "fr": "Il choisit une réponse au lieu d’écrire, en 0,12 seconde. Sur 1 071 décisions en anglais, il a raison dans 88,5 % des cas, contre 53,1 % pour Laya. Il lui faut une carte graphique.",
+    "en": "It picks an answer instead of writing, in 0.12 seconds. On 1,071 decisions in English it is right 88.5% of the time, against 53.1% for Laya. It needs a graphics card."
+  },
+  "model": {
+    "publisher": {
+      "fr": "NVIDIA, converti par ggml-org",
+      "en": "NVIDIA, converted by ggml-org"
+    },
+    "repo": "ggml-org/NVIDIA-Nemotron-3.5-Decision-8B-GGUF",
+    "params": {
+      "fr": "8B",
+      "en": "8B"
+    },
+    "quant": "Q4_K_M",
+    "license": "apache-2.0",
+    "size_gib": 5.37
+  },
+  "glossary": [],
+  "measures": [
+    {
+      "id": "bench",
+      "label": {
+        "fr": "Decision Bench, 1 071 questions",
+        "en": "Decision Bench, 1,071 questions"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 16384 -b 16384 -ub 4096 -np 1",
+      "date": "2026-12-29",
+      "acc_pct": 88.5,
+      "latency_ms": 121.4,
+      "vram_mib": 8783,
+      "source": {
+        "raw": "decision-bench.json",
+        "paths": {
+          "acc_pct": [
+            "/models/nemotron/accuracy_pct"
+          ],
+          "latency_ms": [
+            "/models/nemotron/median_ms"
+          ],
+          "vram_mib": [
+            "/models/nemotron/vram_used_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bench-laya",
+      "label": {
+        "fr": "Laya, mêmes questions",
+        "en": "Laya, same questions"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "Laya-Q8_0.gguf",
+      "date": "2026-12-29",
+      "acc_pct": 53.1,
+      "latency_ms": 15.6,
+      "source": {
+        "raw": "decision-bench.json",
+        "paths": {
+          "acc_pct": [
+            "/models/laya/accuracy_pct"
+          ],
+          "latency_ms": [
+            "/models/laya/median_ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "text",
+      "label": {
+        "fr": "Decision Bench, 949 questions sans image",
+        "en": "Decision Bench, 949 questions without images"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 16384 -b 16384 -ub 4096 -np 1",
+      "date": "2026-12-29",
+      "acc_pct": 89.7,
+      "source": {
+        "raw": "decision-bench.json",
+        "paths": {
+          "acc_pct": [
+            "/models/nemotron/text_accuracy_pct"
+          ]
+        }
+      }
+    },
+    {
+      "id": "text-mobius",
+      "label": {
+        "fr": "MOBIUS-1 Flash INT4, mêmes 949 questions",
+        "en": "MOBIUS-1 Flash INT4, same 949 questions"
+      },
+      "engine": "PyTorch (CUDA)",
+      "config": "INT4",
+      "date": "2026-12-29",
+      "acc_pct": 91.5,
+      "latency_ms": 984.0,
+      "source": {
+        "raw": "decision-bench.json",
+        "paths": {
+          "acc_pct": [
+            "/models/mobius/text_accuracy_pct"
+          ],
+          "latency_ms": [
+            "/models/mobius/median_ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cb",
+      "label": {
+        "fr": "Titre putaclic ou non, 1 000 titres",
+        "en": "Clickbait or not, 1,000 headlines"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 16384",
+      "date": "2026-12-29",
+      "acc_pct": 84.7,
+      "latency_ms": 35.4,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/nemotron/cb/acc"
+          ],
+          "latency_ms": [
+            "/nemotron/cb/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "isot",
+      "label": {
+        "fr": "Vrai ou faux, 1 000 titres d’articles",
+        "en": "True or false, 1,000 article headlines"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 16384",
+      "date": "2026-12-29",
+      "acc_pct": 76.5,
+      "latency_ms": 35.2,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/nemotron/isot/acc"
+          ],
+          "latency_ms": [
+            "/nemotron/isot/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "liar",
+      "label": {
+        "fr": "Vrai ou faux, 1 000 déclarations vérifiées",
+        "en": "True or false, 1,000 fact-checked claims"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 16384",
+      "date": "2026-12-29",
+      "acc_pct": 71.7,
+      "latency_ms": 35.6,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/nemotron/liar/acc"
+          ],
+          "latency_ms": [
+            "/nemotron/liar/ms"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "bench",
+  "refusals": [],
+  "lab_id": null,
+  "command": "llama-server -m NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M.gguf \\\n  -ngl 99 -c 16384 -b 16384 -ub 4096 -np 1",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/ggml-org/NVIDIA-Nemotron-3.5-Decision-8B-GGUF"
+    },
+    {
+      "label": "Decision Bench",
+      "url": "https://github.com/atlan-oss/decision-bench"
+    },
+    {
+      "label": "MOBIUS-1 Flash INT4",
+      "url": "https://huggingface.co/vllm-sr/mobius-1-flash-INT4"
+    },
+    {
+      "label": "API /v1/systemone",
+      "url": "https://github.com/ggml-org/llama.cpp/pull/29818"
+    }
+  ]
+}

@@ -4,6 +4,10 @@
   "order": 3,
   "date": "2026-12-24",
   "verdict": "niche",
+  "domain": [
+    "text"
+  ],
+  "related": [],
   "uncensored": true,
   "title": {
     "fr": "Muse Glimmer 1.5 30B",

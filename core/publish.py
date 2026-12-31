@@ -101,7 +101,7 @@ def publish_run(root: Path, run_id: str, slug: str) -> list[Path]:
     orders = [json.loads(p.read_text(encoding="utf-8"))["order"] for p in (root / "content" / "tests").glob("*/data.json")]
     data = {
         "slug": slug, "draft": True, "kind": "model", "order": max(orders, default=0) + 1, "date": run["timestamp"][:10],
-        "verdict": "niche", "uncensored": bool(run.get("use_lora")) or bool(cat and "abliterated" in cat.get("features", [])),
+        "verdict": "niche", "domain": ["text"], "related": [], "uncensored": bool(run.get("use_lora")) or bool(cat and "abliterated" in cat.get("features", [])),
         "title": {"fr": name, "en": name}, "use": TODO, "summary": TODO,
         "model": {
             "publisher": {"fr": m.get("publisher") or "À compléter", "en": m.get("publisher") or "To be completed"},

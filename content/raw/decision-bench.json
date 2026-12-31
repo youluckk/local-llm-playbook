@@ -1,0 +1,49 @@
+{
+ "date": "2026-12-29",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "vram_total_mib": 12282,
+  "cpu": "AMD Ryzen 9 7900X"
+ },
+ "benchmark": "Decision Bench, bench-v4",
+ "url": "https://github.com/atlan-oss/decision-bench",
+ "commit": "92b8113e2c45cd8a63f6a9b014f357945930702a",
+ "cases": 1071,
+ "text_cases": 949,
+ "models": {
+  "nemotron": {
+   "engine": "llama.cpp b13528",
+   "answered": 1071,
+   "correct": 948,
+   "accuracy_pct": 88.5,
+   "text_correct": 851,
+   "text_accuracy_pct": 89.7,
+   "median_ms": 121.4,
+   "file": "NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M.gguf",
+   "config": "-ngl 99 -c 16384 -b 16384 -ub 4096 -np 1",
+   "vram_used_mib": 8783,
+   "note": "10 questions trop longues pour ce réglage, reprises avec -ub 16384 (11 773 Mio utilisés). Mémoire : total de la carte selon nvidia-smi."
+  },
+  "laya": {
+   "engine": "llama.cpp b13528",
+   "answered": 1071,
+   "correct": 569,
+   "accuracy_pct": 53.1,
+   "text_correct": 494,
+   "text_accuracy_pct": 52.1,
+   "median_ms": 15.6,
+   "file": "Laya-Q8_0.gguf"
+  },
+  "mobius": {
+   "engine": "code Python du modèle (PyTorch, CUDA)",
+   "answered": 949,
+   "correct": 868,
+   "accuracy_pct": 81.0,
+   "text_correct": 868,
+   "text_accuracy_pct": 91.5,
+   "median_ms": 984.0,
+   "file": "vllm-sr/mobius-1-flash-INT4",
+   "note": "Les 122 questions avec image ont échoué à cause de notre petit serveur de test : seul le score sur texte compte."
+  }
+ }
+}

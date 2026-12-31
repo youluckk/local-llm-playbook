@@ -12,7 +12,7 @@
     }
   },
   {
-    "status": "to-test",
+    "status": "tested",
     "added": "2026-12-26",
     "title": "Strata",
     "kind": "engine",
@@ -21,7 +21,8 @@
     "why": {
       "fr": "Un utilisateur rapporte environ 70 tokens par seconde avec Qwen4 sur une carte de 8 Go. À comparer à Betelgeuse et llama.cpp sur la même machine.",
       "en": "One user reports about 70 tokens per second with Qwen4 on an 8 GB card. Worth comparing with Betelgeuse and llama.cpp on the same machine."
-    }
+    },
+    "slug": "strata"
   },
   {
     "status": "to-test",

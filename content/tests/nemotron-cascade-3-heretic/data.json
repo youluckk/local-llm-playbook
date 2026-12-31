@@ -4,6 +4,10 @@
   "order": 1,
   "date": "2026-12-24",
   "verdict": "keep",
+  "domain": [
+    "text"
+  ],
+  "related": [],
   "uncensored": true,
   "title": {
     "fr": "Nemotron Cascade-3 30B Heretic",
