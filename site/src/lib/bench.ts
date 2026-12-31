@@ -201,14 +201,11 @@ export function checkImage(text: string, lang: Lang): Check {
   return { verdict: ok ? 'pass' : 'fail', why: lang === 'fr' ? (ok ? 'Trois ronds bleus et le nombre 73 : tout est lu.' : 'Il y avait trois ronds bleus et le nombre 73.') : ok ? 'Three blue circles and the number 73: all read.' : 'There were three blue circles and the number 73.' };
 }
 
-/** Exécute la fonction écrite par le modèle dans un cadre isolé : ni réseau, ni accès à la page, arrêt après 3 s. */
+/** Exécute la fonction écrite par le modèle dans un cadre isolé (public/isole.html) : ni réseau, ni accès à la page, arrêt après 3 s. */
 export function runCode(code: string): Promise<{ ok: boolean; error?: string }> {
-  const cases = '[[[3,1,2],[3,2]],[[5,5,4],[5,4]],[[-1,-7,-3],[-1,-3]]]';
-  const worker = `onmessage=(e)=>{try{const f=new Function(e.data+';return typeof twoLargest==="function"?twoLargest:null')();if(!f)return postMessage({ok:false,error:'twoLargest ?'});for(const [a,b] of ${cases}){const r=f(a.slice());if(JSON.stringify(r)!==JSON.stringify(b))return postMessage({ok:false,error:'twoLargest('+JSON.stringify(a)+') = '+JSON.stringify(r)})}postMessage({ok:true})}catch(x){postMessage({ok:false,error:String(x)})}}`;
-  const html = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:"><script>addEventListener('message',(e)=>{const w=new Worker(URL.createObjectURL(new Blob([${JSON.stringify(worker).replace(/</g, '\\u003c')}])));const t=setTimeout(()=>{w.terminate();parent.postMessage({ok:false,error:'3 s'},'*')},3000);w.onmessage=(m)=>{clearTimeout(t);w.terminate();parent.postMessage(m.data,'*')};w.onerror=()=>{clearTimeout(t);parent.postMessage({ok:false,error:'worker'},'*')};w.postMessage(e.data)},{once:true});parent.postMessage('ready','*')</script>`;
   return new Promise((done) => {
     const f = document.createElement('iframe');
-    f.setAttribute('sandbox', 'allow-scripts'); f.style.display = 'none'; f.srcdoc = html;
+    f.setAttribute('sandbox', 'allow-scripts'); f.style.display = 'none'; f.src = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}isole.html`;
     const end = (r: { ok: boolean; error?: string }) => { clearTimeout(t); removeEventListener('message', on); f.remove(); done(r); };
     const on = (e: MessageEvent) => { if (e.source !== f.contentWindow) return; if (e.data === 'ready') f.contentWindow!.postMessage(code, '*'); else end({ ok: e.data?.ok === true, error: String(e.data?.error ?? '').slice(0, 160) }); };
     const t = setTimeout(() => end({ ok: false, error: '5 s' }), 5000);

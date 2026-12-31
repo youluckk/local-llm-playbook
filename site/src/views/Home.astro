@@ -150,7 +150,7 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
   const asked = new URLSearchParams(location.search);
   q('[data-note]').textContent = pc.load(asked) ? g.mine : pc.detect();
   const use = asked.get('use');
-  if (use && use in USES) s.use = use as Use;
+  if (use && Object.hasOwn(USES, use)) s.use = use as Use;
   read();
   ctx.pc = `${pc.params()}`;
   draw();

@@ -10,6 +10,8 @@ import { ICONS, USES } from '../lib/guide-text';
 import { allTests, engineName, headline, modelList } from '../lib/tests';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+// Le visiteur choisit l'adresse de son modèle, et la recherche passe par Hugging Face : cette page, et elle seule, peut joindre d'autres adresses.
+Astro.csp?.insertDirective("connect-src 'self' http: https:");
 const b = benchText(lang), t = ui[lang], fr = lang === 'fr';
 const proofs: Record<string, Proof> = Object.fromEntries((await allTests()).filter((x) => headline(x)?.gen_tok_s).map((x) => {
   const h = headline(x)!;

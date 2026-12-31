@@ -16,6 +16,7 @@ export function repoOf(text: string): string | null {
 }
 /** Regroupe les fichiers GGUF par version compressée. Les fichiers annexes (vision, brouillon, étalonnage) sont mis de côté. */
 export function readRepo(d: any): Repo {
+  if (!REPO.test(d.id)) throw new Error('nom inattendu'); // ce nom finit dans une commande à copier
   const by = new Map<string, Version>(), files = (d.siblings ?? []) as { rfilename: string; size?: number }[];
   let vision = false;
   for (const f of files) {

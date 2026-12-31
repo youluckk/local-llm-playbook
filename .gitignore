@@ -25,6 +25,9 @@ site/node_modules/
 site/dist/
 site/.astro/
 
+# Mise en ligne : adresse du serveur et clé
+deploy/.env
+
 # Claude Code (réglages personnels)
 .claude/settings.local.json
 .playwright-mcp/
