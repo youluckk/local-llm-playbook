@@ -2,23 +2,26 @@
 
 An engine is the program that loads a model and computes its answers. Strata is free and open source, for Windows, Linux and Mac. You can use it with its own app, or as a server for other tools.
 
-We tried it with [Qwen4](test:qwen4-35b-a3b), a model too large for our 12 GB of VRAM. Every engine got the same files and the same requests.
+We compared it with three other setups using [Qwen4](test:qwen4-35b-a3b), a model too large for our 12 GB of VRAM. All of them got the same files and the same requests.
 
 ## What we saw
 
-- **Short answers**: 192.6 tokens per second on average, against 90.4 on llama.cpp alone. A second run gave 193.4.
-- **A well-tuned llama.cpp** climbs to 111.1 tokens per second. The option is called MTP: the model suggests several words ahead, then checks them.
-- **Long documents**: after 85,000 tokens, Strata still writes at 167.9 tokens per second, against 82.4 for llama.cpp alone. It found the hidden key.
-- **Quality**: 6 coding and logic exercises passed out of 6.
+- **Short answers**: 206.1 tokens per second, against 90.9 on llama.cpp alone. Code goes up to 234.7, a story down to 164.7.
+- **A well-tuned llama.cpp** climbs to 114.8 tokens per second. The option is called MTP: the model suggests several words ahead, then checks them.
+- **Long documents**: after 90,000 tokens, Strata still writes at 181 tokens per second, against 84.2 for llama.cpp alone. All of them found the hidden key on every try.
+- **Electricity**: the card uses 0.95 joules per token, against 1.72 on llama.cpp alone. It works for less time.
+- **Quality**: out of 50 exercises, 41 passed with Strata, 43 with Betelgeuse, 43 with llama.cpp and MTP, 39 with llama.cpp alone. These gaps are too small to rank the engines.
+- **Tools**: all four passed the 10 tool calls and the 3 file fixes done on their own.
 
 ## Pitfalls
 
-- **It needs RAM.** At the lowest point, 9.3 GB were left on our 32 GB PC, against 12.3 GB with llama.cpp.
-- **The first start is slow.** It downloads about 1.4 GB on top of the model, then prepares the files.
-- **We first graded it wrongly.** Our script counted three coding failures, because it ran the wrong part of the answers or cut off their output. When we read them again, they were correct.
+- **It needs a lot of RAM.** At the lowest point, 1.9 GB was left on our 32 GB PC, against 5.3 to 7 GB with the others. About 12 GB of temporary files were already taking up memory: close your heavy software.
+- **It starts slowly**: 80 to 93 seconds during the test, against 13 to 22 for the others. The very first time, it also downloads about 1.4 GB.
+- **It cuts thinking short.** When the length of the answer is limited, Strata stops thinking early to keep room for the reply. This happened 9 times out of 70. Give it some margin: on the four hardest exercises, it goes from 11 to 17 passes out of 20 with a limit of 16,000 tokens instead of 4,000.
 
 ## Limits of this test
 
 - One model, one machine, one setting per engine.
-- Eight short answers per engine, four for llama.cpp alone.
-- These speeds depend on the text requested: code goes faster than a story. This is also why Betelgeuse is at 103.5 here and at 146.8 in our Qwen4 sheet, measured on a single answer.
+- The 16,000-token limit was only tried with Strata and Betelgeuse, which scores 13 out of 20. The gap is too small to tell them apart.
+- Betelgeuse is at 96.5 here and at 146.8 in our Qwen4 sheet, which rests on a single short answer. These speeds depend a lot on the text requested.
+- A [first, smaller test](https://github.com/youluckk/local-llm-playbook/blob/main/content/raw/strata.json) two days earlier gave Strata 192.6 tokens per second.
