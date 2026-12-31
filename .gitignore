@@ -1,8 +1,6 @@
 # Downloaded GGUF weights & local audit caches
-models/*.gguf
-models/*.part
-models/*.bin
-models/.audit_cache.json
+models/*
+!models/.gitkeep
 
 # Auto-installed llama.cpp binaries & runtime libraries
 bin/*
@@ -26,6 +24,9 @@ venv/
 site/node_modules/
 site/dist/
 site/.astro/
+
+# Mise en ligne : adresse du serveur et clé
+deploy/.env
 
 # Claude Code (réglages personnels)
 .claude/settings.local.json

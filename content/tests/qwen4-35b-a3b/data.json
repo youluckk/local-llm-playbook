@@ -4,6 +4,10 @@
   "order": 2,
   "date": "2026-12-24",
   "verdict": "keep",
+  "domain": [
+    "text"
+  ],
+  "related": [],
   "uncensored": true,
   "title": {
     "fr": "Qwen4 35B-A3B",
@@ -14,8 +18,8 @@
     "en": "Speed, analysis"
   },
   "summary": {
-    "fr": "Le plus rapide de nos tests, à condition d'utiliser Betelgeuse. Avec llama.cpp, il tombe au niveau de Nemotron.",
-    "en": "The fastest in our tests, provided you use Betelgeuse. On llama.cpp it drops to Nemotron’s level."
+    "fr": "Le plus rapide de nos tests, à condition d’utiliser Strata ou Betelgeuse. Avec llama.cpp seul, il tombe au niveau de Nemotron.",
+    "en": "The fastest in our tests, provided you use Strata or Betelgeuse. On llama.cpp alone it drops to Nemotron’s level."
   },
   "model": {
     "publisher": {
@@ -160,6 +164,29 @@
           ],
           "vram_mib": [
             "/suites/0/runs/2/gpu/vram_used_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "strata",
+      "label": {
+        "fr": "Avec Strata, réponses courtes (moyenne de 8)",
+        "en": "With Strata, short answers (mean of 8)"
+      },
+      "engine": "Strata v0.2.44 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
+      "date": "2026-12-27",
+      "gen_tok_s": 192.6,
+      "vram_mib": 11719,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/strata/mean_tok_s"
+          ],
+          "vram_mib": [
+            "/engines/strata/vram_peak_mib"
           ]
         }
       }

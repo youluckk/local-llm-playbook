@@ -1,0 +1,402 @@
+{
+ "date": "2026-12-30",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "vram_total_mib": 12282,
+  "cpu": "AMD Ryzen 9 7900X"
+ },
+ "writer": "Qwen4 35B-A3B UD-IQ3_XXS sur Strata",
+ "photos": "FLUX.2 Klein 4B FP8 sur ComfyUI",
+ "photo_reader": "qwen3.5:9b sur Ollama",
+ "critic": "Qwen3-VL 8B",
+ "note": "Commerces et adresses inventés. fallback_pct : phrases écrites par le code quand le modèle échoue.",
+ "runs": {
+  "depart": {
+   "id": "20261230-1911-depart",
+   "change": "Point de départ : prompts génériques, famille services, réécriture ciblée",
+   "seconds": {
+    "Textes": 97,
+    "Photos": 179,
+    "Lecture des photos": 90,
+    "Construction": 18,
+    "Contrôles et captures": 118,
+    "Critique visuelle": 19
+   },
+   "total_s": 521,
+   "sites": 4,
+   "passed": 2,
+   "details": [
+    {
+     "site": "atelier-roue-libre",
+     "passed": false,
+     "reasons": [
+      "siglipAltMismatch:item-04.webp(cos=0.075,margin=0.123)"
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "ble-noir-et-compagnie",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "gite-les-melezes",
+     "passed": false,
+     "reasons": null,
+     "fallback_pct": null
+    },
+    {
+     "site": "lame-et-frene",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    }
+   ]
+  },
+  "rendu_1": {
+   "id": "20261230-1921-rendu-1",
+   "change": "Accueil avec grandes photos, bandeau à hauteur d'écran, galerie sans trous, menu lisible, contact sans phrase toute faite",
+   "seconds": {
+    "Construction": 17,
+    "Contrôles et captures": 64
+   },
+   "total_s": 81,
+   "sites": 3,
+   "passed": 2,
+   "details": [
+    {
+     "site": "atelier-roue-libre",
+     "passed": false,
+     "reasons": [
+      "siglipAltMismatch:item-04.webp(cos=0.075,margin=0.123)"
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "ble-noir-et-compagnie",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "lame-et-frene",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    }
+   ]
+  },
+  "photos_et_carte": {
+   "id": "20261230-1924-photos-et-carte",
+   "change": "Le produit dès l'accueil, spécialités décrites par leur aspect, carte tirée du brief",
+   "seconds": {
+    "Textes": 98,
+    "Photos": 179,
+    "Lecture des photos": 119,
+    "Construction": 18,
+    "Contrôles et captures": 75,
+    "Critique visuelle": 19
+   },
+   "total_s": 508,
+   "sites": 4,
+   "passed": 3,
+   "details": [
+    {
+     "site": "atelier-roue-libre",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "ble-noir-et-compagnie",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 7
+    },
+    {
+     "site": "gite-les-melezes",
+     "passed": false,
+     "reasons": [
+      "axeSerious:1"
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "lame-et-frene",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    }
+   ]
+  },
+  "couleurs": {
+   "id": "20261230-1938-couleurs",
+   "change": "Palette tirée du lieu, plan photo réfléchi, photo refaite si hors sujet, tarifs sur toutes les pages",
+   "seconds": {
+    "Textes": 246,
+    "Photos": 336,
+    "Lecture des photos": 209,
+    "Construction": 18,
+    "Contrôles et captures": 162,
+    "Critique visuelle": 35
+   },
+   "total_s": 1006,
+   "sites": 8,
+   "passed": 5,
+   "details": [
+    {
+     "site": "atelier-roue-libre",
+     "passed": false,
+     "reasons": [
+      "invalidCopyProvenance:llm-partial",
+      "copyFallbackRatio:0.118"
+     ],
+     "fallback_pct": 12
+    },
+    {
+     "site": "cabinet-kine-des-tilleuls",
+     "passed": false,
+     "reasons": [
+      "axeSerious:1"
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "herbes-folles",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "ble-noir-et-compagnie",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "gite-les-melezes",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "menuiserie-aubier",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "lame-et-frene",
+     "passed": false,
+     "reasons": [
+      "invalidCopyProvenance:llm-partial",
+      "copyFallbackRatio:0.176"
+     ],
+     "fallback_pct": 18
+    },
+    {
+     "site": "harbour-rota",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    }
+   ]
+  },
+  "finitions": {
+   "id": "20261230-1959-finitions",
+   "change": "Relecture qui explique ses refus, titre en une phrase, objets nommés en entier, menu voilé, teintes variées",
+   "seconds": {
+    "Textes": 218,
+    "Photos": 344,
+    "Lecture des photos": 180,
+    "Construction": 18,
+    "Contrôles et captures": 165,
+    "Critique visuelle": 30
+   },
+   "total_s": 955,
+   "sites": 8,
+   "passed": 3,
+   "details": [
+    {
+     "site": "atelier-roue-libre",
+     "passed": false,
+     "reasons": [
+      "promptLeakInCopy:caption:\"Murs blancs et établi en hêtre : chaque vélo\""
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "cabinet-kine-des-tilleuls",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "herbes-folles",
+     "passed": false,
+     "reasons": [
+      "promptFramingTitle:title:\"Composition au comptoir\""
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "ble-noir-et-compagnie",
+     "passed": false,
+     "reasons": [
+      "promptLeakInCopy:intro:\"Douze tables dans une salle de pierre et boi\"",
+      "promptLeakInCopy:caption:\"Les murs en pierre apparente et le plan de b\"",
+      "promptLeakInCopy:caption:\"Chaque table en bois clair accueille deux ou\"",
+      "promptLeakInCopy:caption:\"Le caramel au beurre salé est versé à la min\""
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "gite-les-melezes",
+     "passed": false,
+     "reasons": [
+      "promptLeakInCopy:detail:\"Repas partagé servi le soir dans la cuisine \""
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "menuiserie-aubier",
+     "passed": false,
+     "reasons": [
+      "promptLeakInCopy:caption:\"L’îlot combine caissons en frêne clair et pl\""
+     ],
+     "fallback_pct": 0
+    },
+    {
+     "site": "lame-et-frene",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "harbour-rota",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    }
+   ]
+  },
+  "controle_aligne": {
+   "id": "20261230-2016-controle-aligne",
+   "change": "Même contenu ; la QA et la rédaction partagent la même règle, étiquettes qui passent à la ligne sur mobile",
+   "seconds": {
+    "Construction": 17,
+    "Contrôles et captures": 162
+   },
+   "total_s": 179,
+   "sites": 8,
+   "passed": 8,
+   "details": [
+    {
+     "site": "atelier-roue-libre",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "ble-noir-et-compagnie",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "cabinet-kine-des-tilleuls",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "gite-les-melezes",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "harbour-rota",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "herbes-folles",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "lame-et-frene",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "menuiserie-aubier",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    }
+   ]
+  },
+  "promesses": {
+   "id": "20261230-2019-promesses",
+   "change": "Les boutons et l'accroche sont relus comme le reste ; « inclus » et « free » interdits s'ils ne sont pas dans le brief",
+   "seconds": {
+    "Textes": 74,
+    "Photos": 91,
+    "Lecture des photos": 45,
+    "Construction": 18,
+    "Contrôles et captures": 35,
+    "Critique visuelle": 16
+   },
+   "total_s": 279,
+   "sites": 2,
+   "passed": 1,
+   "details": [
+    {
+     "site": "harbour-rota",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "herbes-folles",
+     "passed": false,
+     "reasons": [
+      "trailingPunctuationCopy:line1After:\"saison,\""
+     ],
+     "fallback_pct": 0
+    }
+   ]
+  },
+  "verification_finale": {
+   "id": "20261230-2025-verification-finale",
+   "change": null,
+   "seconds": {
+    "Construction": 18,
+    "Contrôles et captures": 36
+   },
+   "total_s": 54,
+   "sites": 2,
+   "passed": 2,
+   "details": [
+    {
+     "site": "harbour-rota",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    },
+    {
+     "site": "herbes-folles",
+     "passed": true,
+     "reasons": [],
+     "fallback_pct": 0
+    }
+   ]
+  }
+ }
+}

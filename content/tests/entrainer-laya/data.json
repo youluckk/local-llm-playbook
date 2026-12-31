@@ -1,0 +1,240 @@
+{
+  "slug": "entrainer-laya",
+  "kind": "experience",
+  "order": 12,
+  "date": "2026-12-29",
+  "verdict": "finding",
+  "domain": [
+    "decision"
+  ],
+  "related": [
+    "laya-cpu",
+    "nemotron-decision-8b"
+  ],
+  "uncensored": false,
+  "title": {
+    "fr": "Entraîner un petit modèle en moins de deux minutes",
+    "en": "Training a small model in under two minutes"
+  },
+  "use": {
+    "fr": "Spécialiser un modèle de décision",
+    "en": "Specialising a decision model"
+  },
+  "summary": {
+    "fr": "Avec 2 000 exemples, Laya passe de 62,7 à 98,7 % de bonnes réponses pour repérer les titres putaclic, et bat un modèle bien plus gros. Sur les fausses infos, le même entraînement donne une illusion.",
+    "en": "With 2,000 examples, Laya goes from 62.7 to 98.7% correct at spotting clickbait, and beats a much larger model. On fake news, the same training gives an illusion."
+  },
+  "model": null,
+  "glossary": [],
+  "measures": [
+    {
+      "id": "zero",
+      "label": {
+        "fr": "Titres putaclic : Laya avant entraînement",
+        "en": "Clickbait: Laya before training"
+      },
+      "engine": "laya 0.7.1 (PyTorch, CUDA)",
+      "config": "laya.train, 4 époques, micro-lots de 8",
+      "date": "2026-12-29",
+      "acc_pct": 62.7,
+      "latency_ms": 8.6,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/before/cb/acc"
+          ],
+          "latency_ms": [
+            "/before/cb/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cb100",
+      "label": {
+        "fr": "Titres putaclic : après 100 exemples",
+        "en": "Clickbait: after 100 examples"
+      },
+      "engine": "laya 0.7.1 (PyTorch, CUDA)",
+      "config": "laya.train, 4 époques, micro-lots de 8",
+      "date": "2026-12-29",
+      "acc_pct": 93.7,
+      "latency_ms": 8.7,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/after/cb100/cb/acc"
+          ],
+          "latency_ms": [
+            "/after/cb100/cb/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cb500",
+      "label": {
+        "fr": "Titres putaclic : après 500 exemples",
+        "en": "Clickbait: after 500 examples"
+      },
+      "engine": "laya 0.7.1 (PyTorch, CUDA)",
+      "config": "laya.train, 4 époques, micro-lots de 8",
+      "date": "2026-12-29",
+      "acc_pct": 96.7,
+      "latency_ms": 8.7,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/after/cb500/cb/acc"
+          ],
+          "latency_ms": [
+            "/after/cb500/cb/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cb2000",
+      "label": {
+        "fr": "Titres putaclic : après 2 000 exemples",
+        "en": "Clickbait: after 2,000 examples"
+      },
+      "engine": "laya 0.7.1 (PyTorch, CUDA)",
+      "config": "laya.train, 4 époques, micro-lots de 8",
+      "date": "2026-12-29",
+      "acc_pct": 98.7,
+      "latency_ms": 8.7,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/after/cb2000/cb/acc"
+          ],
+          "latency_ms": [
+            "/after/cb2000/cb/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nemo",
+      "label": {
+        "fr": "Titres putaclic : Nemotron 8B, sans entraînement",
+        "en": "Clickbait: Nemotron 8B, no training"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 16384",
+      "date": "2026-12-29",
+      "acc_pct": 84.7,
+      "latency_ms": 35.4,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/nemotron/cb/acc"
+          ],
+          "latency_ms": [
+            "/nemotron/cb/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "isot",
+      "label": {
+        "fr": "Fausses infos : entraîné et testé sur la même source",
+        "en": "Fake news: trained and tested on the same source"
+      },
+      "engine": "laya 0.7.1 (PyTorch, CUDA)",
+      "config": "laya.train, 4 époques, micro-lots de 8",
+      "date": "2026-12-29",
+      "acc_pct": 99.6,
+      "latency_ms": 8.8,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/after/isot2000/isot/acc"
+          ],
+          "latency_ms": [
+            "/after/isot2000/isot/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "liar",
+      "label": {
+        "fr": "Fausses infos : testé sur des déclarations vérifiées",
+        "en": "Fake news: tested on fact-checked claims"
+      },
+      "engine": "laya 0.7.1 (PyTorch, CUDA)",
+      "config": "laya.train, 4 époques, micro-lots de 8",
+      "date": "2026-12-29",
+      "acc_pct": 54.1,
+      "latency_ms": 8.8,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/after/isot2000/liar/acc"
+          ],
+          "latency_ms": [
+            "/after/isot2000/liar/ms"
+          ]
+        }
+      }
+    },
+    {
+      "id": "covid",
+      "label": {
+        "fr": "Fausses infos : testé sur des tweets sur le Covid",
+        "en": "Fake news: tested on Covid tweets"
+      },
+      "engine": "laya 0.7.1 (PyTorch, CUDA)",
+      "config": "laya.train, 4 époques, micro-lots de 8",
+      "date": "2026-12-29",
+      "acc_pct": 57.6,
+      "latency_ms": 9.2,
+      "source": {
+        "raw": "laya-entrainement.json",
+        "paths": {
+          "acc_pct": [
+            "/after/isot2000/covid/acc"
+          ],
+          "latency_ms": [
+            "/after/isot2000/covid/ms"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "cb2000",
+  "refusals": [],
+  "lab_id": null,
+  "sources": [
+    {
+      "label": "Laya",
+      "url": "https://github.com/NandhaKishorM/laya"
+    },
+    {
+      "label": "Titres putaclic / Clickbait headlines",
+      "url": "https://huggingface.co/datasets/marksverdhei/clickbait_title_classification"
+    },
+    {
+      "label": "Titres vrais et faux / True and fake headlines",
+      "url": "https://huggingface.co/datasets/ErfanMoosaviMonazzah/fake-news-detection-dataset-English"
+    },
+    {
+      "label": "Déclarations vérifiées (LIAR2) / Fact-checked claims (LIAR2)",
+      "url": "https://huggingface.co/datasets/chengxuphd/liar2"
+    },
+    {
+      "label": "Tweets sur le Covid / Covid tweets",
+      "url": "https://huggingface.co/datasets/nanyy1025/covid_fake_news"
+    }
+  ]
+}

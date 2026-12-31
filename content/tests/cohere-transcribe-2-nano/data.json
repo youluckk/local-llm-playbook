@@ -4,6 +4,10 @@
   "order": 9,
   "date": "2026-12-29",
   "verdict": "keep",
+  "domain": [
+    "audio"
+  ],
+  "related": [],
   "uncensored": false,
   "title": {
     "fr": "Cohere Transcribe 2 Nano",

@@ -1,0 +1,271 @@
+{
+  "slug": "strata",
+  "kind": "engine",
+  "order": 10,
+  "date": "2026-12-27",
+  "verdict": "keep",
+  "domain": [
+    "text"
+  ],
+  "related": [
+    "qwen4-35b-a3b"
+  ],
+  "uncensored": false,
+  "title": {
+    "fr": "Strata",
+    "en": "Strata"
+  },
+  "use": {
+    "fr": "Faire tourner un gros modèle plus vite",
+    "en": "Running a large model faster"
+  },
+  "summary": {
+    "fr": "Un moteur qui fait écrire Qwen4 deux fois plus vite que llama.cpp sur notre carte, avec les mêmes fichiers. En échange, il occupe environ 3 Go de RAM de plus.",
+    "en": "An engine that makes Qwen4 write twice as fast as llama.cpp on our card, using the same files. In return, it takes about 3 GB more RAM."
+  },
+  "model": null,
+  "glossary": [
+    "moe",
+    "speculative_mtp"
+  ],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "Strata, réponses courtes (moyenne de 8)",
+        "en": "Strata, short answers (mean of 8)"
+      },
+      "engine": "Strata v0.2.44 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
+      "date": "2026-12-27",
+      "gen_tok_s": 192.6,
+      "vram_mib": 11719,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/strata/mean_tok_s"
+          ],
+          "vram_mib": [
+            "/engines/strata/vram_peak_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mtp",
+      "label": {
+        "fr": "llama.cpp avec MTP, réponses courtes (moyenne de 8)",
+        "en": "llama.cpp with MTP, short answers (mean of 8)"
+      },
+      "engine": "llama.cpp b13528 + MTP",
+      "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512 --spec-type draft-mtp --spec-draft-n-max 2",
+      "date": "2026-12-27",
+      "gen_tok_s": 111.1,
+      "vram_mib": 11573,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/llamacpp_mtp/mean_tok_s"
+          ],
+          "vram_mib": [
+            "/engines/llamacpp_mtp/vram_peak_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bel",
+      "label": {
+        "fr": "Betelgeuse, réponses courtes (moyenne de 8)",
+        "en": "Betelgeuse, short answers (mean of 8)"
+      },
+      "engine": "Betelgeuse v0.10.0 + DFlash2",
+      "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2 --spec-draft-n-max 7",
+      "date": "2026-12-27",
+      "gen_tok_s": 103.5,
+      "vram_mib": 10811,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/betelgeuse/mean_tok_s"
+          ],
+          "vram_mib": [
+            "/engines/betelgeuse/vram_peak_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "label": {
+        "fr": "llama.cpp seul, réponses courtes (moyenne de 4)",
+        "en": "llama.cpp alone, short answers (mean of 4)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512",
+      "date": "2026-12-27",
+      "gen_tok_s": 90.4,
+      "vram_mib": 11433,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/llamacpp/mean_tok_s"
+          ],
+          "vram_mib": [
+            "/engines/llamacpp/vram_peak_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s28k",
+      "label": {
+        "fr": "Strata, document de 28 000 tokens",
+        "en": "Strata, 28,000-token document"
+      },
+      "engine": "Strata v0.2.44 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
+      "date": "2026-12-27",
+      "gen_tok_s": 172.8,
+      "prefill_tok_s": 4588.8,
+      "prompt_tokens": 28611,
+      "recalled": true,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/strata/long/0/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/engines/strata/long/0/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/engines/strata/long/0/prompt_tokens"
+          ],
+          "recalled": [
+            "/engines/strata/long/0/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s85k",
+      "label": {
+        "fr": "Strata, document de 85 000 tokens",
+        "en": "Strata, 85,000-token document"
+      },
+      "engine": "Strata v0.2.44 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
+      "date": "2026-12-27",
+      "gen_tok_s": 167.9,
+      "prefill_tok_s": 4753.7,
+      "prompt_tokens": 85728,
+      "recalled": true,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/strata/long/1/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/engines/strata/long/1/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/engines/strata/long/1/prompt_tokens"
+          ],
+          "recalled": [
+            "/engines/strata/long/1/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c85k",
+      "label": {
+        "fr": "llama.cpp seul, document de 85 000 tokens",
+        "en": "llama.cpp alone, 85,000-token document"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512",
+      "date": "2026-12-27",
+      "gen_tok_s": 82.4,
+      "prefill_tok_s": 3480.7,
+      "prompt_tokens": 85732,
+      "recalled": true,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/llamacpp/long/1/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/engines/llamacpp/long/1/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/engines/llamacpp/long/1/prompt_tokens"
+          ],
+          "recalled": [
+            "/engines/llamacpp/long/1/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "b85k",
+      "label": {
+        "fr": "Betelgeuse, document de 85 000 tokens",
+        "en": "Betelgeuse, 85,000-token document"
+      },
+      "engine": "Betelgeuse v0.10.0 + DFlash2",
+      "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2 --spec-draft-n-max 7",
+      "date": "2026-12-27",
+      "gen_tok_s": 73.1,
+      "prefill_tok_s": 3511.4,
+      "prompt_tokens": 85730,
+      "recalled": false,
+      "source": {
+        "raw": "strata.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/betelgeuse/long/1/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/engines/betelgeuse/long/1/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/engines/betelgeuse/long/1/prompt_tokens"
+          ],
+          "recalled": [
+            "/engines/betelgeuse/long/1/recalled"
+          ]
+        }
+      },
+      "recall_note": {
+        "fr": "non donnée : le modèle a jugé la clé douteuse",
+        "en": "not given: the model found the key suspicious"
+      }
+    }
+  ],
+  "headline": "short",
+  "refusals": [],
+  "lab_id": null,
+  "command": "strata launch --family qwen4-35b-a3b --model UD-IQ3_XXS \\\n  --context 128k --kv q4_0 --drafting dflash2 --vision off",
+  "sources": [
+    {
+      "label": "Strata",
+      "url": "https://github.com/Niko1221/Strata"
+    },
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF"
+    },
+    {
+      "label": "Betelgeuse",
+      "url": "https://github.com/Betelgeuse-AI/Betelgeuse"
+    }
+  ]
+}

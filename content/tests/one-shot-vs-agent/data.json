@@ -1,9 +1,18 @@
 {
   "slug": "one-shot-vs-agent",
-  "kind": "method",
+  "kind": "experience",
   "order": 6,
   "date": "2026-12-26",
   "verdict": "finding",
+  "domain": [
+    "text",
+    "3d"
+  ],
+  "related": [
+    "muse-glimmer-1-5-30b",
+    "qwen4-35b-a3b",
+    "nemotron-cascade-3-heretic"
+  ],
   "uncensored": false,
   "title": {
     "fr": "Le test disait « réussi », l’écran était vide",

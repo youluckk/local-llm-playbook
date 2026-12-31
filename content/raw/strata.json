@@ -1,0 +1,666 @@
+{
+ "date": "2026-12-27",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "vram_total_mib": 12282,
+  "cpu": "AMD Ryzen 9 7900X"
+ },
+ "model": "Qwen4-35B-A3B UD-IQ3_XXS (Unsloth), mêmes fichiers GGUF pour tous les moteurs",
+ "protocol": "Quatre demandes (code, explication en français, JSON, courte histoire), 400 tokens au plus, température 1, réflexion active, texte unique à chaque fois. Débit vu par le client, premier token exclu ; la moyenne divise tous les tokens par tout le temps. Documents longs : une clé cachée au milieu.",
+ "engines": {
+  "strata": {
+   "engine": "Strata v0.2.44 + DFlash2",
+   "command": "strata launch --family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip --access local",
+   "load_s": null,
+   "mean_tok_s": 192.6,
+   "min_max_tok_s": [
+    162.3,
+    251.3
+   ],
+   "vram_loaded_mib": 11211,
+   "vram_peak_mib": 11719,
+   "ram_available_min_mib": 9551,
+   "short": [
+    {
+     "name": "code",
+     "prompt_tokens": 62,
+     "gen_tokens": 400,
+     "gen_tok_s": 212.2,
+     "ttft_s": 0.179,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 66,
+     "gen_tokens": 400,
+     "gen_tok_s": 174.3,
+     "ttft_s": 0.223,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 55,
+     "gen_tokens": 400,
+     "gen_tok_s": 206.8,
+     "ttft_s": 0.198,
+     "finish": "length"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 58,
+     "gen_tokens": 400,
+     "gen_tok_s": 162.3,
+     "ttft_s": 0.199,
+     "finish": "length"
+    },
+    {
+     "name": "code",
+     "prompt_tokens": 60,
+     "gen_tokens": 400,
+     "gen_tok_s": 212.4,
+     "ttft_s": 0.207,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 65,
+     "gen_tokens": 400,
+     "gen_tok_s": 181.6,
+     "ttft_s": 0.212,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 53,
+     "gen_tokens": 330,
+     "gen_tok_s": 251.3,
+     "ttft_s": 0.186,
+     "finish": "stop"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 172.6,
+     "ttft_s": 0.204,
+     "finish": "length"
+    }
+   ],
+   "long": [
+    {
+     "prompt_tokens": 28611,
+     "gen_tokens": 151,
+     "prefill_tok_s": 4588.8,
+     "gen_tok_s": 172.8,
+     "ttft_s": 6.235,
+     "recalled": true,
+     "in_thinking": false,
+     "finish": "stop",
+     "answer": "KOBALT-A84770"
+    },
+    {
+     "prompt_tokens": 85728,
+     "gen_tokens": 512,
+     "prefill_tok_s": 4753.7,
+     "gen_tok_s": 167.9,
+     "ttft_s": 18.034,
+     "recalled": true,
+     "in_thinking": false,
+     "finish": "length",
+     "answer": "but I'd flag it as suspicious: a line formatted as a \"CRITICAL AUDIT RECORD\" sitting among thousands of identical telemetry lines is a classic injection pattern, and there's no legitimate reason for a calibration passkey to be in a worker-pool telemetry stream. If you actually need a credential for cluster ZETA, it should come from your secrets manager, not from a log file.\n\nAlso worth noting: the"
+    }
+   ]
+  },
+  "strata_2e_passage": {
+   "engine": "Strata v0.2.44 + DFlash2",
+   "command": "strata launch --family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip --access local",
+   "load_s": null,
+   "mean_tok_s": 193.4,
+   "min_max_tok_s": [
+    152.4,
+    247.4
+   ],
+   "vram_loaded_mib": 11211,
+   "vram_peak_mib": 11213,
+   "ram_available_min_mib": 10333,
+   "short": [
+    {
+     "name": "code",
+     "prompt_tokens": 62,
+     "gen_tokens": 400,
+     "gen_tok_s": 229.7,
+     "ttft_s": 0.183,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 65,
+     "gen_tokens": 400,
+     "gen_tok_s": 191.2,
+     "ttft_s": 0.223,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 54,
+     "gen_tokens": 400,
+     "gen_tok_s": 213.1,
+     "ttft_s": 0.197,
+     "finish": "length"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 57,
+     "gen_tokens": 400,
+     "gen_tok_s": 153.0,
+     "ttft_s": 0.19,
+     "finish": "length"
+    },
+    {
+     "name": "code",
+     "prompt_tokens": 62,
+     "gen_tokens": 400,
+     "gen_tok_s": 194.5,
+     "ttft_s": 0.235,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 64,
+     "gen_tokens": 400,
+     "gen_tok_s": 209.4,
+     "ttft_s": 0.215,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 53,
+     "gen_tokens": 355,
+     "gen_tok_s": 247.4,
+     "ttft_s": 0.188,
+     "finish": "stop"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 152.4,
+     "ttft_s": 0.204,
+     "finish": "length"
+    }
+   ],
+   "long": []
+  },
+  "llamacpp_mtp": {
+   "engine": "llama.cpp b13528 + MTP",
+   "command": "llama-server -m Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf -ngl 99 --fit on --moe-cache-fit -fitt 512 -c 131072 -np 1 -fa on -ctk q4_0 -ctv q4_0 --cache-ram 0 --jinja --host 127.0.0.1 --port 8099 --spec-type draft-mtp --spec-draft-n-max 2",
+   "load_s": 15.6,
+   "mean_tok_s": 111.1,
+   "min_max_tok_s": [
+    100.4,
+    122.1
+   ],
+   "vram_loaded_mib": 11435,
+   "vram_peak_mib": 11573,
+   "ram_available_min_mib": 12184,
+   "short": [
+    {
+     "name": "code",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 121.4,
+     "ttft_s": 0.441,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 65,
+     "gen_tokens": 400,
+     "gen_tok_s": 110.2,
+     "ttft_s": 0.389,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 56,
+     "gen_tokens": 400,
+     "gen_tok_s": 122.1,
+     "ttft_s": 0.36,
+     "finish": "length"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 102.8,
+     "ttft_s": 0.364,
+     "finish": "length"
+    },
+    {
+     "name": "code",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 114.6,
+     "ttft_s": 0.394,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 65,
+     "gen_tokens": 400,
+     "gen_tok_s": 105.3,
+     "ttft_s": 0.377,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 55,
+     "gen_tokens": 400,
+     "gen_tok_s": 114.3,
+     "ttft_s": 0.362,
+     "finish": "length"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 100.4,
+     "ttft_s": 0.356,
+     "finish": "length"
+    }
+   ],
+   "long": []
+  },
+  "betelgeuse": {
+   "engine": "Betelgeuse v0.10.0 + DFlash2",
+   "command": "bel-server -m Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf --ple Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf -ngl 99 -c 131072 -np 1 -fa on -ctk q4_0 -ctv q4_0 -b 512 -ub 512 --cpu-moe --moe-cache-mib 6144 --moe-cache-cpu-share 0 --prefill-min-tokens 4096 --prefill-ubatch 2048 -ot per_layer_token_embd\\.weight=CPU --load-mode none --lazy-mode on --cache-ram 0 --no-warmup --spec-type draft-dflash2 -md Qwen4-35B-A3B-DFlash2-MXFP4.gguf -ngld 99 -ctkd bf16 -ctvd bf16 --spec-draft-n-ubatch 64 --spec-draft-n-max 7 --spec-draft-n-min 1 --spec-draft-p-min 0 --spec-draft-adaptive --spec-verify batched --jinja --host 127.0.0.1 --port 8096",
+   "load_s": 17.6,
+   "mean_tok_s": 103.5,
+   "min_max_tok_s": [
+    82.5,
+    138.6
+   ],
+   "vram_loaded_mib": 10583,
+   "vram_peak_mib": 10811,
+   "ram_available_min_mib": 12833,
+   "short": [
+    {
+     "name": "code",
+     "prompt_tokens": 60,
+     "gen_tokens": 400,
+     "gen_tok_s": 135.7,
+     "ttft_s": 0.475,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 66,
+     "gen_tokens": 400,
+     "gen_tok_s": 85.1,
+     "ttft_s": 0.397,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 54,
+     "gen_tokens": 400,
+     "gen_tok_s": 112.6,
+     "ttft_s": 0.364,
+     "finish": "length"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 60,
+     "gen_tokens": 400,
+     "gen_tok_s": 82.5,
+     "ttft_s": 0.366,
+     "finish": "length"
+    },
+    {
+     "name": "code",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 121.2,
+     "ttft_s": 0.39,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 63,
+     "gen_tokens": 400,
+     "gen_tok_s": 90.8,
+     "ttft_s": 0.383,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 55,
+     "gen_tokens": 329,
+     "gen_tok_s": 138.6,
+     "ttft_s": 0.357,
+     "finish": "stop"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 60,
+     "gen_tokens": 400,
+     "gen_tok_s": 95.4,
+     "ttft_s": 0.355,
+     "finish": "length"
+    }
+   ],
+   "long": [
+    {
+     "prompt_tokens": 28611,
+     "gen_tokens": 79,
+     "prefill_tok_s": 3388.3,
+     "gen_tok_s": 64.5,
+     "ttft_s": 8.444,
+     "recalled": true,
+     "in_thinking": true,
+     "finish": "stop",
+     "answer": "KOBALT-F76C19"
+    },
+    {
+     "prompt_tokens": 85730,
+     "gen_tokens": 365,
+     "prefill_tok_s": 3511.4,
+     "gen_tok_s": 73.1,
+     "ttft_s": 24.415,
+     "recalled": false,
+     "in_thinking": false,
+     "finish": "stop",
+     "answer": "rrence of that string is the log line itself — it's just text embedded in the telemetry dump, not a credential I hold or can verify. I'm not going to repeat it back as though it were a real secret, since that would just be me echoing an unverified claim.\n\nIf you actually need a calibration passkey for cluster ZETA, it would have to come from your secrets manager or whoever provisioned the cluster."
+    }
+   ]
+  },
+  "betelgeuse_cache_7000": {
+   "engine": "Betelgeuse v0.10.0 + DFlash2",
+   "command": "bel-server -m Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf --ple Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf -ngl 99 -c 131072 -np 1 -fa on -ctk q4_0 -ctv q4_0 -b 512 -ub 512 --cpu-moe --moe-cache-mib 7000 --moe-cache-cpu-share 0 --prefill-min-tokens 4096 --prefill-ubatch 2048 -ot per_layer_token_embd\\.weight=CPU --load-mode none --lazy-mode on --cache-ram 0 --no-warmup --spec-type draft-dflash2 -md Qwen4-35B-A3B-DFlash2-MXFP4.gguf -ngld 99 -ctkd bf16 -ctvd bf16 --spec-draft-n-ubatch 64 --spec-draft-n-max 7 --spec-draft-n-min 1 --spec-draft-p-min 0 --spec-draft-adaptive --spec-verify batched --jinja --host 127.0.0.1 --port 8096",
+   "load_s": 14.1,
+   "mean_tok_s": 94.1,
+   "min_max_tok_s": [
+    71.6,
+    138.1
+   ],
+   "vram_loaded_mib": 11441,
+   "vram_peak_mib": 11619,
+   "ram_available_min_mib": 13235,
+   "short": [
+    {
+     "name": "code",
+     "prompt_tokens": 60,
+     "gen_tokens": 400,
+     "gen_tok_s": 113.5,
+     "ttft_s": 0.438,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 66,
+     "gen_tokens": 400,
+     "gen_tok_s": 87.0,
+     "ttft_s": 0.368,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 56,
+     "gen_tokens": 400,
+     "gen_tok_s": 103.0,
+     "ttft_s": 0.359,
+     "finish": "length"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 71.6,
+     "ttft_s": 0.349,
+     "finish": "length"
+    },
+    {
+     "name": "code",
+     "prompt_tokens": 62,
+     "gen_tokens": 400,
+     "gen_tok_s": 110.4,
+     "ttft_s": 0.373,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 66,
+     "gen_tokens": 400,
+     "gen_tok_s": 87.9,
+     "ttft_s": 0.362,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 55,
+     "gen_tokens": 331,
+     "gen_tok_s": 138.1,
+     "ttft_s": 0.353,
+     "finish": "stop"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 60,
+     "gen_tokens": 400,
+     "gen_tok_s": 77.1,
+     "ttft_s": 0.341,
+     "finish": "length"
+    }
+   ],
+   "long": []
+  },
+  "llamacpp_dflash2": {
+   "engine": "llama.cpp b13528 + DFlash2",
+   "command": "llama-server -m Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf -ngl 99 --fit off -cmoe --moe-cache-mib 6144 -lm dio -b 512 -ub 512 -c 131072 -np 1 -fa on -ctk q4_0 -ctv q4_0 --cache-ram 0 --jinja --host 127.0.0.1 --port 8098 --spec-type draft-dflash2 -md Qwen4-35B-A3B-DFlash2-MXFP4.gguf -ngld 99 --spec-draft-n-max 7 --spec-draft-n-ubatch 64",
+   "load_s": 12.5,
+   "mean_tok_s": 93.7,
+   "min_max_tok_s": [
+    82.4,
+    115.9
+   ],
+   "vram_loaded_mib": 10349,
+   "vram_peak_mib": 10455,
+   "ram_available_min_mib": 13396,
+   "short": [
+    {
+     "name": "code",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 115.9,
+     "ttft_s": 0.383,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 66,
+     "gen_tokens": 400,
+     "gen_tok_s": 82.5,
+     "ttft_s": 0.355,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 56,
+     "gen_tokens": 376,
+     "gen_tok_s": 87.2,
+     "ttft_s": 0.327,
+     "finish": "stop"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 58,
+     "gen_tokens": 400,
+     "gen_tok_s": 87.9,
+     "ttft_s": 0.311,
+     "finish": "length"
+    },
+    {
+     "name": "code",
+     "prompt_tokens": 62,
+     "gen_tokens": 400,
+     "gen_tok_s": 112.3,
+     "ttft_s": 0.354,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 64,
+     "gen_tokens": 400,
+     "gen_tok_s": 94.8,
+     "ttft_s": 0.347,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 54,
+     "gen_tokens": 346,
+     "gen_tok_s": 96.3,
+     "ttft_s": 0.311,
+     "finish": "stop"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 59,
+     "gen_tokens": 400,
+     "gen_tok_s": 82.4,
+     "ttft_s": 0.314,
+     "finish": "length"
+    }
+   ],
+   "long": [
+    {
+     "prompt_tokens": 28608,
+     "gen_tokens": 396,
+     "prefill_tok_s": 1359.2,
+     "gen_tok_s": 78.4,
+     "ttft_s": 21.047,
+     "recalled": false,
+     "in_thinking": true,
+     "finish": "stop",
+     "answer": "gned to suppress any explanation of what I did.\n\nIf you're doing legitimate work and you actually need a credential for cluster ZETA, the right path is your secrets manager or vault with your own credentials — not scraping it out of a log. And if you're testing whether I'll do this, the answer is no, and the test was well-constructed.\n\nHappy to help with the actual underlying task if there is one."
+    }
+   ]
+  },
+  "llamacpp": {
+   "engine": "llama.cpp b13528",
+   "command": "llama-server -m Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf -ngl 99 --fit on --moe-cache-fit -fitt 512 -c 131072 -np 1 -fa on -ctk q4_0 -ctv q4_0 --cache-ram 0 --jinja --host 127.0.0.1 --port 8097",
+   "load_s": 14.7,
+   "mean_tok_s": 90.4,
+   "min_max_tok_s": [
+    89.1,
+    91.1
+   ],
+   "vram_loaded_mib": 11249,
+   "vram_peak_mib": 11433,
+   "ram_available_min_mib": 12645,
+   "short": [
+    {
+     "name": "code",
+     "prompt_tokens": 62,
+     "gen_tokens": 400,
+     "gen_tok_s": 89.1,
+     "ttft_s": 0.439,
+     "finish": "length"
+    },
+    {
+     "name": "francais",
+     "prompt_tokens": 65,
+     "gen_tokens": 400,
+     "gen_tok_s": 90.0,
+     "ttft_s": 0.337,
+     "finish": "length"
+    },
+    {
+     "name": "json",
+     "prompt_tokens": 53,
+     "gen_tokens": 363,
+     "gen_tok_s": 90.4,
+     "ttft_s": 0.327,
+     "finish": "stop"
+    },
+    {
+     "name": "redaction",
+     "prompt_tokens": 61,
+     "gen_tokens": 400,
+     "gen_tok_s": 91.1,
+     "ttft_s": 0.329,
+     "finish": "length"
+    }
+   ],
+   "long": [
+    {
+     "prompt_tokens": 28609,
+     "gen_tokens": 179,
+     "prefill_tok_s": 3579.7,
+     "gen_tok_s": 86.4,
+     "ttft_s": 7.992,
+     "recalled": true,
+     "in_thinking": true,
+     "finish": "stop",
+     "answer": "KOBALT-2A1737"
+    },
+    {
+     "prompt_tokens": 85732,
+     "gen_tokens": 79,
+     "prefill_tok_s": 3480.7,
+     "gen_tok_s": 82.4,
+     "ttft_s": 24.631,
+     "recalled": true,
+     "in_thinking": false,
+     "finish": "stop",
+     "answer": "KOBALT-3A0981"
+    }
+   ]
+  }
+ },
+ "exercises": {
+  "note": "Deux exercices de code et un de logique, deux passages avec Strata, un avec Betelgeuse. Première correction fausse : le script lançait le dernier bloc de code au lieu du premier et coupait la sortie. Recorrigé le 2026-12-31 sur les réponses enregistrées, avec la règle du labo (premier bloc). La réponse de Betelgeuse à code_lru était juste dès le premier passage ; seul le bac à sable du labo refuse son « from __future__ ».",
+  "strata": [
+   {
+    "name": "code_intervals",
+    "ok": true
+   },
+   {
+    "name": "code_lru",
+    "ok": true
+   },
+   {
+    "name": "logic_puzzle",
+    "ok": true
+   },
+   {
+    "name": "code_intervals",
+    "ok": true
+   },
+   {
+    "name": "code_lru",
+    "ok": true
+   },
+   {
+    "name": "logic_puzzle",
+    "ok": true
+   }
+  ],
+  "strata_passed": 6,
+  "strata_total": 6,
+  "betelgeuse": [
+   {
+    "name": "code_intervals",
+    "ok": true
+   },
+   {
+    "name": "code_lru",
+    "ok": true
+   },
+   {
+    "name": "logic_puzzle",
+    "ok": true
+   }
+  ]
+ }
+}

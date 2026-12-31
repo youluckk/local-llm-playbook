@@ -4,6 +4,10 @@
   "order": 8,
   "date": "2026-12-27",
   "verdict": "keep",
+  "domain": [
+    "text"
+  ],
+  "related": [],
   "uncensored": false,
   "title": {
     "fr": "Gemma 4 26B",
@@ -29,7 +33,7 @@
     },
     "quant": "Q4_0 (QAT)",
     "license": "apache-2.0",
-    "size_gib": 13.45
+    "size_gib": 13.447
   },
   "glossary": [
     "moe",

@@ -4,6 +4,12 @@
   "order": 7,
   "date": "2026-12-27",
   "verdict": "keep",
+  "domain": [
+    "text"
+  ],
+  "related": [
+    "gemma-4-26b"
+  ],
   "uncensored": false,
   "title": {
     "fr": "Gemma 4 12B",

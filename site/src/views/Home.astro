@@ -1,19 +1,16 @@
 ---
 import '../styles/guide.css';
 import Base from '../layouts/Base.astro';
-import { audioTime, href, num, testHref, ui, type Lang } from '../lib/i18n';
+import { href, testHref, type Lang } from '../lib/i18n';
 import PcForm from '../components/PcForm.astro';
 import { current, guide, optionCards, tiles, trays, type Ctx, type Proof, type State } from '../lib/guide';
 import { guideText, USES } from '../lib/guide-text';
-import { allTests, engineName, headline, modelList, watchList, type Test } from '../lib/tests';
+import { allTests, engineName, figure, headline, modelList, type Test } from '../lib/tests';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const t = ui[lang], g = guideText(lang), fr = lang === 'fr';
+const g = guideText(lang), fr = lang === 'fr';
 const tests = await allTests();
-const proof = (x: Test, h: Test['measures'][number]): Proof => {
-  const speed = h.gen_tok_s ? `${num(lang, h.gen_tok_s, 1)} ${t.tokS}` : h.audio_s ? audioTime(lang, h.latency_ms!, h.audio_s) : `${num(lang, h.latency_ms!)} ${t.perAnswer}`;
-  return { href: testHref(lang, x.slug), speed: `${speed}, ${fr ? 'avec' : 'with'} ${engineName(h.engine)}` };
-};
+const proof = (x: Test, h: Test['measures'][number]): Proof => ({ href: testHref(lang, x.slug), speed: `${figure(lang, h)}, ${fr ? 'avec' : 'with'} ${engineName(h.engine)}` });
 const proofs: Record<string, Proof> = Object.fromEntries(tests.filter((x) => headline(x)).map((x) => [x.slug, proof(x, headline(x)!)]));
 // Une fiche peut mesurer deux modèles : `measure` dit laquelle de ses mesures concerne celui-ci.
 for (const m of await modelList()) if (m.measure) {
@@ -25,7 +22,7 @@ const ctx: Ctx = { lang, models: (await modelList()).map(({ order: _, ...m }) =>
 // Un PC courant sert d'exemple tant que le navigateur n'a rien dit.
 const s: State = { pc: { kind: 'nvidia', vram: 8, ram: 16 }, os: 'windows', use: 'chat', way: 'app' };
 const { o, c } = current(ctx, s);
-const next = (await watchList()).filter((w) => w.status === 'to-test').slice(0, 3);
+const latest = [...tests].sort((a, b) => b.date.localeCompare(a.date) || b.order - a.order).slice(0, 3);
 const speeds = tests.map((x) => headline(x)?.gen_tok_s ?? 0).filter(Boolean).sort((a, b) => b - a).slice(0, 4);
 const top = speeds[0];
 const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
@@ -73,10 +70,10 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
         <h2>{fr ? 'Tester votre modèle' : 'Test your model'}</h2>
         <p>{fr ? 'Mesurez sa vitesse chez vous, et voyez ce qu’il sait faire.' : 'Measure its speed at home, and see what it can do.'}</p>
       </a>
-      <a href={href(lang, 'watch')}>
-        <span class="draw list" aria-hidden="true">{next.map((w) => <i>{w.title}</i>)}</span>
-        <h2>{fr ? 'Suivre les nouveautés' : 'Follow what is new'}</h2>
-        <p>{fr ? 'Ce qu’on a repéré, et les sources qu’on lit.' : 'What we spotted, and the sources we read.'}</p>
+      <a href={href(lang, 'journal')}>
+        <span class="draw list" aria-hidden="true">{latest.map((x) => <i>{x.title[lang]}</i>)}</span>
+        <h2>{fr ? 'Lire le journal' : 'Read the journal'}</h2>
+        <p>{fr ? 'Nos tests, et ce qu’on a construit avec l’IA locale.' : 'Our tests, and what we built with local AI.'}</p>
       </a>
     </div>
   </section>
@@ -153,7 +150,7 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
   const asked = new URLSearchParams(location.search);
   q('[data-note]').textContent = pc.load(asked) ? g.mine : pc.detect();
   const use = asked.get('use');
-  if (use && use in USES) s.use = use as Use;
+  if (use && Object.hasOwn(USES, use)) s.use = use as Use;
   read();
   ctx.pc = `${pc.params()}`;
   draw();

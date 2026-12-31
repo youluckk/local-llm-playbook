@@ -10,7 +10,9 @@ Laya n'écrit pas. On lui donne un message et des questions fermées, il renvoie
 
 ## Les pièges
 
-Nos premières notes annonçaient 35 à 49 millisecondes. C'est vrai pour une question courte, pas pour un usage réel.
+- **Cette version est faite pour l'anglais.** Nous lui avons envoyé plusieurs messages en français, ce qui la désavantage. Ses auteurs proposent [Laya Multilingual](https://huggingface.co/convaiinnovations/laya-multilingual) pour les autres langues ; nous ne l'avons pas encore testée.
+- Nos premières notes annonçaient 35 à 49 millisecondes. C'est vrai pour une question courte, pas pour un usage réel.
+- Sans entraînement, il se trompe souvent : 53,1 % de bonnes réponses sur [1 071 questions en anglais](test:nemotron-decision-8b). Entraîné sur une seule tâche, il devient [très bon](test:entrainer-laya).
 
 ## Limites du test
 

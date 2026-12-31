@@ -4,6 +4,10 @@
   "order": 5,
   "date": "2026-12-26",
   "verdict": "niche",
+  "domain": [
+    "decision"
+  ],
+  "related": [],
   "uncensored": false,
   "title": {
     "fr": "Laya",
@@ -14,8 +18,8 @@
     "en": "Sorting messages, no GPU"
   },
   "summary": {
-    "fr": "Un petit modèle qui classe au lieu d'écrire. Il répond en 0,05 à 0,16 seconde sur le processeur, mais se trompe encore sur des demandes simples en français.",
-    "en": "A small model that classifies instead of writing. It answers in 0.05 to 0.16 seconds on the CPU, but still misjudges simple requests in French."
+    "fr": "Un petit modèle qui classe au lieu d'écrire. Il répond en 0,05 à 0,16 seconde sur le processeur, mais se trompe souvent tant qu’on ne l’a pas entraîné. Cette version est faite pour l’anglais.",
+    "en": "A small model that classifies instead of writing. It answers in 0.05 to 0.16 seconds on the CPU, but is often wrong until you train it. This version is made for English."
   },
   "model": {
     "publisher": {
