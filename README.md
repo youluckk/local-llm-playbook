@@ -2,6 +2,8 @@
 
 **English** | [Français](README.fr.md)
 
+**The site: [playbook.galaadlab.com/en](https://playbook.galaadlab.com/en/)**
+
 Which AI can you run at home, for free and without sending your data anywhere? The site recognises your graphics card, suggests the models that suit your PC, and guides you to the first answer.
 
 You do not need to be an expert: every term is explained, with drawings.

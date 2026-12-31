@@ -17,7 +17,8 @@ Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que 
 - `site/` : site Astro statique, FR sur `/`, EN sur `/en/`. L'accueil part du PC du visiteur, jamais du nôtre : détection (`src/lib/gpus.ts`), choix des options (`fit.ts`), étapes d'installation (`guide.ts`, `guide-text.ts`). Une nouvelle carte graphique s'ajoute dans `gpus.ts`, une étape se vérifie dans la documentation officielle de l'application. La page Tester (`Tests.astro`, `scripts/tester.ts`) suit quatre étapes : choisir, installer (`setup.ts`), connecter, mesurer (`bench.ts`, `bench-text.ts`). `hub.ts` cherche un modèle sur Hugging Face. Aucune requête avant un clic, aucune réponse de modèle interprétée comme du HTML, code généré exécuté dans un cadre isolé. La page Mesures (`Measures.astro`) dessine ses graphes directement depuis `content/raw/` : `experience-*.json` (nos expériences) et `externe-*.json` (scores recopiés d'un classement public, avec lien et date). Ce qui vient de notre PC et ce qui vient d'ailleurs restent dans deux parties séparées. Une couleur par famille de modèles (`families.ts`), la même partout. Une phrase de conclusion se relit quand les données changent, et reste factuelle. La page Journal (`Journal.astro`) réunit tests, expériences et nouvelles dans un seul fil, filtré et trié dans le navigateur ; les arcs dans la marge relient les fiches qui se citent.
 - `core/`, `web/`, `playbook.py`, `verify_gguf.py` : le labo. Python stdlib et JS sans dépendance, à garder ainsi. Trois vues : Modèles, Essayer, Résultats. Il lit le glossaire et nos mesures dans `content/`. Dans `web/app.js`, jamais de `innerHTML` : le texte d'un modèle passe par `textContent`. Accès par clé (`core/security.py`), code généré isolé (`core/sandbox.py`).
 
-- `docs/` : captures des README. `.github/workflows/` : vérifications à chaque push, mise en ligne manuelle uniquement.
+- `docs/` : captures des README. `.github/workflows/` : vérifications à chaque push. `deploy/` : le conteneur qui sert le site, sans droits et sans accès sortant, derrière un tunnel Cloudflare.
+- Sécurité du site : chaque page porte une politique (CSP, `astro.config.mjs`) qui n'accepte que nos fichiers. Pas de ressource externe, pas de script dans un attribut. Seule la page Tester peut joindre d'autres adresses. Le code écrit par un modèle tourne dans `public/isole.html`, sans réseau. Les en-têtes sont dans `deploy/nginx.conf`.
 
 ## Commandes
 
@@ -30,7 +31,7 @@ python3 scripts/veille.py review              # publier, modifier ou écarter, u
 python3 scripts/veille.py discord             # la même validation par réactions Discord (clés dans results/veille/.env)
 python3 scripts/veille.py --days 7            # liste brute ; --check pour l'état des sources
 npm --prefix site run dev                     # site en local
-SITE_URL=https://exemple.org SITE_BASE=/ npm --prefix site run build   # à mettre en ligne : site/dist/, en HTTPS (la page Tester en a besoin)
+deploy/mettre-en-ligne.sh                     # vérifie, construit, envoie sur le serveur (réglages dans deploy/.env) ; --retour pour la version précédente
 python3 scripts/check_models.py               # tailles vs Hugging Face ; --write pour les mettre à jour
 npm --prefix site run check && npm --prefix site test && npm --prefix site run build
 ./start.sh                                    # labo

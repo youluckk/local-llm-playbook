@@ -2,6 +2,8 @@
 
 [English](README.md) | **Français**
 
+**Le site : [playbook.galaadlab.com](https://playbook.galaadlab.com)**
+
 Quelle IA pouvez-vous faire tourner chez vous, gratuitement et sans envoyer vos données ? Le site reconnaît votre carte graphique, propose les modèles qui conviennent à votre PC, et vous guide jusqu'à la première réponse.
 
 Pas besoin de s'y connaître : chaque terme est expliqué, avec des dessins.
