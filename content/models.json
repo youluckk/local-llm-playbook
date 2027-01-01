@@ -399,17 +399,6 @@
               "bytes": 15358213024
             }
           ]
-        },
-        {
-          "tag": "UD-IQ3_XXS",
-          "files": [
-            {
-              "repo": "unsloth/Qwen3.8-27B-GGUF",
-              "path": "Qwen3.8-27B-UD-IQ3_XXS.gguf",
-              "bytes": 10934860704
-            }
-          ],
-          "squeezed": true
         }
       ],
       "arena": "Qwen3.8-27B"
