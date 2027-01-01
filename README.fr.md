@@ -12,7 +12,7 @@ L'accueil est un guide pas à pas. Les fiches de test s'adressent aux développe
 
 ## Ce qu'on a mesuré
 
-Nos conseils s'appuient sur des tests faits sur un vrai PC (RTX 4070 SUPER, 12 Go de VRAM), échecs compris.
+Les modèles proposés suivent des classements publics et s'adaptent à votre PC, du portable sans carte graphique à la station de travail. Nos tests, faits sur un vrai PC (RTX 4070 SUPER, 12 Go de VRAM), servent de preuve, échecs compris.
 
 <!-- tests:début (généré par scripts/check_content.py --write) -->
 | Modèle | Taille | Débit | Moteur | Contexte validé | Verdict |

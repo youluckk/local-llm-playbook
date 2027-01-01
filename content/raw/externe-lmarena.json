@@ -1,0 +1,139 @@
+{
+  "source": "LMArena",
+  "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+  "license": "CC BY 4.0",
+  "read_on": "2027-01-01",
+  "note": "Votes à l’aveugle du public entre deux réponses. Scores de la version complète de chaque modèle, arrondis au point. Quand un modèle a deux entrées, celle qui a le plus de votes. Seuls les modèles proposés sur l’accueil sont repris.",
+  "boards": {
+    "work": {
+      "board": "WebDev",
+      "category": "overall",
+      "url": "https://lmarena.ai/leaderboard/webdev",
+      "published": "2026-12-29",
+      "models": {
+        "Qwen3.8-Flash-Next": {
+          "rating": 1628,
+          "low": 1622,
+          "high": 1634,
+          "votes": 14822,
+          "license": "qwen-community-1.0"
+        },
+        "Mistral 5 Nano (max)": {
+          "rating": 1607,
+          "low": 1594,
+          "high": 1620,
+          "votes": 2911,
+          "license": "Mistral Ecosystem Open-Weight 5"
+        },
+        "Qwen3.8-27B": {
+          "rating": 1591,
+          "low": 1585,
+          "high": 1597,
+          "votes": 23105,
+          "license": "Apache 2.0"
+        },
+        "Muse Glimmer 1.5 (xhigh)": {
+          "rating": 1589,
+          "low": 1574,
+          "high": 1605,
+          "votes": 1934,
+          "license": "Apache 2.0"
+        },
+        "Qwen4-35B-A3B": {
+          "rating": 1564,
+          "low": 1545,
+          "high": 1583,
+          "votes": 1051,
+          "license": "Apache 2.0"
+        }
+      }
+    },
+    "chat": {
+      "board": "Text",
+      "category": "overall",
+      "url": "https://lmarena.ai/leaderboard/text",
+      "published": "2026-12-28",
+      "models": {
+        "Gemma 4 31B": {
+          "rating": 1443,
+          "low": 1435,
+          "high": 1450,
+          "votes": 6089,
+          "license": "Apache 2.0"
+        },
+        "Gemma 4 26B A4B": {
+          "rating": 1435,
+          "low": 1427,
+          "high": 1442,
+          "votes": 6042,
+          "license": "Apache 2.0"
+        },
+        "Qwen3.8-27B": {
+          "rating": 1438,
+          "low": 1434,
+          "high": 1442,
+          "votes": 40913,
+          "license": "Apache 2.0"
+        }
+      }
+    },
+    "see": {
+      "board": "Vision",
+      "category": "overall",
+      "url": "https://lmarena.ai/leaderboard/vision",
+      "published": "2026-12-28",
+      "models": {
+        "Gemma 4 31B": {
+          "rating": 1280,
+          "low": 1274,
+          "high": 1285,
+          "votes": 41862,
+          "license": "Apache 2.0"
+        },
+        "Qwen3.8-27B": {
+          "rating": 1276,
+          "low": 1269,
+          "high": 1283,
+          "votes": 12298,
+          "license": "Apache 2.0"
+        },
+        "Gemma 4 26B A4B": {
+          "rating": 1259,
+          "low": 1253,
+          "high": 1265,
+          "votes": 23525,
+          "license": "Apache 2.0"
+        }
+      }
+    },
+    "draw": {
+      "board": "Text-to-Image",
+      "category": "overall",
+      "url": "https://lmarena.ai/leaderboard/text-to-image",
+      "published": "2026-12-29",
+      "models": {
+        "Qwen-Image-2.1": {
+          "rating": 1227,
+          "low": 1221,
+          "high": 1233,
+          "votes": 17720,
+          "license": "qwen-research"
+        },
+        "Z-Image-Turbo": {
+          "rating": 1082,
+          "low": 1076,
+          "high": 1087,
+          "votes": 24008,
+          "license": "Apache 2.0"
+        },
+        "FLUX.2 [klein] 4B": {
+          "rating": 1030,
+          "low": 1027,
+          "high": 1033,
+          "votes": 148213,
+          "license": "Apache 2.0"
+        }
+      }
+    }
+  }
+}

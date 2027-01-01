@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import lmarena from '../../../content/raw/externe-lmarena.json';
 import { audioTime, num, span, tidy, ui, type Lang } from './i18n';
 
 export type Test = CollectionEntry<'tests'>['data'];
@@ -47,5 +48,11 @@ export async function sourceList() {
   return (await getCollection('sources')).map((s) => tidy(s.data)).sort((a, b) => a.order - b.order);
 }
 export async function modelList() {
-  return (await getCollection('models')).map((m) => tidy(m.data)).sort((a, b) => a.order - b.order);
+  const boards: Record<string, { board: string; url: string; models: Record<string, { rating: number }> }> = lmarena.boards;
+  return (await getCollection('models')).map((m) => tidy(m.data)).sort((a, b) => a.order - b.order).map(({ arena, ...m }) => {
+    if (!arena) return m;
+    const b = boards[m.use], r = b?.models[arena];
+    if (!r) throw new Error(`models.json : ${arena} absent du classement ${m.use}`);
+    return { ...m, points: { board: b.board, url: b.url, rating: r.rating } };
+  });
 }

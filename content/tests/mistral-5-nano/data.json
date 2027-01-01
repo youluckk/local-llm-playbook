@@ -20,8 +20,8 @@
     "en": "Code and reasoning"
   },
   "summary": {
-    "fr": "Un MoE de 95B à 79 tokens/s sur un GPU de 12 Go, grâce à une quantification sous 3 bits et à l’offload des experts en RAM. Score parfait sur notre benchmark de code. Il lui faut 32 Go de RAM presque libres.",
-    "en": "A 95B MoE at 79 tokens/s on a 12 GB GPU, thanks to quantization below 3 bits and experts offloaded to RAM. A perfect score on our coding benchmark. It needs 32 GB of RAM, almost all of it free."
+    "fr": "Un MoE de 95B à 79 tokens/s avec Strata sur un GPU de 12 Go, grâce à une quantification sous 3 bits et à l’offload des experts en RAM. Score parfait sur notre benchmark de code. Il lui faut 32 Go de RAM presque libres.",
+    "en": "A 95B MoE at 79 tokens/s with Strata on a 12 GB GPU, thanks to quantization below 3 bits and experts offloaded to RAM. A perfect score on our coding benchmark. It needs 32 GB of RAM, almost all of it free."
   },
   "model": {
     "publisher": {
@@ -172,6 +172,52 @@
           ],
           "recalled": [
             "/models/mistral5-nano-iq2xxs/long/90000/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "llamacpp",
+      "label": {
+        "fr": "llama.cpp, IQ2_S, prompts courts (médiane de 4)",
+        "en": "llama.cpp, IQ2_S, short prompts (median of 4)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-c 32768 --fit on -fitt 512",
+      "date": "2027-01-01",
+      "gen_tok_s": 43.9,
+      "vram_mib": 11163,
+      "source": {
+        "raw": "mistral-5-nano-llamacpp.json",
+        "paths": {
+          "gen_tok_s": [
+            "/runs/iq2s-fit/median_tok_s"
+          ],
+          "vram_mib": [
+            "/runs/iq2s-fit/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "llamacpp-xxs",
+      "label": {
+        "fr": "llama.cpp, IQ2_XXS, prompts courts (médiane de 4)",
+        "en": "llama.cpp, IQ2_XXS, short prompts (median of 4)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-c 32768 --fit on -fitt 512",
+      "date": "2027-01-01",
+      "gen_tok_s": 48.5,
+      "vram_mib": 11183,
+      "source": {
+        "raw": "mistral-5-nano-llamacpp.json",
+        "paths": {
+          "gen_tok_s": [
+            "/runs/iq2xxs-fit/median_tok_s"
+          ],
+          "vram_mib": [
+            "/runs/iq2xxs-fit/vram_mib"
           ]
         }
       }
