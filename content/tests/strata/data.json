@@ -20,8 +20,8 @@
     "en": "Running a large model faster"
   },
   "summary": {
-    "fr": "Un moteur qui fait écrire Qwen4 deux fois plus vite que llama.cpp sur notre carte, avec les mêmes fichiers et des réponses de même niveau. En échange, il lui faut plus de RAM et il démarre lentement.",
-    "en": "An engine that makes Qwen4 write twice as fast as llama.cpp on our card, with the same files and answers of the same standard. In return, it needs more RAM and starts slowly."
+    "fr": "Un moteur qui fait écrire Qwen4 deux fois plus vite que llama.cpp sur notre carte, avec les mêmes fichiers et des réponses de même niveau. En échange, il lui faut plus de RAM.",
+    "en": "An engine that makes Qwen4 write twice as fast as llama.cpp on our card, with the same files and answers of the same standard. In return, it needs more RAM."
   },
   "model": null,
   "glossary": [
@@ -48,6 +48,29 @@
           ],
           "vram_mib": [
             "/engines/strata/vram_peak_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "v48",
+      "label": {
+        "fr": "Strata 0.2.48, réponses courtes (médiane de 20)",
+        "en": "Strata 0.2.48, short answers (median of 20)"
+      },
+      "engine": "Strata v0.2.48 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --drafting dflash2",
+      "date": "2026-12-31",
+      "gen_tok_s": 202.4,
+      "vram_mib": 11276,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/qwen4-strata48/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/qwen4-strata48/resources/vram_mib"
           ]
         }
       }
@@ -148,6 +171,37 @@
           ],
           "recalled": [
             "/engines/strata/long_median/90000/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "v4890k",
+      "label": {
+        "fr": "Strata 0.2.48, document de 90 000 tokens (médiane de 3)",
+        "en": "Strata 0.2.48, 90,000-token document (median of 3)"
+      },
+      "engine": "Strata v0.2.48 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --drafting dflash2",
+      "date": "2026-12-31",
+      "gen_tok_s": 191.7,
+      "prefill_tok_s": 4689.0,
+      "prompt_tokens": 91891,
+      "recalled": true,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/qwen4-strata48/long/90000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/qwen4-strata48/long/90000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/qwen4-strata48/long/90000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/qwen4-strata48/long/90000/recalled"
           ]
         }
       }

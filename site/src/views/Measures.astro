@@ -12,6 +12,7 @@ import energy from '../../../content/raw/experience-energie.json';
 import offload from '../../../content/raw/experience-carte.json';
 import heat from '../../../content/raw/experience-temperature.json';
 import french from '../../../content/raw/gemma-4-francais.json';
+import exam from '../../../content/raw/experience-examen.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang], fr = lang === 'fr';
@@ -47,6 +48,9 @@ const strict = Object.entries(french.models).map(([slug, m]) => {
   const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
   return { name: tests.find((x) => x.slug === slug)!.title[lang], on: mean(pick(true)), off: mean(pick(false)) };
 });
+// Examen commun : les quatre exercices les plus difficiles, cinq fois chacun, du plus rapide au plus lent.
+const sat = Object.values(exam.models).flatMap((m) => ('exercises_16000' in m && 'exercises_4000' in m ? [{ name: m.model.replace('30B Heretic', '30B').replace('1.5 30B ', ''), engine: m.engine, speed: m.speed.median_tok_s, joules: m.speed.median_joules_per_token, hard: m.exercises_16000, easy: m.exercises_4000 }] : [])).sort((a, b) => a.hard.median_seconds - b.hard.median_seconds);
+const sharp = sat.filter((m) => m.hard.ok === m.hard.total), swift = sat[0], wordy = sharp.at(-1)!;
 const best = aa.models[0], bestHome = aa.models.find((m) => m.where === 'home')!;
 const where = { online: L('en ligne', 'online'), server: L('ouvert, pour serveur', 'open, needs a server'), home: L('ouvert, tourne sur un PC', 'open, runs on a PC') } as Record<string, string>;
 const q = (id: string) => oe.versions.find((v) => v.quant.includes(id))!;
@@ -59,7 +63,7 @@ const last = pts.at(-1)!, prev = pts.at(-2)!, cpu = pts[0];
 const cold = heat.points[0], hot = heat.points.at(-1)!;
 const when = (d: string) => date(lang, d);
 const groups: [string, string, [string, string][]][] = [
-  ['notre-pc', L('Mesuré sur notre PC', 'Measured on our PC'), [['vitesse', L('Vitesse d’écriture', 'Writing speed')], ['energie', L('Consommation électrique', 'Power use')], ['longs-textes', L('Longs documents', 'Long documents')], ['carte', L('Carte et processeur', 'Card and processor')], ['reflexion', L('Mode réflexion', 'Thinking mode')], ['temperature', L('Température', 'Temperature')], ['mesures', L('Fiches de test', 'Test sheets')]]],
+  ['notre-pc', L('Mesuré sur notre PC', 'Measured on our PC'), [['examen', L('Examen de code', 'Coding exam')], ['vitesse', L('Vitesse d’écriture', 'Writing speed')], ['energie', L('Consommation électrique', 'Power use')], ['longs-textes', L('Longs documents', 'Long documents')], ['carte', L('Carte et processeur', 'Card and processor')], ['reflexion', L('Mode réflexion', 'Thinking mode')], ['temperature', L('Température', 'Temperature')], ['mesures', L('Fiches de test', 'Test sheets')]]],
   ['scores-publics', L('Scores publics', 'Public scores'), [['ecart', L('Modèles locaux et en ligne', 'Local and online models')], ['compression', L('Effet de la compression', 'Effect of compression')]]],
 ];
 const machine: [string, string, string][] = [
@@ -86,6 +90,14 @@ const longKeys = [...new Set(long.map((x) => family(x.name)))].filter((f) => !!f
     <nav class="toc" aria-label={L('Sur cette page', 'On this page')}>{groups.map(([id, name, links]) => <div><a href={`#${id}`}><strong>{name}</strong></a><ul>{links.map(([to, label]) => <li><a href={`#${to}`}>{label}</a></li>)}</ul></div>)}</nav>
 
     <header class="group" id="notre-pc"><h2>{groups[0][1]}</h2><p>{L('Une couleur par famille de modèles, la même dans tous les graphes.', 'One colour per model family, the same in every chart.')}</p></header>
+
+    <Finding lang={lang} id="examen" name={L('Examen de code', 'Coding exam')}
+      found={L(`Quatre exercices de programmation, cinq essais chacun. ${swift.name} répond le plus vite, avec ${swift.hard.ok} réussites sur ${swift.hard.total}. ${sharp[0].name} réussit tout en ${n(sharp[0].hard.median_seconds)} secondes par exercice, ${wordy.name} en ${n(wordy.hard.median_seconds)}.`, `Four programming exercises, five tries each. ${swift.name} answers fastest, with ${swift.hard.ok} passes out of ${swift.hard.total}. ${sharp[0].name} passes everything in ${n(sharp[0].hard.median_seconds)} seconds per exercise, ${wordy.name} in ${n(wordy.hard.median_seconds)}.`)}
+      facts={[[L('Machine', 'Machine'), pc], [L('Moteur', 'Engine'), L('voir le tableau', 'see the table')], [L('Date', 'Date'), L(`du ${when(exam.date)} au 1er janvier 2027`, `${when(exam.date)} to 1 January 2027`)]]} raw={['experience-examen.json']}
+      cols={[t.colModel, L('Réussites', 'Passes'), L('Temps par exercice', 'Time per exercise'), L('Tokens écrits', 'Tokens written'), t.colSpeed, L('Joules par token', 'Joules per token'), t.colEngine]} rows={sat.map((m) => [m.name, `${m.hard.ok} / ${m.hard.total}`, `${n(m.hard.median_seconds, 1)} s`, n(m.hard.median_tokens), `${n(m.speed, 1)} ${tok}`, n(m.joules, 2), m.engine])}>
+      <Bars rows={sat.map((m) => ({ label: m.name, sub: L(`${m.hard.ok} réussites sur ${m.hard.total}`, `${m.hard.ok} passes out of ${m.hard.total}`), value: m.hard.median_seconds, text: `${n(m.hard.median_seconds)} s` }))} />
+      <p slot="note">{L('Temps médian entre la question et la fin de la réponse, réflexion comprise, avec 16 000 tokens au plus. Plus court est mieux, à condition que la réponse soit juste. Avec vingt réponses par modèle, un écart de deux ou trois réussites ne veut rien dire.', 'Median time from the question to the end of the answer, thinking included, with at most 16,000 tokens. Shorter is better, as long as the answer is right. With twenty answers per model, a gap of two or three passes means nothing.')} <a href={testHref(lang, 'examen-commun')}>{L('Lire l’expérience', 'Read the experiment')}</a></p>
+    </Finding>
 
     <Finding lang={lang} id="vitesse" name={L('Vitesse d’écriture', 'Writing speed')}
       found={L(`Pour écrire ${n(energy.tokens)} tokens, ${quick.name} met ${n(quick.seconds, 1)} secondes et ${slow.name} ${n(slow.seconds, 1)}. Un token est un morceau de mot. Les modèles « mélange d’experts » (Gemma 4 26B, Nemotron, Qwen4) n’utilisent qu’une partie d’eux-mêmes à chaque mot : ils sont plus rapides ici, même en étant plus gros.`, `To write ${n(energy.tokens)} tokens, ${quick.name} takes ${n(quick.seconds, 1)} seconds and ${slow.name} ${n(slow.seconds, 1)}. A token is a piece of a word. “Mixture of experts” models (Gemma 4 26B, Nemotron, Qwen4) use only part of themselves for each word: they are faster here, even though they are larger.`)}

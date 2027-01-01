@@ -13,11 +13,19 @@ We compared it with three other setups using [Qwen4](test:qwen4-35b-a3b), a mode
 - **Quality**: out of 50 exercises, 41 passed with Strata, 43 with Betelgeuse, 43 with llama.cpp and MTP, 39 with llama.cpp alone. These gaps are too small to rank the engines.
 - **Tools**: all four passed the 10 tool calls and the 3 file fixes done on their own.
 
+## Version 0.2.48
+
+We ran the test again on 31 December with this version, on the same files.
+
+- **No gain for us**: 202.4 tokens per second, against 206.1 with 0.2.44. On a 90,000-token document, 191.7 against 181.
+- **Same standard of answers**: 43 exercises passed out of 50, against 41.
+- **More choice**: Strata also let us run [Mistral 5 Nano](test:mistral-5-nano), a 31.7 GB model, at 79 tokens per second.
+
 ## Pitfalls
 
 - **It needs a lot of RAM.** At the lowest point, 1.9 GB was left on our 32 GB PC, against 5.3 to 7 GB with the others. About 12 GB of temporary files were already taking up memory: close your heavy software.
-- **It starts slowly**: 80 to 93 seconds during the test, against 13 to 22 for the others. The very first time, it also downloads about 1.4 GB.
-- **It cuts thinking short.** When the length of the answer is limited, Strata stops thinking early to keep room for the reply. This happened 9 times out of 70. Give it some margin: on the four hardest exercises, it goes from 11 to 17 passes out of 20 with a limit of 16,000 tokens instead of 4,000.
+- **It can be slow to start**: 80 to 93 seconds during this test, against 13 to 22 for the others. Two days later, with more free RAM and a newer version, 21.5 seconds were enough. The very first time, it also downloads about 1.4 GB.
+- **It cuts thinking short.** When the length of the answer is limited, Strata stops thinking early to keep room for the reply. This happened 9 times out of 70. A higher limit seemed to help: 17 passes out of 20 instead of 11 on the four hardest exercises. The second test gave the opposite, 12 instead of 15. So we cannot conclude.
 
 ## Limits of this test
 

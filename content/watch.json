@@ -49,7 +49,7 @@
     }
   },
   {
-    "status": "to-test",
+    "status": "tested",
     "added": "2026-12-26",
     "title": "Muse Glimmer 1.5 GSQ-RCO",
     "kind": "model",
@@ -58,19 +58,21 @@
     "why": {
       "fr": "Une autre compression du modèle que nous utilisons. La version IQ2_S fait 10,99 Go : est-elle meilleure que notre IQ3_XXS à taille proche ?",
       "en": "Another compression of a model we already use. The IQ2_S version is 10.99 GB: is it better than our IQ3_XXS at a similar size?"
-    }
+    },
+    "slug": "muse-glimmer-1-5-30b"
   },
   {
-    "status": "dismissed",
+    "status": "tested",
     "added": "2026-12-26",
-    "title": "NemoChonk Nano 95B-A7B",
+    "title": "Mistral 5 Nano (NemoChonk Nano 95B-A7B)",
     "kind": "model",
-    "url": "https://huggingface.co/unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+    "url": "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
     "domain": "text",
     "why": {
-      "fr": "La plus petite version pèse 24,9 Go avec une compression très forte, la suivante 35,7 Go. Trop juste avec 12 Go de VRAM et 32 Go de RAM.",
-      "en": "The smallest version is 24.9 GB with very heavy compression, the next one 35.7 GB. Too tight with 12 GB of VRAM and 32 GB of RAM."
-    }
+      "fr": "Écarté au départ : la plus petite version pesait 24,9 Go. Une nouvelle compression et un moteur qui partage le modèle entre la carte et la RAM ont changé la donne.",
+      "en": "First set aside: the smallest version was 24.9 GB. A new compression and an engine that splits the model between the card and the RAM changed that."
+    },
+    "slug": "mistral-5-nano"
   },
   {
     "status": "dismissed",

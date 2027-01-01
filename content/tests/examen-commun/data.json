@@ -1,0 +1,292 @@
+{
+  "slug": "examen-commun",
+  "kind": "experience",
+  "order": 16,
+  "date": "2026-12-31",
+  "verdict": "finding",
+  "domain": [
+    "text"
+  ],
+  "related": [
+    "mistral-5-nano",
+    "qwen4-35b-a3b",
+    "gemma-4-26b",
+    "gemma-4-12b",
+    "nemotron-cascade-3-heretic",
+    "muse-glimmer-1-5-30b",
+    "strata"
+  ],
+  "uncensored": false,
+  "title": {
+    "fr": "Sept modèles passent le même examen",
+    "en": "Seven models sit the same exam"
+  },
+  "use": {
+    "fr": "Comparer des modèles sur les mêmes questions",
+    "en": "Comparing models on the same questions"
+  },
+  "summary": {
+    "fr": "Les mêmes exercices de code et de logique pour sept modèles locaux, sur un seul PC. Mistral 5 Nano ne fait aucune faute. Et une limite de réponse trop courte peut faire passer un bon modèle pour un mauvais.",
+    "en": "The same coding and logic exercises for seven local models, on a single PC. Mistral 5 Nano makes no mistakes. And an answer limit set too low can make a good model look bad."
+  },
+  "model": null,
+  "glossary": [
+    "token",
+    "moe",
+    "dynamic_quant"
+  ],
+  "measures": [
+    {
+      "id": "mistral5-nano-iq2xxs",
+      "label": {
+        "fr": "Mistral 5 Nano IQ2_XXS",
+        "en": "Mistral 5 Nano IQ2_XXS"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ2_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2026-12-31",
+      "acc_pct": 100.0,
+      "elapsed_s": 15.7,
+      "gen_tok_s": 96.35,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/mistral5-nano-iq2xxs/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/mistral5-nano-iq2xxs/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq2xxs/speed/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mistral5-nano-iq2s",
+      "label": {
+        "fr": "Mistral 5 Nano IQ2_S",
+        "en": "Mistral 5 Nano IQ2_S"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ2_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2026-12-31",
+      "acc_pct": 100.0,
+      "elapsed_s": 18.9,
+      "gen_tok_s": 79.0,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/mistral5-nano-iq2s/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/mistral5-nano-iq2s/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq2s/speed/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gemma4-26b",
+      "label": {
+        "fr": "Gemma 4 26B",
+        "en": "Gemma 4 26B"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 131072 -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512",
+      "date": "2026-12-31",
+      "acc_pct": 100.0,
+      "elapsed_s": 60.9,
+      "gen_tok_s": 112.55,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/gemma4-26b/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/gemma4-26b/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/gemma4-26b/speed/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nemotron-cascade",
+      "label": {
+        "fr": "Nemotron Cascade-3 30B Heretic",
+        "en": "Nemotron Cascade-3 30B Heretic"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 131072 --spec-type ngram-mod --fit on --moe-cache-fit -fitt 512",
+      "date": "2026-12-31",
+      "acc_pct": 95.0,
+      "elapsed_s": 28.4,
+      "gen_tok_s": 87.0,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/nemotron-cascade/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/nemotron-cascade/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/nemotron-cascade/speed/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gemma4-12b",
+      "label": {
+        "fr": "Gemma 4 12B",
+        "en": "Gemma 4 12B"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 102400 -ctk q4_0 -ctv q4_0",
+      "date": "2026-12-31",
+      "acc_pct": 95.0,
+      "elapsed_s": 106.1,
+      "gen_tok_s": 58.9,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/gemma4-12b/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/gemma4-12b/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/gemma4-12b/speed/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "muse-glimmer-gsq-iq2s",
+      "label": {
+        "fr": "Muse Glimmer 1.5 GSQ-RCO IQ2_S",
+        "en": "Muse Glimmer 1.5 GSQ-RCO IQ2_S"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 65536 -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-31",
+      "acc_pct": 80.0,
+      "elapsed_s": 64.6,
+      "gen_tok_s": 45.0,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/muse-glimmer-gsq-iq2s/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/muse-glimmer-gsq-iq2s/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/muse-glimmer-gsq-iq2s/speed/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "muse-glimmer-iq3xxs",
+      "label": {
+        "fr": "Muse Glimmer 1.5 IQ3_XXS",
+        "en": "Muse Glimmer 1.5 IQ3_XXS"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 65536 -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-31",
+      "acc_pct": 75.0,
+      "elapsed_s": 95.0,
+      "gen_tok_s": 40.1,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/muse-glimmer-iq3xxs/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/muse-glimmer-iq3xxs/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/muse-glimmer-iq3xxs/speed/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "qwen4-strata48",
+      "label": {
+        "fr": "Qwen4 35B-A3B",
+        "en": "Qwen4 35B-A3B"
+      },
+      "engine": "Strata v0.2.48 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --drafting dflash2",
+      "date": "2026-12-31",
+      "acc_pct": 60.0,
+      "elapsed_s": 8.3,
+      "gen_tok_s": 202.4,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/qwen4-strata48/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/qwen4-strata48/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/qwen4-strata48/speed/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ministral3-14b",
+      "label": {
+        "fr": "Ministral 3 14B",
+        "en": "Ministral 3 14B"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 49152 -ctk q4_0 -ctv q4_0",
+      "date": "2027-01-01",
+      "acc_pct": 40.0,
+      "elapsed_s": 8.7,
+      "gen_tok_s": 53.3,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "acc_pct": [
+            "/models/ministral3-14b/exercises_16000/pct"
+          ],
+          "elapsed_s": [
+            "/models/ministral3-14b/exercises_16000/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/ministral3-14b/speed/median_tok_s"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": null,
+  "refusals": [],
+  "lab_id": null,
+  "sources": [
+    {
+      "label": "Données brutes / raw data",
+      "url": "https://github.com/youluckk/local-llm-playbook/blob/main/content/raw/experience-examen.json"
+    }
+  ]
+}

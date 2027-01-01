@@ -1,0 +1,197 @@
+{
+  "slug": "mistral-5-nano",
+  "kind": "model",
+  "order": 15,
+  "date": "2026-12-31",
+  "verdict": "keep",
+  "domain": [
+    "text"
+  ],
+  "related": [
+    "strata"
+  ],
+  "uncensored": false,
+  "title": {
+    "fr": "Mistral 5 Nano",
+    "en": "Mistral 5 Nano"
+  },
+  "use": {
+    "fr": "Coder et raisonner avec un très gros modèle",
+    "en": "Coding and reasoning with a very large model"
+  },
+  "summary": {
+    "fr": "Un modèle de 95 milliards de paramètres qui tourne sur une carte de 12 Go, à 79 tokens par seconde. Il a réussi tous nos exercices de code et de logique. Il lui faut 32 Go de RAM presque vides.",
+    "en": "A 95-billion-parameter model that runs on a 12 GB card, at 79 tokens per second. It passed all our coding and logic exercises. It needs 32 GB of RAM, almost all of it free."
+  },
+  "model": {
+    "publisher": {
+      "fr": "Mistral AI, compressé par ISTA",
+      "en": "Mistral AI, compressed by ISTA"
+    },
+    "repo": "ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF",
+    "params": {
+      "fr": "95B, dont 6,7B actifs",
+      "en": "95B, 6.7B active"
+    },
+    "quant": "GSQ-RCO IQ2_S",
+    "license": "Mistral 5 Ecosystem",
+    "size_gib": 31.713
+  },
+  "glossary": [
+    "moe",
+    "dynamic_quant",
+    "speculative_mtp",
+    "context"
+  ],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "IQ2_S, réponses courtes (médiane de 20)",
+        "en": "IQ2_S, short answers (median of 20)"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ2_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2026-12-31",
+      "gen_tok_s": 79.0,
+      "vram_mib": 11620,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq2s/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/mistral5-nano-iq2s/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mtp",
+      "label": {
+        "fr": "IQ2_S avec MTP, réponses courtes (médiane de 20)",
+        "en": "IQ2_S with MTP, short answers (median of 20)"
+      },
+      "engine": "Strata v0.2.48 + MTP",
+      "config": "--family nemochonk --model GSQ-RCO-IQ2_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --mtp on",
+      "date": "2026-12-31",
+      "gen_tok_s": 84.8,
+      "vram_mib": 11744,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq2s-mtp/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/mistral5-nano-iq2s-mtp/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "xxs",
+      "label": {
+        "fr": "IQ2_XXS, réponses courtes (médiane de 20)",
+        "en": "IQ2_XXS, short answers (median of 20)"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ2_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2026-12-31",
+      "gen_tok_s": 96.35,
+      "vram_mib": 11744,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq2xxs/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/mistral5-nano-iq2xxs/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "short70k",
+      "label": {
+        "fr": "IQ2_S, document de 70 000 tokens (médiane de 3)",
+        "en": "IQ2_S, 70,000-token document (median of 3)"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ2_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2026-12-31",
+      "gen_tok_s": 76.6,
+      "prefill_tok_s": 2101.9,
+      "prompt_tokens": 70462,
+      "recalled": true,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq2s/long/90000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/mistral5-nano-iq2s/long/90000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/mistral5-nano-iq2s/long/90000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/mistral5-nano-iq2s/long/90000/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "xxs70k",
+      "label": {
+        "fr": "IQ2_XXS, document de 70 000 tokens (médiane de 3)",
+        "en": "IQ2_XXS, 70,000-token document (median of 3)"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ2_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2026-12-31",
+      "gen_tok_s": 93.5,
+      "prefill_tok_s": 2680.7,
+      "prompt_tokens": 70461,
+      "recalled": true,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq2xxs/long/90000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/mistral5-nano-iq2xxs/long/90000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/mistral5-nano-iq2xxs/long/90000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/mistral5-nano-iq2xxs/long/90000/recalled"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "short",
+  "refusals": [],
+  "lab_id": null,
+  "command": "strata launch --family nemochonk --model GSQ-RCO-IQ2_S \\\n  --context 128k --kv q4_0 --vision off",
+  "sources": [
+    {
+      "label": "Modèle d’origine / original model",
+      "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview"
+    },
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF"
+    },
+    {
+      "label": "Strata",
+      "url": "https://github.com/Niko1221/Strata"
+    }
+  ]
+}
