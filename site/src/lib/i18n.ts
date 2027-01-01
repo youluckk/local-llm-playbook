@@ -16,9 +16,10 @@ export const num = (lang: Lang, v: number, digits = 0) =>
   v.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 /** Transcription : temps de calcul rapporté à la durée de l'enregistrement. */
 export const audioTime = (lang: Lang, ms: number, audio: number) => lang === 'fr' ? `${num(lang, audio / 60)} minutes d’audio en ${num(lang, ms / 1000, 1)} s` : `${num(lang, audio / 60)} minutes of audio in ${num(lang, ms / 1000, 1)} s`;
-/** Une durée : « 54 s », puis « 15 min 55 s » à partir de deux minutes. */
+/** Une durée : « 2,7 s » sous dix secondes, « 54 s », puis « 15 min 55 s » à partir de deux minutes. */
 export const span = (lang: Lang, s: number) => {
   const t = Math.round(s);
+  if (s < 10) return `${num(lang, s, 1)} s`;
   return t < 120 ? `${num(lang, t)} s` : `${Math.floor(t / 60)} min${t % 60 ? ` ${t % 60} s` : ''}`;
 };
 export const date = (lang: Lang, d: string) =>

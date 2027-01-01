@@ -26,6 +26,7 @@ Our advice rests on tests run on a real PC (RTX 4070 SUPER, 12 GB of VRAM), fail
 | Gemma 4 26B | 13.4 GB | 117.5 tokens/s | llama.cpp b13528 | 28,094 tokens | We keep it |
 | Cohere Transcribe 2 Nano | 0.5 GB | 3 min audio: 0.5 s | transcribe.cpp v0.6.0 (CUDA) | not applicable | We keep it |
 | Nemotron 3.5 Decision 8B | 5.4 GB | 121 ms per request | llama.cpp b13528 | not applicable | We keep it |
+| Mistral 5 Nano | 31.7 GB | 79.0 tokens/s | Strata v0.2.48 | 70,462 tokens | We keep it |
 <!-- tests:end -->
 
 Speed depends on the engine as much as on the model, so rows with different engines are not directly comparable. Every number comes from a file published in [`content/raw`](content/raw), and a script checks that it matches. One machine, often one measurement: your results will differ.

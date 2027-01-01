@@ -26,6 +26,7 @@ Nos conseils s'appuient sur des tests faits sur un vrai PC (RTX 4070 SUPER, 12 G
 | Gemma 4 26B | 13,4 Go | 117,5 tokens/s | llama.cpp b13528 | 28 094 tokens | On le garde |
 | Cohere Transcribe 2 Nano | 0,5 Go | 3 min audio : 0,5 s | transcribe.cpp v0.6.0 (CUDA) | sans objet | On le garde |
 | Nemotron 3.5 Decision 8B | 5,4 Go | 121 ms par tri | llama.cpp b13528 | sans objet | On le garde |
+| Mistral 5 Nano | 31,7 Go | 79,0 tokens/s | Strata v0.2.48 | 70 462 tokens | On le garde |
 <!-- tests:fin -->
 
 La vitesse dépend du moteur autant que du modèle : les lignes ne se comparent pas directement si le moteur change. Chaque chiffre vient d'un fichier publié dans [`content/raw`](content/raw), et un script vérifie qu'il correspond. Une seule machine, souvent une seule mesure : vos résultats seront différents.

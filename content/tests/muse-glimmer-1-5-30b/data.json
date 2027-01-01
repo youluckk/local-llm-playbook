@@ -137,6 +137,118 @@
           ]
         }
       }
+    },
+    {
+      "id": "ex-gsq",
+      "label": {
+        "fr": "GSQ-RCO IQ2_S, réponses courtes (médiane de 20)",
+        "en": "GSQ-RCO IQ2_S, short answers (median of 20)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-31",
+      "gen_tok_s": 45.0,
+      "vram_mib": 9818,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/muse-glimmer-gsq-iq2s/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/muse-glimmer-gsq-iq2s/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-gsq-24k",
+      "label": {
+        "fr": "GSQ-RCO IQ2_S, document de 24 000 tokens (médiane de 3)",
+        "en": "GSQ-RCO IQ2_S, 24,000-token document (median of 3)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-31",
+      "gen_tok_s": 39.9,
+      "prefill_tok_s": 1428.3,
+      "prompt_tokens": 23652,
+      "recalled": false,
+      "recall_note": {
+        "fr": "trouvée, réponse coupée 2 fois sur 3",
+        "en": "found, answer cut off 2 times out of 3"
+      },
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/muse-glimmer-gsq-iq2s/long/30000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/muse-glimmer-gsq-iq2s/long/30000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/muse-glimmer-gsq-iq2s/long/30000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/muse-glimmer-gsq-iq2s/long/30000/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-iq3",
+      "label": {
+        "fr": "IQ3_XXS, réponses courtes (médiane de 20)",
+        "en": "IQ3_XXS, short answers (median of 20)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-31",
+      "gen_tok_s": 40.1,
+      "vram_mib": 10912,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/muse-glimmer-iq3xxs/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/muse-glimmer-iq3xxs/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ex-iq3-24k",
+      "label": {
+        "fr": "IQ3_XXS, document de 24 000 tokens (médiane de 3)",
+        "en": "IQ3_XXS, 24,000-token document (median of 3)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
+      "date": "2026-12-31",
+      "gen_tok_s": 35.9,
+      "prefill_tok_s": 1517.7,
+      "prompt_tokens": 23651,
+      "recalled": true,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/muse-glimmer-iq3xxs/long/30000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/muse-glimmer-iq3xxs/long/30000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/muse-glimmer-iq3xxs/long/30000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/muse-glimmer-iq3xxs/long/30000/recalled"
+          ]
+        }
+      }
     }
   ],
   "headline": "short",
@@ -209,6 +321,10 @@
     {
       "label": "LoRA uncensored",
       "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF"
+    },
+    {
+      "label": "Compression GSQ-RCO / GSQ-RCO compression",
+      "url": "https://huggingface.co/ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF"
     }
   ]
 }

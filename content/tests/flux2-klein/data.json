@@ -1,0 +1,182 @@
+{
+  "slug": "flux2-klein",
+  "kind": "experience",
+  "order": 17,
+  "date": "2027-01-01",
+  "verdict": "works",
+  "domain": [
+    "image"
+  ],
+  "related": [
+    "usine-a-sites"
+  ],
+  "uncensored": false,
+  "title": {
+    "fr": "FLUX.2 Klein : 39 images à la chaîne",
+    "en": "FLUX.2 Klein: 39 images in a row"
+  },
+  "use": {
+    "fr": "Créer des images sur son PC",
+    "en": "Creating images on your own PC"
+  },
+  "summary": {
+    "fr": "Une image nette en moins de trois secondes sur notre carte de 12 Go, sans rien envoyer en ligne. Les scènes simples sont réussies. Le texte et le comptage sont ratés à chaque essai.",
+    "en": "A sharp image in under three seconds on our 12 GB card, with nothing sent online. Simple scenes come out well. Text and counting fail every time."
+  },
+  "model": null,
+  "glossary": [
+    "vram"
+  ],
+  "measures": [
+    {
+      "id": "s1024",
+      "label": {
+        "fr": "Une image de 1024 × 1024 (médiane de 30)",
+        "en": "One 1024 × 1024 image (median of 30)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
+      "date": "2027-01-01",
+      "elapsed_s": 2.67,
+      "source": {
+        "raw": "flux2-klein.json",
+        "paths": {
+          "elapsed_s": [
+            "/sizes/1024/median_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s512",
+      "label": {
+        "fr": "Une image de 512 × 512 (médiane de 3)",
+        "en": "One 512 × 512 image (median of 3)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
+      "date": "2027-01-01",
+      "elapsed_s": 0.71,
+      "source": {
+        "raw": "flux2-klein.json",
+        "paths": {
+          "elapsed_s": [
+            "/sizes/512/median_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s768",
+      "label": {
+        "fr": "Une image de 768 × 768 (médiane de 3)",
+        "en": "One 768 × 768 image (median of 3)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
+      "date": "2027-01-01",
+      "elapsed_s": 1.51,
+      "source": {
+        "raw": "flux2-klein.json",
+        "paths": {
+          "elapsed_s": [
+            "/sizes/768/median_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s1536",
+      "label": {
+        "fr": "Une image de 1536 × 1536 (médiane de 3)",
+        "en": "One 1536 × 1536 image (median of 3)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
+      "date": "2027-01-01",
+      "elapsed_s": 6.84,
+      "source": {
+        "raw": "flux2-klein.json",
+        "paths": {
+          "elapsed_s": [
+            "/sizes/1536/median_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "first",
+      "label": {
+        "fr": "La toute première, chargement compris (1024 × 1024)",
+        "en": "The very first one, loading included (1024 × 1024)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
+      "date": "2027-01-01",
+      "elapsed_s": 11.25,
+      "source": {
+        "raw": "flux2-klein.json",
+        "paths": {
+          "elapsed_s": [
+            "/first_image_s"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "s1024",
+  "refusals": [],
+  "lab_id": null,
+  "gallery": [
+    {
+      "image": "img/planche.webp",
+      "status": "pass",
+      "caption": {
+        "fr": "Six demandes réussies, sans retouche : renard, théière, gravure, objets bien placés, rue sous la pluie, mains. Dans la rue, les enseignes ne veulent rien dire.",
+        "en": "Six successful requests, untouched: fox, teapot, print, objects in the right place, rainy street, hands. In the street, the signs are gibberish."
+      }
+    },
+    {
+      "image": "img/texte.webp",
+      "status": "fail",
+      "caption": {
+        "fr": "Demandé : « PAIN AU LEVAIN 4 EUROS ». Aucune des trois ardoises n’est juste.",
+        "en": "Requested: “PAIN AU LEVAIN 4 EUROS”. None of the three boards gets it right."
+      }
+    },
+    {
+      "image": "img/compte.webp",
+      "status": "fail",
+      "caption": {
+        "fr": "Demandé : cinq pommes rouges et deux poires vertes. Les trois images montrent deux pommes rouges, et des fruits à moitié pomme, à moitié poire.",
+        "en": "Requested: five red apples and two green pears. All three images show two red apples, and fruit that is half apple, half pear."
+      }
+    },
+    {
+      "image": "img/mains.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "Deux mains demandées. L’image de droite en montre trois.",
+        "en": "Two hands requested. The image on the right shows three."
+      }
+    },
+    {
+      "image": "img/approximatif.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "La galette est bien pliée, mais presque noire. Le cycle de l’eau est joli, mais ses flèches n’expliquent rien.",
+        "en": "The buckwheat pancake is folded properly but almost black. The water cycle looks nice, but its arrows explain nothing."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "FLUX.2 Klein 4B",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B"
+    },
+    {
+      "label": "ComfyUI",
+      "url": "https://github.com/comfyanonymous/ComfyUI"
+    }
+  ]
+}
