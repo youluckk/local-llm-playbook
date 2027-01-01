@@ -5,6 +5,7 @@ export interface Pc { kind: Kind; vram: number; ram: number }
 export type Fit = 'tested' | 'fits' | 'claimed' | 'shared' | 'cpu' | 'slow' | 'no';
 export interface Build {
   files: { repo: string; path: string; bytes: number }[]; tag?: string; default?: boolean;
+  squeezed?: boolean; // moins de 4 bits par poids, sans mesure publiée montrant que la qualité tient : jamais conseillé en premier s'il y a mieux
   tested?: { vram: number; ram: number }; claimed?: { vram: number; by: string; url: string };
 }
 export interface Model { id: string; use: string; name: string; moe?: boolean; cpu?: boolean; advanced?: boolean; builds: Build[] }
@@ -56,17 +57,17 @@ export function best(m: Model, pc: Pc): Choice {
 }
 
 export interface Options { main?: Choice; light?: Choice; other?: Choice; rest: Choice[] }
-/** Les modèles arrivent dans notre ordre de préférence pour l'usage donné. */
+/** Les modèles arrivent du mieux au moins bien classé pour l'usage donné (classements publics). Nos tests servent de preuve, pas de critère de choix. */
 export function options(models: Model[], use: string, pc: Pc): Options {
   const all = models.filter((m) => m.use === use).map((m) => best(m, pc));
   const good = all.filter((c) => GOOD.includes(c.fit));
   const slow = all.filter((c) => c.fit === 'slow').sort((a, b) => total(a.build) - total(b.build));
-  const simple = good.filter((c) => !c.model.advanced);
-  const main = simple.find((c) => comfortable(c, pc)) ?? simple[0] ?? slow.find((c) => !c.model.advanced);
+  const simple = good.filter((c) => !c.model.advanced), sound = (c: Choice) => comfortable(c, pc) && !c.build.squeezed;
+  const main = simple.find(sound) ?? simple.find((c) => comfortable(c, pc)) ?? simple[0] ?? slow.find((c) => !c.model.advanced);
   if (!main) return { rest: all };
-  const left = good.filter((c) => c !== main);
-  const light = left.find((c) => total(c.build) < total(main.build) * 0.7);
-  const other = left.find((c) => c !== light) ?? slow.find((c) => c !== main);
+  const left = good.filter((c) => c !== main), smaller = (c: Choice) => total(c.build) < total(main.build) * 0.7;
+  const light = left.find((c) => smaller(c) && sound(c)) ?? left.find(smaller);
+  const other = left.find((c) => c !== light && comfortable(c, pc)) ?? left.find((c) => c !== light) ?? slow.find((c) => c !== main);
   const shown = [main, light, other];
   return { main, light, other, rest: all.filter((c) => !shown.includes(c)) };
 }
@@ -78,7 +79,7 @@ export function shortlist(models: Model[], use: string, pc: Pc, want: Priority):
   const good = list.filter((m) => m.use === use).map((m) => best(m, pc)).filter((c) => GOOD.includes(c.fit)).sort((a, b) => total(b.build) - total(a.build));
   if (!good.length) return base;
   const { fast, host } = memory(pc), half = (fast || host) / 2;
-  const main = want === 'quality' ? good[0] : (good.find((c) => total(c.build) <= half) ?? good.at(-1)!);
+  const main = want === 'quality' ? (good.find((c) => comfortable(c, pc)) ?? good[0]) : (good.find((c) => total(c.build) <= half) ?? good.at(-1)!);
   const left = good.filter((c) => c !== main), light = left.find((c) => total(c.build) < total(main.build) * 0.7);
   const other = left.find((c) => c !== light);
   return { main, light, other, rest: [...left, ...base.rest].filter((c, i, a) => c !== light && c !== other && c.model !== main.model && a.findIndex((x) => x.model === c.model) === i) };

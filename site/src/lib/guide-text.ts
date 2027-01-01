@@ -32,6 +32,7 @@ const T = {
   main: ['Conseillé pour ce PC', 'Recommended for this PC'], light: ['Plus léger', 'Lighter'], other: ['Autre choix', 'Another choice'], bold: ['Plus ambitieux, mais lent', 'More ambitious, but slow'], slowMain: ['Possible, mais lent', 'Possible, but slow'],
   get: [(s: string) => `${s} à télécharger`, (s: string) => `${s} to download`],
   show: ['Voir les étapes', 'Show the steps'], shown: ['Étapes affichées plus bas', 'Steps shown below'],
+  points: [(board: string, n: string) => `${board} : ${n} points.`, (board: string, n: string) => `${board}: ${n} points.`],
   proof: [(s: string) => `Testé : ${s}`, (s: string) => `Tested: ${s}`], proofLink: ['voir la fiche', 'see the sheet'],
   claimed: [(by: string, v: string) => `${by} l’annonce compatible dès ${v}. Nous ne l’avons pas testé.`, (by: string, v: string) => `${by} says it works from ${v}. We have not tested it.`],
   calc: ['Calculé d’après la taille des fichiers, pas testé par nous.', 'Worked out from the file sizes, not tested by us.'],

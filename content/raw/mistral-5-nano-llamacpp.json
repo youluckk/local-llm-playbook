@@ -1,0 +1,100 @@
+{
+ "date": "2027-01-01",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "vram_total_mib": 12282,
+  "cpu": "AMD Ryzen 9 7900X",
+  "ram_total_mib": 31210
+ },
+ "engine": "llama.cpp b13528",
+ "protocol": "Quatre réponses de 400 tokens (code, explication en français, JSON, histoire), après une première requête courte. Contexte 32 768. Le moteur répartit seul le modèle entre la carte et la RAM. ram_avail_min_mib : mémoire disponible vue par le système ; les poids lus sur le disque restent en cache et n’y sont pas comptés.",
+ "runs": {
+  "iq2s-fit": {
+   "commande": "-np 1 -fa on --cache-ram 0 --jinja --host 127.0.0.1 --port 8097 -m NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf -c 32768 --fit on -fitt 512",
+   "load_s": 15.0,
+   "median_tok_s": 43.9,
+   "vram_mib": 11163,
+   "ram_avail_min_mib": 27852,
+   "runs": [
+    {
+     "name": "code",
+     "gen_tok_s": 33.2,
+     "ttft_s": 2.801
+    },
+    {
+     "name": "francais",
+     "gen_tok_s": 41.1,
+     "ttft_s": 1.436
+    },
+    {
+     "name": "json",
+     "gen_tok_s": 46.7,
+     "ttft_s": 0.685
+    },
+    {
+     "name": "redaction",
+     "gen_tok_s": 47.8,
+     "ttft_s": 0.713
+    }
+   ]
+  },
+  "iq2xxs-fit": {
+   "commande": "-np 1 -fa on --cache-ram 0 --jinja --host 127.0.0.1 --port 8097 -m NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS.gguf -c 32768 --fit on -fitt 512",
+   "load_s": 54.8,
+   "median_tok_s": 48.5,
+   "vram_mib": 11183,
+   "ram_avail_min_mib": 28234,
+   "runs": [
+    {
+     "name": "code",
+     "gen_tok_s": 45.1,
+     "ttft_s": 0.923
+    },
+    {
+     "name": "francais",
+     "gen_tok_s": 49.6,
+     "ttft_s": 0.657
+    },
+    {
+     "name": "json",
+     "gen_tok_s": 47.3,
+     "ttft_s": 0.401
+    },
+    {
+     "name": "redaction",
+     "gen_tok_s": 54.2,
+     "ttft_s": 0.444
+    }
+   ]
+  },
+  "iq2s-cache": {
+   "commande": "-np 1 -fa on --cache-ram 0 --jinja --host 127.0.0.1 --port 8097 -m NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf -c 32768 -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512",
+   "load_s": 10.1,
+   "median_tok_s": 41.0,
+   "vram_mib": 11439,
+   "ram_avail_min_mib": 27212,
+   "runs": [
+    {
+     "name": "code",
+     "gen_tok_s": 27.1,
+     "ttft_s": 6.369
+    },
+    {
+     "name": "francais",
+     "gen_tok_s": 38.8,
+     "ttft_s": 2.075
+    },
+    {
+     "name": "json",
+     "gen_tok_s": 43.2,
+     "ttft_s": 0.855
+    },
+    {
+     "name": "redaction",
+     "gen_tok_s": 49.6,
+     "ttft_s": 0.905
+    }
+   ]
+  }
+ }
+}

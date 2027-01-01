@@ -6,8 +6,7 @@ Faire tourner un MoE de 95B sur un GPU de 12 Go et 32 Go de RAM, et vérifier qu
 
 - **Modèle** : Mistral 5 Nano (NemoChonk Nano 95B-A7B Preview), 6,7B de paramètres actifs par token.
 - **Quantification** : GGUF GSQ-RCO d'ISTA, `IQ2_S` (31,7 Go) et `IQ2_XXS` (26,2 Go).
-- **Moteur** : [Strata](test:strata) v0.2.48, qui répartit les experts entre VRAM et RAM.
-- **Contexte** : 131 072 tokens, cache KV en `q4_0`.
+- **Moteurs** : [Strata](test:strata) v0.2.48 pour tous les tests de qualité, avec 131 072 tokens de contexte et un cache KV en `q4_0`. llama.cpp b13528 pour le débit seulement, avec 32 768 tokens. Les deux répartissent le modèle entre VRAM et RAM.
 
 ## Protocole
 
@@ -18,7 +17,8 @@ Faire tourner un MoE de 95B sur un GPU de 12 Go et 32 Go de RAM, et vérifier qu
 ## Résultats
 
 - **Exercices** : 50 sur 50, puis 20 sur 20 sur les difficiles, avec les deux quantifications.
-- **Débit** : 79 tokens/s en `IQ2_S`, 96,4 en `IQ2_XXS`.
+- **Débit avec Strata** : 79 tokens/s en `IQ2_S`, 96,4 en `IQ2_XXS`.
+- **Débit avec llama.cpp** : 43,9 tokens/s en `IQ2_S`, 48,5 en `IQ2_XXS`, en médiane sur 4 réponses. C'est le moteur de LM Studio, qui propose aussi ce modèle.
 - **Contexte long** : 76,6 tokens/s à 70 000 tokens en `IQ2_S`. Needle restitué à chaque run.
 - **Tool calling** : 9 sur 10. Dans le cas manqué, la demande contenait deux actions et il n'a émis que le premier appel. Notre test s'arrête au premier tour : il aurait pu émettre le second ensuite.
 - **Agent** : 3 corrections sur 3.
@@ -36,5 +36,5 @@ Notre benchmark sature et ne les départage pas. Nous conseillons `IQ2_S` d'apr�
 
 ## Limites
 
-- Une seule machine, un seul moteur, des exercices courts. Un score parfait indique surtout que le benchmark est trop facile pour lui.
+- Une seule machine, des exercices courts, et une qualité évaluée avec Strata uniquement. Un score parfait indique surtout que le benchmark est trop facile pour lui.
 - Ni la vision, ni la qualité rédactionnelle en français n'ont été évaluées.

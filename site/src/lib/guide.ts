@@ -3,7 +3,7 @@ import { atOnce, answer, fit, margin, memory, options, staged, total, type Choic
 import { guideText, ICONS, nb, USES, type Use } from './guide-text';
 import type { Lang } from './i18n';
 
-export interface SiteModel extends Model { license: string; why: { fr: string; en: string }; test?: string; measure?: string; template?: string }
+export interface SiteModel extends Model { license: string; why: { fr: string; en: string }; test?: string; measure?: string; template?: string; points?: { board: string; url: string; rating: number } }
 export interface Proof { href: string; speed: string }
 export interface Ctx { lang: Lang; models: SiteModel[]; proofs: Record<string, Proof>; bench: string; pc?: string }
 export interface State { pc: Pc; os: Os; use: Use; model?: string; way: 'app' | 'cli' }
@@ -86,7 +86,7 @@ export function optionCards(ctx: Ctx, s: State, o: Options, words?: { show: stri
   const card = (c: Choice, label: string, cls: string) => {
     const m = c.model as SiteModel, on = m.id === chosen;
     return `<article class="opt ${cls}${on ? ' on' : ''}"><p class="label">${label}</p><h3>${esc(m.name)}</h3><p>${esc(m.why[ctx.lang])}</p>
-      <p class="fit">${t.fit[c.fit]} <span>${evidence(ctx, c)}</span></p>
+      <p class="fit">${t.fit[c.fit]} <span>${evidence(ctx, c)}</span>${m.points ? ` <span>${t.points(ext(m.points.url, `LMArena ${m.points.board}`), num(ctx.lang, m.points.rating))}</span>` : ''}</p>
       ${cls === 'main' ? `<ul class="facts"><li>${t.get(`${num(ctx.lang, total(c.build))} ${t.gb}`)}</li><li>${['Apache 2.0', 'MIT'].includes(m.license) ? t.freeUse(m.license) : t.ownLicence(esc(m.license))}</li><li>${t.offline}</li></ul>` : ''}
       <p class="foot"><button type="button" data-model="${m.id}" aria-pressed="${on}">${on ? t.shown : t.show}</button>${cls === 'main' ? '' : `<span>${t.get(`${num(ctx.lang, total(c.build))} ${t.gb}`)}</span>`}</p></article>`;
   };
@@ -134,9 +134,11 @@ function steps(ctx: Ctx, s: State, c: Choice): Step[] {
     return [engine, { title: L('Faites-le parler', 'Make it speak'), body: `<p>${L(`La première fois, la commande télécharge le modèle (${size}).`, `The first time, the command downloads the model (${size}).`)}</p>${box(voice)}` },
       { title: L('Écoutez le fichier', 'Listen to the file'), body: `<p>${L('Le résultat est un fichier .wav, dans le dossier où vous avez lancé la commande.', 'The result is a .wav file, in the folder where you ran the command.')}</p>` }];
   }
-  if (s.use === 'sort' && m.id === 'laya') {
-    return [engine, { title: L('Démarrez Laya', 'Start Laya'), body: `${box(`llama serve -hf ${id}`)}` },
-      { title: L('Branchez-le à votre programme', 'Connect it to your program'), body: `<p>${L(`Laya n’a pas d’écran de discussion : c’est une brique pour un programme, qu’on interroge à l’adresse <code>/v1/systemone</code>. Il faut savoir coder un peu. ${ext('https://github.com/ggml-org/llama.cpp/pull/29818', 'Le format des questions est décrit ici')}.`, `Laya has no chat screen: it is a building block for a program, queried at <code>/v1/systemone</code>. You need to code a little. ${ext('https://github.com/ggml-org/llama.cpp/pull/29818', 'The question format is described here')}.`)}</p>` }];
+  if (s.use === 'sort' && !m.advanced) {
+    // Une question plus longue que -ub est refusée par un modèle de décision : même réglage que dans notre test.
+    const long = m.id === 'nemotron-decision' ? ' -c 16384 -b 16384 -ub 4096' : '';
+    return [engine, { title: L(`Démarrez ${m.name}`, `Start ${m.name}`), body: `${box(`llama serve -hf ${id}${long}`)}` },
+      { title: L('Branchez-le à votre programme', 'Connect it to your program'), body: `<p>${L(`${m.name} n’a pas d’écran de discussion : c’est une brique pour un programme, qu’on interroge à l’adresse <code>/v1/systemone</code>. Il faut savoir coder un peu. ${ext('https://github.com/ggml-org/llama.cpp/pull/29818', 'Le format des questions est décrit ici')}.`, `${m.name} has no chat screen: it is a building block for a program, queried at <code>/v1/systemone</code>. You need to code a little. ${ext('https://github.com/ggml-org/llama.cpp/pull/29818', 'The question format is described here')}.`)}</p>` }];
   }
   if (m.advanced) return [{ title: L('Suivez la page du modèle', 'Follow the model page'), body: `<p>${L('Ce modèle n’a pas encore d’application simple. Ses auteurs donnent les commandes sur sa page.', 'This model has no simple app yet. Its authors give the commands on its page.')}</p><p>${ext(hf, L('Ouvrir la page du modèle', 'Open the model page'), 'button')}</p>` }];
 

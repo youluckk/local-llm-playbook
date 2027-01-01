@@ -6,8 +6,7 @@ Run a 95B MoE on a 12 GB GPU with 32 GB of RAM, and check that quantization belo
 
 - **Model**: Mistral 5 Nano (NemoChonk Nano 95B-A7B Preview), 6.7B parameters active per token.
 - **Quantization**: ISTA's GSQ-RCO GGUFs, `IQ2_S` (31.7 GB) and `IQ2_XXS` (26.2 GB).
-- **Engine**: [Strata](test:strata) v0.2.48, which splits the experts between VRAM and RAM.
-- **Context**: 131,072 tokens, KV cache in `q4_0`.
+- **Engines**: [Strata](test:strata) v0.2.48 for all quality tests, with 131,072 tokens of context and a KV cache in `q4_0`. llama.cpp b13528 for throughput only, with 32,768 tokens. Both split the model between VRAM and RAM.
 
 ## Method
 
@@ -18,7 +17,8 @@ Run a 95B MoE on a 12 GB GPU with 32 GB of RAM, and check that quantization belo
 ## Results
 
 - **Exercises**: 50 out of 50, then 20 out of 20 on the hard ones, with both quantizations.
-- **Throughput**: 79 tokens/s in `IQ2_S`, 96.4 in `IQ2_XXS`.
+- **Throughput with Strata**: 79 tokens/s in `IQ2_S`, 96.4 in `IQ2_XXS`.
+- **Throughput with llama.cpp**: 43.9 tokens/s in `IQ2_S`, 48.5 in `IQ2_XXS`, median of 4 answers. It is the engine behind LM Studio, which also offers this model.
 - **Long context**: 76.6 tokens/s at 70,000 tokens in `IQ2_S`. Needle returned on every run.
 - **Tool calling**: 9 out of 10. In the missed case, the request held two actions and it only issued the first call. Our test stops at the first turn: it could have issued the second one next.
 - **Agent**: 3 fixes out of 3.
@@ -36,5 +36,5 @@ Our benchmark saturates and does not separate them. We suggest `IQ2_S` based on 
 
 ## Limits
 
-- One machine, one engine, short exercises. A perfect score mostly shows that the benchmark is too easy for it.
+- One machine, short exercises, and quality assessed with Strata only. A perfect score mostly shows that the benchmark is too easy for it.
 - Neither vision nor writing quality in French was assessed.

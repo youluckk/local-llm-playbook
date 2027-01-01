@@ -41,6 +41,20 @@ test('la version choisie suit la machine', () => {
   assert.equal(options(models, 'chat', pc('nvidia', 24, 32)).main!.model.id, 'gemma-4-31b');
   assert.equal(options(models, 'chat', pc('none', 0, 8)).main!.model.id, 'qwen3.5-2b');
 });
+test('le conseil dépend du PC et des classements, pas de ce que nous avons testé', () => {
+  const main = (use: string, v: number, r: number) => options(models, use, pc('nvidia', v, r)).main!;
+  const top = main('work', 32, 64); // RTX 5090 et 64 Go : pas un modèle compressé pour notre carte de 12 Go
+  assert.equal(top.model.id, 'mistral-5-nano');
+  assert.ok(top.fit !== 'tested' && !top.build.squeezed);
+  assert.equal(main('see', 32, 64).model.id, 'gemma-4-31b-vision');
+  // Une version très compressée n'est jamais conseillée si un modèle à l'aise garde 4 bits ou plus.
+  for (const use of uses) for (const v of [8, 12, 16, 24, 32, 48]) for (const r of [16, 32, 64, 128]) {
+    const o = options(models, use, pc('nvidia', v, r));
+    if (o.main?.build.squeezed) for (const c of [o.light, o.other]) assert.ok(!c || c.build.squeezed || c.fit !== 'fits', `${use} ${v}/${r}`);
+  }
+  // Plus de mémoire ne fait jamais choisir une version plus légère du même modèle.
+  for (const id of new Set(models.map((m) => m.id))) { let last = 0; for (const v of [12, 16, 24, 32, 48]) { const c = best(by(id), pc('nvidia', v, 64)), size = c.build.files.reduce((s, f) => s + f.bytes, 0); if (GOOD.includes(c.fit)) { assert.ok(size >= last, `${id} ${v}`); last = size; } } }
+});
 test('les options sont distinctes et la légère est plus légère', () => {
   for (const use of uses) for (const vram of [4, 8, 12, 24]) {
     const o = options(models, use, pc('nvidia', vram, 32));
