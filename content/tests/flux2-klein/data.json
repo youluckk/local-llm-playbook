@@ -12,16 +12,16 @@
   ],
   "uncensored": false,
   "title": {
-    "fr": "FLUX.2 Klein : 39 images à la chaîne",
-    "en": "FLUX.2 Klein: 39 images in a row"
+    "fr": "FLUX.2 Klein : benchmark sur 39 images",
+    "en": "FLUX.2 Klein: a 39-image benchmark"
   },
   "use": {
-    "fr": "Créer des images sur son PC",
-    "en": "Creating images on your own PC"
+    "fr": "Text-to-image local",
+    "en": "Local text-to-image"
   },
   "summary": {
-    "fr": "Une image nette en moins de trois secondes sur notre carte de 12 Go, sans rien envoyer en ligne. Les scènes simples sont réussies. Le texte et le comptage sont ratés à chaque essai.",
-    "en": "A sharp image in under three seconds on our 12 GB card, with nothing sent online. Simple scenes come out well. Text and counting fail every time."
+    "fr": "Une image de 1024 × 1024 en 2,7 secondes sur 12 Go de VRAM. Rendu solide sur les scènes simples, échec systématique sur le texte et le comptage d’objets.",
+    "en": "A 1024 × 1024 image in 2.7 seconds on 12 GB of VRAM. Solid renders on simple scenes, systematic failure on text and object counting."
   },
   "model": null,
   "glossary": [
@@ -31,8 +31,8 @@
     {
       "id": "s1024",
       "label": {
-        "fr": "Une image de 1024 × 1024 (médiane de 30)",
-        "en": "One 1024 × 1024 image (median of 30)"
+        "fr": "1024 × 1024 (médiane de 30)",
+        "en": "1024 × 1024 (median of 30)"
       },
       "engine": "ComfyUI v0.46.0",
       "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
@@ -50,8 +50,8 @@
     {
       "id": "s512",
       "label": {
-        "fr": "Une image de 512 × 512 (médiane de 3)",
-        "en": "One 512 × 512 image (median of 3)"
+        "fr": "512 × 512 (médiane de 3)",
+        "en": "512 × 512 (median of 3)"
       },
       "engine": "ComfyUI v0.46.0",
       "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
@@ -69,8 +69,8 @@
     {
       "id": "s768",
       "label": {
-        "fr": "Une image de 768 × 768 (médiane de 3)",
-        "en": "One 768 × 768 image (median of 3)"
+        "fr": "768 × 768 (médiane de 3)",
+        "en": "768 × 768 (median of 3)"
       },
       "engine": "ComfyUI v0.46.0",
       "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
@@ -88,8 +88,8 @@
     {
       "id": "s1536",
       "label": {
-        "fr": "Une image de 1536 × 1536 (médiane de 3)",
-        "en": "One 1536 × 1536 image (median of 3)"
+        "fr": "1536 × 1536 (médiane de 3)",
+        "en": "1536 × 1536 (median of 3)"
       },
       "engine": "ComfyUI v0.46.0",
       "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
@@ -107,8 +107,8 @@
     {
       "id": "first",
       "label": {
-        "fr": "La toute première, chargement compris (1024 × 1024)",
-        "en": "The very first one, loading included (1024 × 1024)"
+        "fr": "Première image, chargement compris (1024 × 1024)",
+        "en": "First image, loading included (1024 × 1024)"
       },
       "engine": "ComfyUI v0.46.0",
       "config": "FLUX.2 Klein 4B fp8, 4 steps, euler, cfg 1",
@@ -132,40 +132,40 @@
       "image": "img/planche.webp",
       "status": "pass",
       "caption": {
-        "fr": "Six demandes réussies, sans retouche : renard, théière, gravure, objets bien placés, rue sous la pluie, mains. Dans la rue, les enseignes ne veulent rien dire.",
-        "en": "Six successful requests, untouched: fox, teapot, print, objects in the right place, rainy street, hands. In the street, the signs are gibberish."
+        "fr": "Six prompts réussis, sans retouche : renard, théière, linogravure, relations spatiales, rue sous la pluie, mains. Les enseignes de la rue restent illisibles.",
+        "en": "Six successful prompts, untouched: fox, teapot, linocut, spatial relations, rainy street, hands. The street signs remain unreadable."
       }
     },
     {
       "image": "img/texte.webp",
       "status": "fail",
       "caption": {
-        "fr": "Demandé : « PAIN AU LEVAIN 4 EUROS ». Aucune des trois ardoises n’est juste.",
-        "en": "Requested: “PAIN AU LEVAIN 4 EUROS”. None of the three boards gets it right."
+        "fr": "Prompt : « PAIN AU LEVAIN 4 EUROS ». Aucun des trois seeds ne rend le texte exact.",
+        "en": "Prompt: “PAIN AU LEVAIN 4 EUROS”. None of the three seeds renders the exact text."
       }
     },
     {
       "image": "img/compte.webp",
       "status": "fail",
       "caption": {
-        "fr": "Demandé : cinq pommes rouges et deux poires vertes. Les trois images montrent deux pommes rouges, et des fruits à moitié pomme, à moitié poire.",
-        "en": "Requested: five red apples and two green pears. All three images show two red apples, and fruit that is half apple, half pear."
+        "fr": "Prompt : cinq pommes rouges et deux poires vertes. Les trois seeds donnent deux pommes rouges et des fruits hybrides, mi-pomme mi-poire.",
+        "en": "Prompt: five red apples and two green pears. All three seeds give two red apples and hybrid fruit, half apple, half pear."
       }
     },
     {
       "image": "img/mains.webp",
       "status": "partial",
       "caption": {
-        "fr": "Deux mains demandées. L’image de droite en montre trois.",
-        "en": "Two hands requested. The image on the right shows three."
+        "fr": "Prompt : deux mains. Le troisième seed en génère trois.",
+        "en": "Prompt: two hands. The third seed generates three."
       }
     },
     {
       "image": "img/approximatif.webp",
       "status": "partial",
       "caption": {
-        "fr": "La galette est bien pliée, mais presque noire. Le cycle de l’eau est joli, mais ses flèches n’expliquent rien.",
-        "en": "The buckwheat pancake is folded properly but almost black. The water cycle looks nice, but its arrows explain nothing."
+        "fr": "La galette est bien pliée mais presque noire. Le schéma du cycle de l’eau est propre, mais ses flèches sont fausses.",
+        "en": "The buckwheat pancake is folded properly but almost black. The water cycle diagram is clean, but its arrows are wrong."
       }
     }
   ],

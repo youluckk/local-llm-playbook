@@ -15,16 +15,16 @@
   ],
   "uncensored": false,
   "title": {
-    "fr": "Des sites qui ne se ressemblent pas",
-    "en": "Websites that do not look alike"
+    "fr": "Génération de sites : le modèle écrit le layout",
+    "en": "Website generation: the model writes the layout"
   },
   "use": {
-    "fr": "Laisser le modèle inventer la mise en page",
-    "en": "Letting the model invent the layout"
+    "fr": "Layout et front-end générés",
+    "en": "Generated layout and front-end"
   },
   "summary": {
-    "fr": "Cette fois, Qwen4 invente aussi la mise en page et écrit tout le code. Un tirage de cartes lui impose une structure différente à chaque site. Les idées sont là, mais des titres restent illisibles et des écrans vides.",
-    "en": "This time Qwen4 also invents the layout and writes all the code. A draw of cards forces a different structure on each site. The ideas are there, but some headlines are unreadable and some screens empty."
+    "fr": "Cette fois, Qwen4 écrit le layout et tout le code front-end, sous des contraintes tirées au sort pour varier les sites. Les idées sont là, mais beaucoup de rendus gardent un défaut visible.",
+    "en": "This time, Qwen4 writes the layout and all the front-end code, under randomly drawn constraints to vary the sites. The ideas are there, but many renders still have a visible defect."
   },
   "model": null,
   "glossary": [
@@ -116,24 +116,24 @@
       "image": "img/planche.webp",
       "status": "pass",
       "caption": {
-        "fr": "Une menuiserie, un disquaire, un loueur de canoës et une imprimerie. Le même modèle a écrit les quatre pages.",
-        "en": "A joinery, a record shop, a canoe rental and a printing house. The same model wrote all four pages."
+        "fr": "Une menuiserie, un disquaire, un loueur de canoës et une imprimerie : quatre layouts écrits par le même modèle.",
+        "en": "A joinery, a record shop, a canoe rental and a printer: four layouts written by the same model."
       }
     },
     {
       "image": "img/pizzeria.webp",
       "status": "partial",
       "caption": {
-        "fr": "La pizzeria : on compose sa commande en touchant les pizzas. Le prix de la Margherita se lit mal, et une partie du basilic est bleue.",
-        "en": "The pizzeria: you build your order by tapping the pizzas. The Margherita price is hard to read, and some of the basil is blue."
+        "fr": "La pizzeria : on compose sa commande en touchant les pizzas. Le prix de la Margherita manque de contraste, et une partie du basilic est bleue.",
+        "en": "The pizzeria: you build your order by tapping the pizzas. The Margherita’s price lacks contrast, and some of the basil is blue."
       }
     },
     {
       "image": "img/fleuriste.webp",
       "status": "fail",
       "caption": {
-        "fr": "La fleuriste : une image réussie, mais les lettres du nom se chevauchent au premier écran.",
-        "en": "The florist: a good picture, but the letters of the name overlap on the first screen."
+        "fr": "La fleuriste : image réussie, mais les lettres du nom se chevauchent au premier écran.",
+        "en": "The florist: good image, but the letters of the name overlap on the first screen."
       }
     }
   ],

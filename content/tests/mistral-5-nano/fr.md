@@ -1,28 +1,40 @@
-## À quoi il sert
+## Objectif
 
-C'est le modèle à essayer pour du code, de la logique ou de longs documents, si votre PC a 32 Go de RAM et une carte de 12 Go. Mistral le publie en version d'essai (« Preview »), sous le nom de NemoChonk Nano 95B-A7B.
+Faire tourner un MoE de 95B sur un GPU de 12 Go et 32 Go de RAM, et vérifier que la quantification à moins de 3 bits reste exploitable pour du code et du raisonnement.
 
-Son fichier pèse 31,7 Go, bien plus que notre carte. Il tourne quand même, pour deux raisons. Il n'utilise que 6,7 milliards de ses 95 milliards de paramètres à chaque mot. Et [Strata](test:strata), le programme qui le lance, garde dans la RAM ce qui ne tient pas sur la carte.
+## Stack
 
-## Ce qu'on a vu
+- **Modèle** : Mistral 5 Nano (NemoChonk Nano 95B-A7B Preview), 6,7B de paramètres actifs par token.
+- **Quantification** : GGUF GSQ-RCO d'ISTA, `IQ2_S` (31,7 Go) et `IQ2_XXS` (26,2 Go).
+- **Moteur** : [Strata](test:strata) v0.2.48, qui répartit les experts entre VRAM et RAM.
+- **Contexte** : 131 072 tokens, cache KV en `q4_0`.
 
-- **Exercices** : 50 réussis sur 50, puis 20 sur 20 sur les quatre plus difficiles. Voir [le même examen pour les autres modèles](test:examen-commun).
-- **Vitesse** : 79 tokens par seconde. La version plus compressée, IQ2_XXS, monte à 96,4.
-- **Longs documents** : après 70 000 tokens, il écrit encore à 76,6 tokens par seconde. Il a retrouvé l'information cachée à chaque essai.
-- **Outils** : 9 demandes réussies sur 10, et trois corrections de fichier sur trois en autonomie. La demande manquée contenait deux actions, et il n'a lancé que la première. Notre test s'arrête là : il aurait peut-être fait la seconde ensuite.
+## Protocole
 
-## Quelle version choisir
+- **Débit** : 20 réponses courtes, médiane. Température 1, raisonnement actif.
+- **Contexte** : needle-in-a-haystack à 70 000 tokens, 3 runs.
+- **Qualité** : le [benchmark commun](test:examen-commun), soit 50 exercices puis 20 difficiles, 10 appels d'outils et 3 corrections de fichier par un agent.
 
-Nos exercices ne séparent pas IQ2_S et IQ2_XXS : les deux ont tout réussi. Nous conseillons IQ2_S à cause des [mesures de l'institut ISTA](https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF), qui a compressé le modèle. Sur DeepSWE, un test de programmation long et difficile, il annonce 70,8 pour l'original, 68,1 pour IQ2_S et 57,5 pour IQ2_XXS.
+## Résultats
 
-## Les pièges
+- **Exercices** : 50 sur 50, puis 20 sur 20 sur les difficiles, avec les deux quantifications.
+- **Débit** : 79 tokens/s en `IQ2_S`, 96,4 en `IQ2_XXS`.
+- **Contexte long** : 76,6 tokens/s à 70 000 tokens en `IQ2_S`. Needle restitué à chaque run.
+- **Tool calling** : 9 sur 10. Dans le cas manqué, la demande contenait deux actions et il n'a émis que le premier appel. Notre test s'arrête au premier tour : il aurait pu émettre le second ensuite.
+- **Agent** : 3 corrections sur 3.
 
-- **Il remplit la RAM.** 28 Go étaient libres avant de le lancer. Au plus bas, il en restait 2,8. Fermez vos gros logiciels avant.
-- **L'option MTP change peu de chose ici** : 84,8 tokens par seconde au lieu de 79, et un premier démarrage de presque trois minutes. Le modèle propose plusieurs mots d'avance, puis les vérifie.
-- **Il refuse un réglage courant.** Si votre application envoie `repeat_penalty`, la demande échoue. Retirez ce réglage.
-- **Sa licence lui est propre.** L'usage est libre, sauf pour les entreprises de plus d'un milliard de dollars de revenus et pour celles qui vendent l'accès au modèle. Elles doivent s'entendre avec Mistral.
+## IQ2_S ou IQ2_XXS
 
-## Limites du test
+Notre benchmark sature et ne les départage pas. Nous conseillons `IQ2_S` d'après les [mesures d'ISTA](https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF) : sur DeepSWE, un benchmark de code agentique, 70,8 pour le modèle d'origine, 68,1 pour `IQ2_S` et 57,5 pour `IQ2_XXS`.
 
-- Une seule machine, un seul moteur, et des exercices courts. Un sans-faute veut surtout dire qu'ils étaient trop faciles pour lui.
-- Nous n'avons pas testé sa lecture d'images, ni jugé la qualité de ses textes en français.
+## Points d'attention
+
+- **RAM** : 28 Go étaient libres avant le chargement, 2,8 Go au plus bas. Fermez les applications lourdes.
+- **MTP** : le décodage spéculatif n'apporte que 7 % ici, 84,8 tokens/s contre 79, et le premier chargement prend presque trois minutes.
+- **`repeat_penalty`** : le serveur renvoie une erreur 400 si le client envoie ce paramètre. Retirez-le de la requête.
+- **Licence** : MIT modifiée. Un accord avec Mistral est requis au-delà d'un milliard de dollars de revenus annuels, ou pour vendre l'accès au modèle.
+
+## Limites
+
+- Une seule machine, un seul moteur, des exercices courts. Un score parfait indique surtout que le benchmark est trop facile pour lui.
+- Ni la vision, ni la qualité rédactionnelle en français n'ont été évaluées.

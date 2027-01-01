@@ -14,12 +14,12 @@
     "en": "Muse Glimmer 1.5 30B"
   },
   "use": {
-    "fr": "Création, pages web",
-    "en": "Creative work, web pages"
+    "fr": "Front-end, écriture créative",
+    "en": "Front-end, creative writing"
   },
   "summary": {
-    "fr": "La page web la plus soignée du premier coup. Il tient entier dans 12 Go, mais écrit près de quatre fois moins vite que Qwen4.",
-    "en": "The most polished web page on the first try. It fits entirely in 12 GB but writes almost four times slower than Qwen4."
+    "fr": "Le meilleur front-end en one-shot de nos tests. Un 30B dense qui tient entièrement dans 12 Go de VRAM, mais avec un débit près de quatre fois inférieur à celui de Qwen4.",
+    "en": "The best one-shot front-end in our tests. A dense 30B that fits entirely in 12 GB of VRAM, but with almost four times less throughput than Qwen4."
   },
   "model": {
     "publisher": {
@@ -38,14 +38,15 @@
   "glossary": [
     "sliding_window",
     "micro_lora",
-    "dynamic_quant"
+    "dynamic_quant",
+    "kv_cache"
   ],
   "measures": [
     {
       "id": "short",
       "label": {
-        "fr": "Réponse courte",
-        "en": "Short answer"
+        "fr": "Prompt court",
+        "en": "Short prompt"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
@@ -71,8 +72,8 @@
     {
       "id": "25k",
       "label": {
-        "fr": "Document de 25 000 tokens",
-        "en": "25,000-token document"
+        "fr": "Contexte de 25 000 tokens",
+        "en": "25,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
@@ -106,8 +107,8 @@
     {
       "id": "47k",
       "label": {
-        "fr": "Document de 47 000 tokens",
-        "en": "47,000-token document"
+        "fr": "Contexte de 47 000 tokens",
+        "en": "47,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
@@ -141,8 +142,8 @@
     {
       "id": "ex-gsq",
       "label": {
-        "fr": "GSQ-RCO IQ2_S, réponses courtes (médiane de 20)",
-        "en": "GSQ-RCO IQ2_S, short answers (median of 20)"
+        "fr": "GSQ-RCO IQ2_S, prompts courts (médiane de 20)",
+        "en": "GSQ-RCO IQ2_S, short prompts (median of 20)"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
@@ -164,8 +165,8 @@
     {
       "id": "ex-gsq-24k",
       "label": {
-        "fr": "GSQ-RCO IQ2_S, document de 24 000 tokens (médiane de 3)",
-        "en": "GSQ-RCO IQ2_S, 24,000-token document (median of 3)"
+        "fr": "GSQ-RCO IQ2_S, contexte de 24 000 tokens (médiane de 3)",
+        "en": "GSQ-RCO IQ2_S, 24,000-token context (median of 3)"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
@@ -199,8 +200,8 @@
     {
       "id": "ex-iq3",
       "label": {
-        "fr": "IQ3_XXS, réponses courtes (médiane de 20)",
-        "en": "IQ3_XXS, short answers (median of 20)"
+        "fr": "IQ3_XXS, prompts courts (médiane de 20)",
+        "en": "IQ3_XXS, short prompts (median of 20)"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",
@@ -222,8 +223,8 @@
     {
       "id": "ex-iq3-24k",
       "label": {
-        "fr": "IQ3_XXS, document de 24 000 tokens (médiane de 3)",
-        "en": "IQ3_XXS, 24,000-token document (median of 3)"
+        "fr": "IQ3_XXS, contexte de 24 000 tokens (médiane de 3)",
+        "en": "IQ3_XXS, 24,000-token context (median of 3)"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 65536 -fa on -ctk q4_0 -ctv q4_0 -b 1024 -ub 512",

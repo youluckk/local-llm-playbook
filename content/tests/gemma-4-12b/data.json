@@ -16,12 +16,12 @@
     "en": "Gemma 4 12B"
   },
   "use": {
-    "fr": "Discuter, écrire",
-    "en": "Chatting, writing"
+    "fr": "Chat, rédaction",
+    "en": "Chat, writing"
   },
   "summary": {
-    "fr": "Un bon modèle de discussion pour les cartes de 8 à 12 Go : il écrit bien en français et admet ce qu’il ne sait pas. Coupez sa réflexion pour les demandes simples.",
-    "en": "A good chat model for 8 to 12 GB cards: it writes well in French and admits what it does not know. Turn its thinking off for simple requests."
+    "fr": "Un bon modèle de chat dense pour 8 à 12 Go de VRAM : français solide et peu d’hallucinations dans nos essais. Désactivez le raisonnement pour les prompts simples.",
+    "en": "A good dense chat model for 8 to 12 GB of VRAM: solid French and few hallucinations in our runs. Turn reasoning off for simple prompts."
   },
   "model": {
     "publisher": {
@@ -39,14 +39,16 @@
   },
   "glossary": [
     "dynamic_quant",
-    "sliding_window"
+    "sliding_window",
+    "needle",
+    "kv_cache"
   ],
   "measures": [
     {
       "id": "short",
       "label": {
-        "fr": "Réponses courtes (moyenne de 4)",
-        "en": "Short answers (average of 4)"
+        "fr": "Prompts courts (moyenne de 4)",
+        "en": "Short prompts (mean of 4)"
       },
       "engine": "llama.cpp b13528",
       "config": "-np 1 -fa on --jinja -ngl 99 -c 16384 -ctk q8_0 -ctv q8_0 -b 1024 -ub 512",
@@ -71,8 +73,8 @@
     {
       "id": "ctx16384",
       "label": {
-        "fr": "Document de 14 000 tokens",
-        "en": "14,000-token document"
+        "fr": "Contexte de 14 000 tokens",
+        "en": "14,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-np 1 -fa on --jinja -ngl 99 -c 16384 -ctk q8_0 -ctv q8_0 -b 1024 -ub 512",
@@ -106,8 +108,8 @@
     {
       "id": "ctx65536",
       "label": {
-        "fr": "Document de 56 000 tokens",
-        "en": "56,000-token document"
+        "fr": "Contexte de 56 000 tokens",
+        "en": "56,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-np 1 -fa on --jinja -ngl 99 -c 16384 -ctk q8_0 -ctv q8_0 -b 1024 -ub 512",

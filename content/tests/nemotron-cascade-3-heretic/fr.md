@@ -1,20 +1,32 @@
-## À quoi il sert
+## Objectif
 
-C'est le modèle qu'on garde chargé pour coder et pour interroger de gros fichiers. Il pèse 17,6 Go, donc plus que la carte graphique. Il reste pourtant rapide, car il n'active qu'environ 3 milliards de paramètres sur 30 à chaque mot : les parties utiles restent sur la carte, le reste attend en RAM.
+Trouver un modèle de code à garder chargé en permanence, capable d'ingérer 100 000 tokens de contexte avec 12 Go de VRAM.
 
-## Ce qu'on a vu
+## Stack
 
-- La mémoire bouge à peine quand le texte s'allonge : 11,3 Go au chargement, 11,5 Go avec 100 000 tokens.
-- Une clé cachée au milieu de 100 000 tokens est retrouvée exactement.
-- Avec 32 Go de RAM, la machine doit garder une bonne partie du modèle en mémoire système. Ne comptez pas lancer d'autres applications lourdes à côté.
+- **Modèle** : MoE hybride Mamba-2, 30B de paramètres dont environ 3B actifs par token. GGUF `IQ4_NL_L` de 17,6 Go.
+- **Moteur** : llama.cpp b13528, backend CUDA.
+- **Offload** : `--fit on --moe-cache-fit -fitt 512`. Les experts les plus sollicités restent en VRAM, les autres en RAM.
+- **Décodage spéculatif** : `ngram-mod`, sans modèle de draft.
 
-## Les pièges
+## Protocole
 
-- Une marge de VRAM trop faible (`-fitt 384`) a provoqué un plantage vers 49 000 tokens. `-fitt 512` a tenu jusqu'à 100 000.
-- D'après nos notes de labo, `--spec-type ngram-cache` ralentit ce modèle d'environ un quart. `ngram-mod` l'accélère un peu sur du code.
-- `--reasoning-budget` coupe la réflexion et fait échouer les appels d'outils.
-- En création web d'un seul coup, il ignore une partie des consignes. Voir [le test des pages et du phare](test:one-shot-vs-agent).
+Un prompt court, puis un test needle-in-a-haystack à 32 000 et 100 000 tokens : une clé est insérée au milieu du contexte et le modèle doit la restituer. Un run par longueur.
 
-## Limites du test
+## Résultats
 
-Une seule machine, une mesure par longueur de texte. La version testée est « Heretic », modifiée pour ne plus refuser. Nous n'avons pas comparé ses réponses à celles du modèle NVIDIA d'origine.
+- **Débit** : 84,7 tokens/s sur un prompt court, 66,5 avec 100 000 tokens de contexte.
+- **Mémoire** : 11,3 Go de VRAM au chargement, 11,5 Go à 100 000 tokens. L'état Mamba grandit très peu avec le contexte, contrairement à un cache KV classique.
+- **Needle** : restitué exactement aux deux longueurs.
+
+## Points d'attention
+
+- **Marge de VRAM** : `-fitt 384` a provoqué un crash vers 49 000 tokens. `-fitt 512` a tenu jusqu'à 100 000.
+- **RAM** : une bonne partie des poids y reste. Avec 32 Go, évitez de lancer d'autres applications lourdes.
+- **Spéculatif** : d'après nos notes de labo, `ngram-cache` fait perdre environ un quart du débit. `ngram-mod` apporte un léger gain sur du code.
+- **Tool calling** : `--reasoning-budget` tronque le raisonnement et casse les appels d'outils.
+- **Front-end en one-shot** : il ignore une partie des contraintes du prompt. Voir [le benchmark one-shot et agent](test:one-shot-vs-agent).
+
+## Limites
+
+Une seule machine, un seul run par longueur. La version testée est « Heretic », modifiée pour supprimer les refus. Nous n'avons pas comparé ses sorties à celles du modèle NVIDIA d'origine.

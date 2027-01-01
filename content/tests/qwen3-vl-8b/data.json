@@ -15,12 +15,12 @@
     "en": "Qwen3-VL 8B"
   },
   "use": {
-    "fr": "Lire des images",
-    "en": "Reading images"
+    "fr": "Vision : captures, schémas, documents",
+    "en": "Vision: screenshots, diagrams, documents"
   },
   "summary": {
-    "fr": "Pour lire des captures d'écran et des schémas en local. Avec 24 000 tokens de contexte, il occupe déjà 10 Go.",
-    "en": "For reading screenshots and diagrams locally. With a 24,000-token context it already takes 10 GB."
+    "fr": "Un VLM local pour analyser des captures et des schémas. Attention à l’empreinte mémoire : 10 Go de VRAM avec 24 000 tokens de contexte.",
+    "en": "A local VLM to analyse screenshots and diagrams. Mind the memory footprint: 10 GB of VRAM with 24,000 tokens of context."
   },
   "model": {
     "publisher": {
@@ -36,13 +36,15 @@
     "license": "apache-2.0",
     "size_gib": 7.34
   },
-  "glossary": [],
+  "glossary": [
+    "kv_cache"
+  ],
   "measures": [
     {
       "id": "short",
       "label": {
-        "fr": "Réponse courte",
-        "en": "Short answer"
+        "fr": "Prompt court",
+        "en": "Short prompt"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 24576 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024",
@@ -68,8 +70,8 @@
     {
       "id": "17k",
       "label": {
-        "fr": "Document de 17 000 tokens",
-        "en": "17,000-token document"
+        "fr": "Contexte de 17 000 tokens",
+        "en": "17,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 24576 -fa on -ctk q8_0 -ctv q8_0 -b 2048 -ub 1024",

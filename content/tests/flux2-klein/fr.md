@@ -1,29 +1,35 @@
-## L'idée
+## Objectif
 
-FLUX.2 Klein 4B crée des images à partir d'une phrase. Il est gratuit, sous licence Apache 2.0, et se télécharge sans compte. Nous l'utilisions déjà dans [notre usine à sites](test:usine-a-sites). Cette fois, nous voulions savoir ce qu'il sait faire, et ce qu'il rate.
+Cartographier les points forts et les modes d'échec d'un modèle text-to-image local, avant de l'utiliser dans [un pipeline de génération de sites](test:usine-a-sites).
 
-## Comment ça marche
+## Stack
 
-- **Dix demandes, trois essais chacune**, en 1024 × 1024. Chaque demande vise une difficulté connue : du texte, des mains, un comptage, des objets à placer, du verre.
-- **Neuf images en plus**, en trois autres tailles, pour mesurer le temps.
-- **Le programme** est ComfyUI, avec les fichiers compressés en fp8 : 9,3 Go en tout.
-- **Le jugement** est fait à l'œil, image par image.
+- **Modèle** : FLUX.2 Klein 4B en fp8, sous licence Apache 2.0, téléchargeable sans compte.
+- **Encodeur de texte** : Qwen3 4B en fp8. Avec le VAE, 9,3 Go de fichiers en tout.
+- **Moteur** : ComfyUI v0.46.0.
+- **Sampling** : 4 steps, sampler `euler`, scheduler `simple`, CFG 1.
 
-## Ce qu'on a vu
+## Protocole
 
-- **Vitesse** : 2,7 secondes pour une image de 1024 × 1024. La toute première demande 11 secondes, le temps de charger le modèle.
-- **Réussi à chaque essai** : le renard, la théière en verre, la gravure, la rue sous la pluie, et les objets à placer.
-- **Raté à chaque essai** : le texte et le comptage.
-- **Entre les deux** : une photo de mains sur trois en montre une de trop. La galette de sarrasin est presque noire. Le cycle de l'eau est joli, mais faux.
+- **Dix prompts, trois seeds chacun**, en 1024 × 1024. Chaque prompt cible une difficulté connue : texte, mains, comptage, relations spatiales, transparence.
+- **Neuf images en plus**, en 512, 768 et 1536 pixels de côté, pour la latence.
+- **Évaluation** : visuelle, image par image.
 
-## Ce qu'on a appris
+## Résultats
 
-- **Ajouter les textes après coup**, avec un logiciel de dessin ou dans la page web.
-- **Faire plusieurs essais et choisir.** À moins de trois secondes l'image, c'est plus rapide que de chercher la phrase parfaite.
-- **Regarder les détails** avant de publier, surtout les mains et les enseignes.
+- **Latence** : 2,7 secondes par image en 1024 × 1024, 11 secondes pour la première, chargement du modèle compris.
+- **3 sur 3** : renard, théière en verre, linogravure, rue sous la pluie, relations spatiales.
+- **0 sur 3** : rendu de texte et comptage d'objets.
+- **Partiel** : une image de mains sur trois en contient une de trop. La galette de sarrasin est presque noire. Le schéma du cycle de l'eau est propre mais faux.
+
+## Ce qu'on retient
+
+- **Composer le texte en post-traitement**, en CSS ou dans un éditeur d'image.
+- **Générer plusieurs seeds et trier.** À moins de trois secondes l'image, c'est plus rapide que d'affiner le prompt.
+- **Contrôler les détails** avant publication, surtout les mains et les enseignes.
 
 ## Limites
 
-- Trois essais par demande, c'est peu : un raté sur trois ne donne pas un taux d'erreur.
-- Les demandes étaient en anglais. Nous n'avons pas essayé la retouche d'image.
-- La carte était presque pleine : 11,5 Go utilisés au plus haut sur 12. Nous n'avons pas essayé avec moins.
+- Trois seeds par prompt ne donnent pas un taux d'échec fiable.
+- Prompts en anglais uniquement. L'édition d'image n'a pas été testée.
+- Pic de VRAM à 11,5 Go sur 12. Aucun essai sur une carte plus petite.

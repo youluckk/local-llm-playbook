@@ -1,21 +1,32 @@
-## What it is good for
+## Goal
 
-Chatting, writing, summarising and correcting. It is larger than the graphics card, but uses only about 4 billion of its 26 billion parameters for each word. It therefore stays fast.
+Check whether a MoE larger than the VRAM can replace [Gemma 4 12B](test:gemma-4-12b) for chat, with better throughput and the same quality.
 
-## What we saw
+## Stack
 
-- It writes at 117 tokens per second, against 58 for Gemma 4 12B on the same PC.
-- In our trials in French, its answers are on a par with those [of the 12B](test:gemma-4-12b): good email, sums and agreement right three times out of three. Its summary also distorts one detail: it credits everyone present with an idea of Karim's.
-- Asked three times about a novel we made up, it never invents one.
-- It finds a key hidden in a 28,000-token document, the longest we tried.
+- **Model**: Gemma 4 26B-A4B, a MoE with about 4B parameters active per token. 13.4 GB `Q4_0` (QAT) GGUF.
+- **Engine**: llama.cpp b13528.
+- **Offload**: `--fit on --moe-cache-fit -fitt 512`, an expert cache in VRAM. Compared with `--fit on` alone.
+- **Context**: 16,384 tokens, KV cache in `q4_0`.
 
-## Pitfalls
+## Method
 
-- Its speed depends on the setting. With llama.cpp's expert cache it reaches 117 tokens per second, but keeps a full copy in RAM: 14 GB more. With simple automatic placement it needs far less and writes at 95 tokens per second.
-- The first answer to a document after loading is slower: 68 tokens per second, instead of about a hundred afterwards.
-- It thinks for a long time for nothing: 29 to 58 seconds for “five meals, four words each”, against half a second without thinking, with the same result.
-- Like the 12B, it used up its limit without answering on a small riddle and on a request for a monologue.
+Same as for the 12B: 4 short prompts for throughput, needle-in-a-haystack up to 28,000 tokens, prompts in French reviewed by hand, three runs at most.
 
-## Limits of this test
+## Results
 
-One machine, with 32 GB of RAM. At most three answers per question, read by us. The refusals table counts three questions: it did not answer the fourth. We did not test images.
+- **Throughput**: 117.5 tokens/s, against 58.4 for the 12B on the same machine.
+- **Quality**: on a par with the 12B on our French prompts. Decent email, maths and agreement rules right 3 times out of 3. Its summary also distorts one fact, crediting every participant with an idea of Karim's.
+- **Hallucinations**: none in three runs on the made-up novel.
+- **Needle**: returned at 28,000 tokens, the longest length tested.
+
+## Watch out for
+
+- **Throughput versus RAM**: the expert cache gives 117.5 tokens/s but keeps a full copy of the weights in RAM, 14 GB more. Without it, throughput drops to 95.8 tokens/s with far less RAM.
+- **Cold cache**: the first long request after loading is slower, at 68.5 tokens/s. Throughput then climbs back to around 100.
+- **Reasoning mode**: 29 to 58 seconds for “five meals, four words each”, against half a second without, with the same result.
+- **Reasoning loops**: like the 12B, it used up its token budget without answering on a riddle and on a monologue.
+
+## Limits
+
+One machine, with 32 GB of RAM, and three runs per prompt at most. The refusal table counts three questions: the fourth got no answer. We did not test images.

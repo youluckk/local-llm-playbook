@@ -14,12 +14,12 @@
     "en": "Qwen4 35B-A3B"
   },
   "use": {
-    "fr": "Vitesse, analyse",
-    "en": "Speed, analysis"
+    "fr": "Débit, analyse",
+    "en": "Throughput, analysis"
   },
   "summary": {
-    "fr": "Le plus rapide de nos tests, à condition d’utiliser Strata ou Betelgeuse. Avec llama.cpp seul, il tombe au niveau de Nemotron.",
-    "en": "The fastest in our tests, provided you use Strata or Betelgeuse. On llama.cpp alone it drops to Nemotron’s level."
+    "fr": "Le débit le plus élevé de nos tests, à condition d’utiliser un moteur avec décodage spéculatif comme Strata ou Betelgeuse. Avec llama.cpp seul, il revient au niveau de Nemotron.",
+    "en": "The highest throughput in our tests, provided you use an engine with speculative decoding such as Strata or Betelgeuse. With llama.cpp alone, it falls back to Nemotron’s level."
   },
   "model": {
     "publisher": {
@@ -39,14 +39,15 @@
     "moe",
     "engram_offload",
     "speculative_mtp",
-    "dynamic_quant"
+    "dynamic_quant",
+    "needle"
   ],
   "measures": [
     {
       "id": "short",
       "label": {
-        "fr": "Réponse courte",
-        "en": "Short answer"
+        "fr": "Prompt court",
+        "en": "Short prompt"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
@@ -72,8 +73,8 @@
     {
       "id": "30k",
       "label": {
-        "fr": "Document de 30 000 tokens",
-        "en": "30,000-token document"
+        "fr": "Contexte de 30 000 tokens",
+        "en": "30,000-token context"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
@@ -107,8 +108,8 @@
     {
       "id": "91k",
       "label": {
-        "fr": "Document de 91 000 tokens",
-        "en": "91,000-token document"
+        "fr": "Contexte de 91 000 tokens",
+        "en": "91,000-token context"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
@@ -146,8 +147,8 @@
     {
       "id": "llamacpp",
       "label": {
-        "fr": "Même modèle avec llama.cpp (moyenne de 3 réponses)",
-        "en": "Same model on llama.cpp (mean of 3 answers)"
+        "fr": "llama.cpp, prompts courts (moyenne de 3)",
+        "en": "llama.cpp, short prompts (mean of 3)"
       },
       "engine": "llama.cpp b13528",
       "config": "-c 16384",
@@ -171,8 +172,8 @@
     {
       "id": "strata",
       "label": {
-        "fr": "Avec Strata, réponses courtes (médiane de 20)",
-        "en": "With Strata, short answers (median of 20)"
+        "fr": "Avec Strata, prompts courts (médiane de 20)",
+        "en": "With Strata, short prompts (median of 20)"
       },
       "engine": "Strata v0.2.44 + DFlash2",
       "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",

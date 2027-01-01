@@ -1,32 +1,40 @@
-## L'idée
+## Objectif
 
-Un petit modèle qui ne sait faire qu'une chose peut-il battre un gros modèle qui sait tout faire ? Nous avons entraîné [Laya](test:laya-cpu), un modèle de décision très léger, sur deux tâches : repérer les titres putaclic, puis repérer les fausses informations.
+Vérifier si un petit modèle fine-tuné sur une seule tâche bat un modèle généraliste plus gros en zero-shot, et mesurer ce que vaut son score hors de sa distribution d'entraînement.
 
-Entraîner veut dire ici montrer au modèle des exemples déjà étiquetés, pour qu'il ajuste ses réglages internes. On parle aussi de « finetuning ». Chaque test porte sur 1 000 textes en anglais qu'il n'a jamais vus. Répondre au hasard donnerait 50 %.
+## Stack
 
-## Ce qu'on a vu
+- **Modèle** : [Laya](test:laya-cpu), un modèle de décision, avec laya 0.7.1 (PyTorch, CUDA).
+- **Entraînement** : l'outil officiel `laya.train`, 4 époques, micro-batchs de 8.
+- **Baselines** : [Nemotron 3.5 Decision 8B](test:nemotron-decision-8b) en zero-shot, et un classifieur TF-IDF entraîné sur les mêmes exemples.
 
-- **Titres putaclic** : 62,7 % de bonnes réponses avant, 93,7 % après 100 exemples, 98,7 % après 2 000.
-- **Le gros modèle est battu.** [Nemotron 8B](test:nemotron-decision-8b), sans entraînement, s'arrête à 84,7 % et met quatre fois plus de temps par titre.
-- **C'est à la portée d'un PC de joueur.** L'entraînement prend 11,9 secondes pour 100 exemples et 98,7 secondes pour 2 000, avec un peu plus de 8 Go de VRAM.
-- **Un outil bien plus simple s'en approche.** Un classifieur classique, qui compte les mots, atteint 94,5 % avec les mêmes 2 000 exemples. Avec 100 exemples, il reste à 55,2 %.
+## Protocole
 
-## Le piège
+Classification binaire sur deux tâches, le putaclic puis les fake news. Chaque jeu de test contient 1 000 textes en anglais, équilibrés et absents de l'entraînement : le hasard donne 50 %. Pour les fake news, le modèle est aussi évalué sur deux datasets d'autres sources.
 
-Sur les fausses informations, le score monte à 99,6 %. Il est trompeur : les textes du test viennent de la même source que les exemples.
+## Résultats
 
-Sur des déclarations vérifiées par des journalistes, le même modèle tombe à 54,1 %. Sur des tweets à propos du Covid, à 57,6 %. C'est presque le hasard, et il ne s'en rend pas compte : il se dit sûr à 98,6 % en moyenne sur les déclarations. Il a probablement appris le style d'un site, pas à reconnaître le vrai.
+- **Putaclic** : 62,7 % d'exactitude en zero-shot, 93,7 % après 100 exemples, 98,7 % après 2 000.
+- **Contre Nemotron 8B** : 84,7 % en zero-shot, avec une latence quatre fois plus élevée.
+- **Coût** : 11,9 secondes d'entraînement pour 100 exemples, 98,7 secondes pour 2 000, avec un peu plus de 8 Go de VRAM.
+- **Contre TF-IDF** : 94,5 % avec 2 000 exemples, donc assez proche. Avec 100 exemples, la baseline reste à 55,2 %.
 
-## Quand choisir un petit modèle entraîné
+## Échec hors distribution
 
-- La réponse fait partie d'une liste fixe : oui ou non, une catégorie, une note.
-- Elle se lit dans le texte, sans rien chercher ailleurs.
-- Vous avez des centaines d'exemples fiables, venant de plusieurs sources.
-- Vous l'appelez très souvent et la réponse doit être immédiate.
+Sur les fake news, le modèle atteint 99,6 % quand le test vient de la même source que l'entraînement. Il tombe à 54,1 % sur des déclarations vérifiées par des journalistes, et à 57,6 % sur des tweets à propos du Covid, presque au niveau du hasard.
 
-Sinon, un modèle généraliste est plus sûr. Dans tous les cas, testez sur une source que le modèle n'a jamais vue.
+Il est aussi très mal calibré : 98,6 % de confiance moyenne sur les déclarations. Il a probablement appris le style de la source, pas la véracité.
 
-## Limites du test
+## Quand fine-tuner un petit modèle
 
-- Textes en anglais seulement, un entraînement par taille.
-- Pour le putaclic, notre second jeu de test était mal étiqueté et nous l'avons écarté. Nous ne savons donc pas si ce score tient sur d'autres sites.
+- La sortie est un label dans une liste fermée.
+- L'information nécessaire se trouve dans le texte d'entrée.
+- Vous avez des centaines d'exemples fiables, issus de plusieurs sources.
+- Le volume d'appels est élevé et la latence compte.
+
+Sinon, un modèle généraliste est plus sûr. Dans tous les cas, évaluez sur une source absente de l'entraînement.
+
+## Limites
+
+- Datasets en anglais, un seul entraînement par taille.
+- Le second jeu de test sur le putaclic était mal étiqueté et a été écarté. La généralisation des 98,7 % à d'autres sites n'est donc pas mesurée.

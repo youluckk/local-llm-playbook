@@ -1,28 +1,40 @@
-## What it is for
+## Goal
 
-This is the model to try for code, logic or long documents, if your PC has 32 GB of RAM and a 12 GB card. Mistral publishes it as a preview, under the name NemoChonk Nano 95B-A7B.
+Run a 95B MoE on a 12 GB GPU with 32 GB of RAM, and check that quantization below 3 bits stays usable for code and reasoning.
 
-Its file is 31.7 GB, far more than our card can hold. It still runs, for two reasons. It only uses 6.7 billion of its 95 billion parameters for each word. And [Strata](test:strata), the program that runs it, keeps in RAM whatever does not fit on the card.
+## Stack
 
-## What we saw
+- **Model**: Mistral 5 Nano (NemoChonk Nano 95B-A7B Preview), 6.7B parameters active per token.
+- **Quantization**: ISTA's GSQ-RCO GGUFs, `IQ2_S` (31.7 GB) and `IQ2_XXS` (26.2 GB).
+- **Engine**: [Strata](test:strata) v0.2.48, which splits the experts between VRAM and RAM.
+- **Context**: 131,072 tokens, KV cache in `q4_0`.
 
-- **Exercises**: 50 passed out of 50, then 20 out of 20 on the four hardest. See [the same exam for the other models](test:examen-commun).
-- **Speed**: 79 tokens per second. The more compressed version, IQ2_XXS, goes up to 96.4.
-- **Long documents**: after 70,000 tokens, it still writes at 76.6 tokens per second. It found the hidden information on every try.
-- **Tools**: 9 requests out of 10, and three file fixes out of three done on its own. The missed request held two actions, and it only started the first. Our test stops there: it might have done the second one next.
+## Method
 
-## Which version to pick
+- **Throughput**: 20 short answers, median. Temperature 1, reasoning on.
+- **Context**: needle-in-a-haystack at 70,000 tokens, 3 runs.
+- **Quality**: the [shared benchmark](test:examen-commun), meaning 50 exercises then 20 hard ones, 10 tool calls and 3 file fixes by an agent.
 
-Our exercises do not separate IQ2_S from IQ2_XXS: both passed everything. We suggest IQ2_S because of the [measurements by ISTA](https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF), the institute that compressed the model. On DeepSWE, a long and difficult programming test, it reports 70.8 for the original, 68.1 for IQ2_S and 57.5 for IQ2_XXS.
+## Results
 
-## Pitfalls
+- **Exercises**: 50 out of 50, then 20 out of 20 on the hard ones, with both quantizations.
+- **Throughput**: 79 tokens/s in `IQ2_S`, 96.4 in `IQ2_XXS`.
+- **Long context**: 76.6 tokens/s at 70,000 tokens in `IQ2_S`. Needle returned on every run.
+- **Tool calling**: 9 out of 10. In the missed case, the request held two actions and it only issued the first call. Our test stops at the first turn: it could have issued the second one next.
+- **Agent**: 3 fixes out of 3.
 
-- **It fills the RAM.** 28 GB were free before starting it. At the lowest point, 2.8 GB were left. Close your heavy software first.
-- **The MTP option changes little here**: 84.8 tokens per second instead of 79, and a first start of almost three minutes. The model suggests several words ahead, then checks them.
-- **It rejects a common setting.** If your app sends `repeat_penalty`, the request fails. Remove that setting.
-- **It has its own licence.** Use is free, except for companies with more than one billion dollars in revenue and those selling access to the model. They need an agreement with Mistral.
+## IQ2_S or IQ2_XXS
 
-## Limits of this test
+Our benchmark saturates and does not separate them. We suggest `IQ2_S` based on [ISTA's measurements](https://huggingface.co/ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF): on DeepSWE, an agentic coding benchmark, 70.8 for the original model, 68.1 for `IQ2_S` and 57.5 for `IQ2_XXS`.
 
-- One machine, one engine, and short exercises. A perfect score mostly means they were too easy for it.
-- We did not test how it reads images, nor judge the quality of its writing in French.
+## Watch out for
+
+- **RAM**: 28 GB were free before loading, 2.8 GB at the lowest point. Close heavy applications.
+- **MTP**: speculative decoding only brings 7% here, 84.8 tokens/s against 79, and the first load takes almost three minutes.
+- **`repeat_penalty`**: the server returns a 400 error if the client sends this parameter. Remove it from the request.
+- **Licence**: modified MIT. An agreement with Mistral is required above one billion dollars in yearly revenue, or to sell access to the model.
+
+## Limits
+
+- One machine, one engine, short exercises. A perfect score mostly shows that the benchmark is too easy for it.
+- Neither vision nor writing quality in French was assessed.

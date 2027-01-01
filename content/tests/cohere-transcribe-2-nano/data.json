@@ -14,12 +14,12 @@
     "en": "Cohere Transcribe 2 Nano"
   },
   "use": {
-    "fr": "Dicter, transcrire",
-    "en": "Dictation, transcription"
+    "fr": "Reconnaissance vocale (ASR)",
+    "en": "Speech recognition (ASR)"
   },
   "summary": {
-    "fr": "Notre choix pour dicter en français : moins d'erreurs que Whisper Turbo dans nos deux tests, et quatre fois plus rapide sur le processeur. Son défaut : il invente des phrases si l'enregistrement est totalement muet.",
-    "en": "Our pick for dictation in French: fewer mistakes than Whisper Turbo in both our tests, and four times faster on the processor. Its flaw: it makes up sentences when the recording is completely silent."
+    "fr": "Notre choix pour la dictée en français : un WER plus bas que Whisper large-v3-turbo sur deux datasets, et quatre fois plus rapide sur CPU. Point faible : des hallucinations sur un silence total.",
+    "en": "Our pick for dictation in French: a lower WER than Whisper large-v3-turbo on two datasets, and four times faster on the CPU. Weak spot: hallucinations on complete silence."
   },
   "model": {
     "publisher": {
@@ -40,8 +40,8 @@
     {
       "id": "cohere-cuda",
       "label": {
-        "fr": "Cohere Nano, carte graphique",
-        "en": "Cohere Nano, graphics card"
+        "fr": "Cohere Nano, GPU",
+        "en": "Cohere Nano, GPU"
       },
       "engine": "transcribe.cpp v0.6.0 (CUDA)",
       "config": "Q8_0, language=fr",
@@ -67,8 +67,8 @@
     {
       "id": "cohere-cpu",
       "label": {
-        "fr": "Cohere Nano, processeur seul",
-        "en": "Cohere Nano, processor only"
+        "fr": "Cohere Nano, CPU seul",
+        "en": "Cohere Nano, CPU only"
       },
       "engine": "transcribe.cpp v0.6.0 (CPU, 12 threads)",
       "config": "Q8_0, language=fr",
@@ -90,8 +90,8 @@
     {
       "id": "whisper-cuda",
       "label": {
-        "fr": "Whisper Turbo, carte graphique",
-        "en": "Whisper Turbo, graphics card"
+        "fr": "Whisper Turbo, GPU",
+        "en": "Whisper Turbo, GPU"
       },
       "engine": "transcribe.cpp v0.6.0 (CUDA)",
       "config": "Q8_0, language=fr",
@@ -117,8 +117,8 @@
     {
       "id": "whisper-cpu",
       "label": {
-        "fr": "Whisper Turbo, processeur seul",
-        "en": "Whisper Turbo, processor only"
+        "fr": "Whisper Turbo, CPU seul",
+        "en": "Whisper Turbo, CPU only"
       },
       "engine": "transcribe.cpp v0.6.0 (CPU, 12 threads)",
       "config": "Q8_0, language=fr",
@@ -140,8 +140,8 @@
     {
       "id": "cohere-fleurs",
       "label": {
-        "fr": "Cohere Nano, 676 phrases lues",
-        "en": "Cohere Nano, 676 sentences read aloud"
+        "fr": "Cohere Nano, FLEURS (676 phrases)",
+        "en": "Cohere Nano, FLEURS (676 sentences)"
       },
       "engine": "transcribe.cpp v0.6.0 (CUDA)",
       "config": "Q8_0, language=fr",
@@ -159,8 +159,8 @@
     {
       "id": "whisper-fleurs",
       "label": {
-        "fr": "Whisper Turbo, 676 phrases lues",
-        "en": "Whisper Turbo, 676 sentences read aloud"
+        "fr": "Whisper Turbo, FLEURS (676 phrases)",
+        "en": "Whisper Turbo, FLEURS (676 sentences)"
       },
       "engine": "transcribe.cpp v0.6.0 (CUDA)",
       "config": "Q8_0, language=fr",
@@ -178,8 +178,8 @@
     {
       "id": "cohere-voxpopuli",
       "label": {
-        "fr": "Cohere Nano, 566 extraits de débats",
-        "en": "Cohere Nano, 566 clips of debates"
+        "fr": "Cohere Nano, VoxPopuli (566 extraits)",
+        "en": "Cohere Nano, VoxPopuli (566 clips)"
       },
       "engine": "transcribe.cpp v0.6.0 (CUDA)",
       "config": "Q8_0, language=fr",
@@ -197,8 +197,8 @@
     {
       "id": "whisper-voxpopuli",
       "label": {
-        "fr": "Whisper Turbo, 566 extraits de débats",
-        "en": "Whisper Turbo, 566 clips of debates"
+        "fr": "Whisper Turbo, VoxPopuli (566 extraits)",
+        "en": "Whisper Turbo, VoxPopuli (566 clips)"
       },
       "engine": "transcribe.cpp v0.6.0 (CUDA)",
       "config": "Q8_0, language=fr",

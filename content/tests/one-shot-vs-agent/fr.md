@@ -1,19 +1,29 @@
-## Ce qu'on a demandé
+## Objectif
 
-Deux fichiers HTML autonomes, sans aucune ressource externe : le site d'un atelier de torréfaction et de céramique, puis un phare en 3D à faire tourner à la souris. Chaque modèle a eu un essai. Nemotron a aussi travaillé avec des outils, pour écrire, vérifier et corriger son fichier en 8 étapes au plus.
+Comparer la génération de front-end en one-shot par trois modèles locaux, puis mesurer ce qu'apporte une boucle agent avec outils.
 
-## Ce qu'on a vu
+## Stack
 
-- **Pages web.** Les quatre s'affichent. Celle de Muse Glimmer est la plus aboutie. Celle de Nemotron va chercher 5 fichiers sur internet malgré l'interdiction.
-- **Phares.** Aucun des quatre ne s'affiche correctement, même en tournant la caméra et en zoomant.
-- **Agent.** Les outils ont aidé Nemotron à livrer une page autonome. Pour le phare, il s'est arrêté à la 8e étape avec une erreur de syntaxe. Le fichier a été corrigé ensuite, hors du test, et l'image reste coincée dans un coin.
+- **Modèles** : Muse Glimmer et Nemotron sur llama.cpp b13528, Qwen4 sur Betelgeuse v0.10.0 avec DFlash2.
+- **Agent** : Nemotron avec des outils MCP pour écrire, valider et corriger son fichier, en 8 étapes au plus.
+- **Validation** : un script qui exécute le code dans un navigateur simulé, puis une capture dans un vrai navigateur.
 
-## Pourquoi nous nous étions trompés
+## Protocole
 
-Notre validateur exécutait le code dans un faux navigateur et comptait les tracés. Beaucoup de tracés et zéro erreur donnaient « réussi ». Il ne regardait jamais l'image. Deux phares invisibles sont donc passés.
+Deux fichiers HTML autonomes à produire, sans ressource externe : le site d'un atelier de torréfaction et de céramique, puis une scène 3D avec un phare que l'on fait tourner à la souris. Un run par modèle et par prompt.
 
-Depuis, un résultat visuel n'est validé qu'après une capture dans un vrai navigateur.
+## Résultats
 
-## Limites du test
+- **Pages web** : les quatre s'affichent. Celle de Muse Glimmer est la plus aboutie. Celle de Nemotron en one-shot charge 5 fichiers externes malgré la contrainte.
+- **Scènes 3D** : aucune des quatre n'affiche correctement le phare, même en déplaçant la caméra.
+- **Agent** : la boucle corrige les dépendances externes de la page. Sur la scène 3D, elle s'arrête à la 8e étape avec une erreur de syntaxe. Le fichier a été corrigé ensuite, hors benchmark, et le rendu reste bloqué dans un coin du canvas.
 
-Un seul essai par modèle et par consigne. Un autre tirage pourrait donner mieux. Nous n'avons pas cherché la cause de chaque écran vide.
+## Faux positif du validateur
+
+Le navigateur simulé comptait les draw calls. Beaucoup d'appels et zéro exception donnaient « réussi », sans jamais examiner les pixels. Deux scènes vides sont donc passées au vert.
+
+Depuis, un rendu n'est validé qu'après une capture dans un vrai navigateur.
+
+## Limites
+
+Un seul run par modèle et par prompt : un autre seed pourrait donner mieux. Nous n'avons pas débogué chaque scène vide.

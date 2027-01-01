@@ -12,8 +12,8 @@ const tests = await allTests();
 // Cinq idées dessinées, puis le reste rangé par question.
 const drawn = ['token', 'vram', 'context', 'dynamic_quant', 'moe'];
 const groups: [string, string[]][] = [
-  [L('Lire de longs textes sans saturer', 'Reading long texts without running out'), ['hybrid_mamba', 'sliding_window', 'engram_offload']],
-  [L('Répondre plus vite', 'Answering faster'), ['speculative_ngram', 'speculative_mtp']],
+  [L('Mémoire et contexte long', 'Memory and long context'), ['offload', 'kv_cache', 'needle', 'hybrid_mamba', 'sliding_window', 'engram_offload']],
+  [L('Débit', 'Throughput'), ['prefill', 'speculative_ngram', 'speculative_mtp']],
   [L('Modifier un modèle', 'Changing a model'), ['micro_lora', 'abliterated']],
 ];
 const words = fr ? ['Une', ' IA', ' tourne', ' sur', ' votre', ' ordin', 'ateur', '.'] : ['An', ' AI', ' runs', ' on', ' your', ' com', 'puter', '.'];
@@ -22,8 +22,8 @@ const lit = [3, 17, 22];
 <Base lang={lang} page="learn" title={t.learn} description={t.learnPage} alternate={href(fr ? 'en' : 'fr', 'learn')}>
   <div class="head">
     <div class="wrap">
-      <h1>{L('Cinq idées pour tout comprendre', 'Five ideas to understand it all')}</h1>
-      <p class="lede">{L('Lisez-les dans l’ordre : chacune s’appuie sur la précédente. Comptez cinq minutes.', 'Read them in order: each one builds on the last. Allow five minutes.')}</p>
+      <h1>{L('Les cinq notions de base', 'The five core concepts')}</h1>
+      <p class="lede">{L('De quoi lire toutes les fiches du site. Chaque notion s’appuie sur la précédente.', 'Enough to read every sheet on this site. Each concept builds on the last.')}</p>
       <ol class="jump">{drawn.map((id) => <li><a href={`#${id}`}>{by(id).name[lang]}</a></li>)}</ol>
     </div>
   </div>
@@ -41,10 +41,10 @@ const lit = [3, 17, 22];
           </div>
           <div class="pic" aria-hidden="true">
             {id === 'token' && <><p class="chips">{words.map((w, k) => <span class={k % 2 ? 'b' : 'a'}>{w}</span>)}</p><p class="cap">{L(`${words.length} tokens : le modèle les écrit un par un.`, `${words.length} tokens: the model writes them one by one.`)}</p></>}
-            {id === 'vram' && <><div class="pipes"><div><b>{L('Carte graphique', 'Graphics card')}</b><span class="tank">{Array.from({ length: 12 }, (_, k) => <i class={k < 9 ? 'on' : ''}></i>)}</span><span class="flow quick"><i></i><i></i><i></i><i></i><i></i></span></div><div><b>RAM</b><span class="tank">{Array.from({ length: 12 }, (_, k) => <i class={k < 4 ? 'off' : ''}></i>)}</span><span class="flow"><i></i></span></div></div><p class="cap">{L('La carte livre ses données bien plus vite que la RAM.', 'The card delivers its data much faster than RAM.')}</p></>}
+            {id === 'vram' && <><div class="pipes"><div><b>{L('Carte graphique', 'Graphics card')}</b><span class="tank">{Array.from({ length: 12 }, (_, k) => <i class={k < 9 ? 'on' : ''}></i>)}</span><span class="flow quick"><i></i><i></i><i></i><i></i><i></i></span></div><div><b>RAM</b><span class="tank">{Array.from({ length: 12 }, (_, k) => <i class={k < 4 ? 'off' : ''}></i>)}</span><span class="flow"><i></i></span></div></div><p class="cap">{L('La bande passante de la VRAM est bien supérieure à celle de la RAM.', 'The card delivers its data much faster than RAM.')}</p></>}
             {id === 'context' && <><div class="page">{Array.from({ length: 11 }, (_, k) => <i class={k > 4 ? 'in' : ''} style={`width:${[92, 78, 96, 60, 88, 95, 70, 90, 82, 97, 45][k]}%`}></i>)}<b></b></div><p class="cap">{L('Le modèle ne voit que ce qui tient dans sa fenêtre. Le début finit par en sortir.', 'The model only sees what fits in its window. The start eventually drops out.')}</p></>}
-            {id === 'dynamic_quant' && <><div class="shrink">{[[16, L('d’origine', 'original')], [8, 'Q8'], [4, 'Q4'], [3, 'IQ3']].map(([bits, name]) => <div><i style={`--k:${bits}`}></i><b>{name}</b><span>{bits} bits</span></div>)}</div><p class="cap">{L('Le même modèle, de plus en plus arrondi. En dessous de 4 bits, la qualité baisse plus vite.', 'The same model, rounded more and more. Below 4 bits, quality drops faster.')}</p></>}
-            {id === 'moe' && <><div class="experts">{Array.from({ length: 32 }, (_, k) => <i class={lit.includes(k) ? 'on' : ''}></i>)}</div><p class="cap">{L('Pour chaque mot, seuls quelques experts travaillent. Les autres peuvent attendre en RAM.', 'For each word, only a few experts work. The others can wait in RAM.')}</p></>}
+            {id === 'dynamic_quant' && <><div class="shrink">{[[16, L('d’origine', 'original')], [8, 'Q8'], [4, 'Q4'], [3, 'IQ3']].map(([bits, name]) => <div><i style={`--k:${bits}`}></i><b>{name}</b><span>{bits} bits</span></div>)}</div><p class="cap">{L('Les mêmes poids, avec de moins en moins de bits. En dessous de 4 bits, la qualité baisse plus vite.', 'The same model, rounded more and more. Below 4 bits, quality drops faster.')}</p></>}
+            {id === 'moe' && <><div class="experts">{Array.from({ length: 32 }, (_, k) => <i class={lit.includes(k) ? 'on' : ''}></i>)}</div><p class="cap">{L('Pour chaque token, seuls quelques experts sont activés. Les autres peuvent rester en RAM.', 'For each token, only a few experts are activated. The others can stay in RAM.')}</p></>}
           </div>
         </section>
       );

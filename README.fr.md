@@ -15,18 +15,18 @@ Pas besoin de s'y connaître : chaque terme est expliqué, avec des dessins.
 Nos conseils s'appuient sur des tests faits sur un vrai PC (RTX 4070 SUPER, 12 Go de VRAM), échecs compris.
 
 <!-- tests:début (généré par scripts/check_content.py --write) -->
-| Modèle | Taille | Vitesse | Moteur | Plus long texte relu | Avis |
+| Modèle | Taille | Débit | Moteur | Contexte validé | Verdict |
 |---|---:|---:|---|---:|---|
-| Nemotron Cascade-3 30B Heretic | 17,6 Go | 84,7 tokens/s | llama.cpp b13528 | 100 002 tokens | On le garde |
-| Qwen4 35B-A3B | 26,8 Go | 146,8 tokens/s | Betelgeuse v0.10.0 + DFlash2 | 30 486 tokens | On le garde |
-| Muse Glimmer 1.5 30B | 10,4 Go | 38,8 tokens/s | llama.cpp b13528 | 46 830 tokens | Pour un usage précis |
-| Qwen3-VL 8B | 7,3 Go | 68,5 tokens/s | llama.cpp b13528 | 16 724 tokens | Pour un usage précis |
-| Laya | 0,4 Go | 48 ms par tri | llama.cpp b13528 (CPU, 8 threads) | sans objet | Pour un usage précis |
-| Gemma 4 12B | 6,5 Go | 58,4 tokens/s | llama.cpp b13528 | 56 210 tokens | On le garde |
-| Gemma 4 26B | 13,4 Go | 117,5 tokens/s | llama.cpp b13528 | 28 094 tokens | On le garde |
-| Cohere Transcribe 2 Nano | 0,5 Go | 3 min audio : 0,5 s | transcribe.cpp v0.6.0 (CUDA) | sans objet | On le garde |
-| Nemotron 3.5 Decision 8B | 5,4 Go | 121 ms par tri | llama.cpp b13528 | sans objet | On le garde |
-| Mistral 5 Nano | 31,7 Go | 79,0 tokens/s | Strata v0.2.48 | 70 462 tokens | On le garde |
+| Nemotron Cascade-3 30B Heretic | 17,6 Go | 84,7 tokens/s | llama.cpp b13528 | 100 002 tokens | Adopté |
+| Qwen4 35B-A3B | 26,8 Go | 146,8 tokens/s | Betelgeuse v0.10.0 + DFlash2 | 30 486 tokens | Adopté |
+| Muse Glimmer 1.5 30B | 10,4 Go | 38,8 tokens/s | llama.cpp b13528 | 46 830 tokens | Usage ciblé |
+| Qwen3-VL 8B | 7,3 Go | 68,5 tokens/s | llama.cpp b13528 | 16 724 tokens | Usage ciblé |
+| Laya | 0,4 Go | 48 ms par décision | llama.cpp b13528 (CPU, 8 threads) | sans objet | Usage ciblé |
+| Gemma 4 12B | 6,5 Go | 58,4 tokens/s | llama.cpp b13528 | 56 210 tokens | Adopté |
+| Gemma 4 26B | 13,4 Go | 117,5 tokens/s | llama.cpp b13528 | 28 094 tokens | Adopté |
+| Cohere Transcribe 2 Nano | 0,5 Go | 3 min audio : 0,5 s | transcribe.cpp v0.6.0 (CUDA) | sans objet | Adopté |
+| Nemotron 3.5 Decision 8B | 5,4 Go | 121 ms par décision | llama.cpp b13528 | sans objet | Adopté |
+| Mistral 5 Nano | 31,7 Go | 79,0 tokens/s | Strata v0.2.48 | 70 462 tokens | Adopté |
 <!-- tests:fin -->
 
 La vitesse dépend du moteur autant que du modèle : les lignes ne se comparent pas directement si le moteur change. Chaque chiffre vient d'un fichier publié dans [`content/raw`](content/raw), et un script vérifie qu'il correspond. Une seule machine, souvent une seule mesure : vos résultats seront différents.

@@ -1,20 +1,32 @@
-## What it is good for
+## Goal
 
-It suits work where speed matters: long analyses, drafts, code. Its files take 26.8 GB, but only 3 of its 35 billion parameters work on each word, and its large vocabulary tables stay in RAM.
+Measure the top throughput of Qwen4 on a 12 GB GPU, and how much of the gain comes from the inference engine.
 
-## What we saw
+## Stack
 
-- The engine changes everything. Betelgeuse, paired with a small model that guesses the next words (DFlash2), reaches 147 tokens per second. On llama.cpp the same file gives 89.
-- Since then, [Strata](test:strata) has done better: 206.1 tokens per second over twenty answers, against 96.5 for Betelgeuse in that second test.
-- The gap narrows on long texts: 84 tokens per second at 30,000 tokens, 79 at 91,000.
-- At 91,000 tokens it found the hidden key while reasoning, then left it out of its answer. We do not count that test as passed.
+- **Model**: 35B MoE, 3B parameters active per token. Unsloth's `UD-IQ3_XXS` GGUF, 26.8 GB. Its Engram embedding tables stay in RAM.
+- **Engines**: Betelgeuse v0.10.0, llama.cpp b13528 and [Strata](test:strata) v0.2.44.
+- **Speculative decoding**: DFlash2, a small draft model, with Betelgeuse and Strata.
+- **Context**: 131,072 tokens, KV cache quantized to `q4_0`. With llama.cpp: 16,384.
 
-## Pitfalls
+## Method
 
-- The uncensored LoRA halves the speed, although the original model refused none of our 4 requests. It brought nothing here.
-- It is wordy: its web page was cut off at 12,000 tokens.
-- The lab in this repo can only run llama.cpp. Strata and Betelgeuse have to be installed separately.
+Short prompts for throughput, then needle-in-a-haystack at 30,000 and 91,000 tokens with Betelgeuse. The same four sensitive requests are used to count refusals, with and without the uncensored LoRA.
 
-## Limits of this test
+## Results
 
-One machine. The 147 figure comes from one short answer. On other requests, with Betelgeuse, we measured between 98 and 152. A newer version of the engine has been released since.
+- **The engine makes the difference**: 146.8 tokens/s with Betelgeuse and DFlash2, 89.2 with llama.cpp on the same GGUF.
+- **Strata goes further**: 206.1 tokens/s, median of 20 answers, against 96.5 for Betelgeuse in that second benchmark.
+- **Long context**: with Betelgeuse, throughput drops to 84.4 tokens/s at 30,000 tokens, then 79.1 at 91,000.
+- **Needle**: returned at 30,000 tokens. At 91,000, it shows up in the reasoning but not in the final answer, so we count it as a failure.
+- **Code**: on our [shared benchmark](test:examen-commun), it is the fastest but only passes 12 hard exercises out of 20.
+
+## Watch out for
+
+- **Uncensored LoRA**: it halves the throughput, while the base model refused none of the 4 requests.
+- **Verbosity**: its web page was truncated at 12,000 tokens. Set a generous `max_tokens`.
+- **Setup**: this repo's lab only drives llama.cpp. Strata and Betelgeuse are installed separately.
+
+## Limits
+
+One machine. The 146.8 tokens/s come from a single short answer: on other prompts, Betelgeuse ranges between 98 and 152. A newer version of that engine has come out since.

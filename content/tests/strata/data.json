@@ -16,24 +16,26 @@
     "en": "Strata"
   },
   "use": {
-    "fr": "Faire tourner un gros modèle plus vite",
-    "en": "Running a large model faster"
+    "fr": "Moteur d’inférence pour MoE",
+    "en": "Inference engine for MoE models"
   },
   "summary": {
-    "fr": "Un moteur qui fait écrire Qwen4 deux fois plus vite que llama.cpp sur notre carte, avec les mêmes fichiers et des réponses de même niveau. En échange, il lui faut plus de RAM.",
-    "en": "An engine that makes Qwen4 write twice as fast as llama.cpp on our card, with the same files and answers of the same standard. In return, it needs more RAM."
+    "fr": "Un moteur d’inférence qui double le débit de Qwen4 par rapport à llama.cpp, avec le même GGUF et une qualité équivalente. En contrepartie, il consomme plus de RAM.",
+    "en": "An inference engine that doubles Qwen4’s throughput compared with llama.cpp, with the same GGUF and equivalent quality. In return, it uses more RAM."
   },
   "model": null,
   "glossary": [
     "moe",
-    "speculative_mtp"
+    "speculative_mtp",
+    "offload",
+    "needle"
   ],
   "measures": [
     {
       "id": "short",
       "label": {
-        "fr": "Strata, réponses courtes (médiane de 20)",
-        "en": "Strata, short answers (median of 20)"
+        "fr": "Strata, prompts courts (médiane de 20)",
+        "en": "Strata, short prompts (median of 20)"
       },
       "engine": "Strata v0.2.44 + DFlash2",
       "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
@@ -55,8 +57,8 @@
     {
       "id": "v48",
       "label": {
-        "fr": "Strata 0.2.48, réponses courtes (médiane de 20)",
-        "en": "Strata 0.2.48, short answers (median of 20)"
+        "fr": "Strata 0.2.48, prompts courts (médiane de 20)",
+        "en": "Strata 0.2.48, short prompts (median of 20)"
       },
       "engine": "Strata v0.2.48 + DFlash2",
       "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --drafting dflash2",
@@ -78,8 +80,8 @@
     {
       "id": "mtp",
       "label": {
-        "fr": "llama.cpp avec MTP, réponses courtes (médiane de 20)",
-        "en": "llama.cpp with MTP, short answers (median of 20)"
+        "fr": "llama.cpp avec MTP, prompts courts (médiane de 20)",
+        "en": "llama.cpp with MTP, short prompts (median of 20)"
       },
       "engine": "llama.cpp b13528 + MTP",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512 --spec-type draft-mtp --spec-draft-n-max 2",
@@ -101,8 +103,8 @@
     {
       "id": "bel",
       "label": {
-        "fr": "Betelgeuse, réponses courtes (médiane de 20)",
-        "en": "Betelgeuse, short answers (median of 20)"
+        "fr": "Betelgeuse, prompts courts (médiane de 20)",
+        "en": "Betelgeuse, short prompts (median of 20)"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2 --spec-draft-n-max 7",
@@ -124,8 +126,8 @@
     {
       "id": "cpp",
       "label": {
-        "fr": "llama.cpp seul, réponses courtes (médiane de 20)",
-        "en": "llama.cpp alone, short answers (median of 20)"
+        "fr": "llama.cpp seul, prompts courts (médiane de 20)",
+        "en": "llama.cpp alone, short prompts (median of 20)"
       },
       "engine": "llama.cpp b13528",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512",
@@ -147,8 +149,8 @@
     {
       "id": "short90k",
       "label": {
-        "fr": "Strata, document de 90 000 tokens (médiane de 3)",
-        "en": "Strata, 90,000-token document (median of 3)"
+        "fr": "Strata, contexte de 90 000 tokens (médiane de 3)",
+        "en": "Strata, 90,000-token context (median of 3)"
       },
       "engine": "Strata v0.2.44 + DFlash2",
       "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
@@ -178,8 +180,8 @@
     {
       "id": "v4890k",
       "label": {
-        "fr": "Strata 0.2.48, document de 90 000 tokens (médiane de 3)",
-        "en": "Strata 0.2.48, 90,000-token document (median of 3)"
+        "fr": "Strata 0.2.48, contexte de 90 000 tokens (médiane de 3)",
+        "en": "Strata 0.2.48, 90,000-token context (median of 3)"
       },
       "engine": "Strata v0.2.48 + DFlash2",
       "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --drafting dflash2",
@@ -209,8 +211,8 @@
     {
       "id": "mtp90k",
       "label": {
-        "fr": "llama.cpp avec MTP, document de 90 000 tokens (médiane de 3)",
-        "en": "llama.cpp with MTP, 90,000-token document (median of 3)"
+        "fr": "llama.cpp avec MTP, contexte de 90 000 tokens (médiane de 3)",
+        "en": "llama.cpp with MTP, 90,000-token context (median of 3)"
       },
       "engine": "llama.cpp b13528 + MTP",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512 --spec-type draft-mtp --spec-draft-n-max 2",
@@ -240,8 +242,8 @@
     {
       "id": "bel90k",
       "label": {
-        "fr": "Betelgeuse, document de 90 000 tokens (médiane de 3)",
-        "en": "Betelgeuse, 90,000-token document (median of 3)"
+        "fr": "Betelgeuse, contexte de 90 000 tokens (médiane de 3)",
+        "en": "Betelgeuse, 90,000-token context (median of 3)"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2 --spec-draft-n-max 7",
@@ -271,8 +273,8 @@
     {
       "id": "cpp90k",
       "label": {
-        "fr": "llama.cpp seul, document de 90 000 tokens (médiane de 3)",
-        "en": "llama.cpp alone, 90,000-token document (median of 3)"
+        "fr": "llama.cpp seul, contexte de 90 000 tokens (médiane de 3)",
+        "en": "llama.cpp alone, 90,000-token context (median of 3)"
       },
       "engine": "llama.cpp b13528",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512",

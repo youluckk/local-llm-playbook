@@ -14,12 +14,12 @@
     "en": "Gemma 4 26B"
   },
   "use": {
-    "fr": "Discuter, écrire",
-    "en": "Chatting, writing"
+    "fr": "Chat, rédaction",
+    "en": "Chat, writing"
   },
   "summary": {
-    "fr": "Notre conseil pour discuter avec une carte de 12 Go : deux fois plus rapide que le 12B, pour des réponses du même niveau dans nos essais. Il lui faut assez de RAM.",
-    "en": "Our pick for chatting on a 12 GB card: twice as fast as the 12B, with answers of the same level in our trials. It needs enough RAM."
+    "fr": "Notre recommandation pour le chat avec 12 Go de VRAM : un MoE deux fois plus rapide que le 12B, à qualité équivalente dans nos essais. L’offload des experts demande de la RAM.",
+    "en": "Our recommendation for chat with 12 GB of VRAM: a MoE twice as fast as the 12B, with equivalent quality in our runs. Expert offloading needs RAM."
   },
   "model": {
     "publisher": {
@@ -38,14 +38,15 @@
   "glossary": [
     "moe",
     "dynamic_quant",
-    "sliding_window"
+    "sliding_window",
+    "offload"
   ],
   "measures": [
     {
       "id": "short",
       "label": {
-        "fr": "Réponses courtes (moyenne de 4)",
-        "en": "Short answers (average of 4)"
+        "fr": "Prompts courts (moyenne de 4)",
+        "en": "Short prompts (mean of 4)"
       },
       "engine": "llama.cpp b13528",
       "config": "-np 1 -fa on --jinja -ngl 99 --fit on --moe-cache-fit -fitt 512 -c 16384 -ctk q4_0 -ctv q4_0 -t 12 -b 1024 -ub 512",
@@ -70,8 +71,8 @@
     {
       "id": "auto",
       "label": {
-        "fr": "Réponse courte, placement automatique simple",
-        "en": "Short answer, simple automatic placement"
+        "fr": "Prompt court, --fit on seul",
+        "en": "Short prompt, --fit on alone"
       },
       "engine": "llama.cpp b13528",
       "config": "--fit on -fitt 512 -c 8192 -ctk q4_0 -ctv q4_0 -t 12",
@@ -94,8 +95,8 @@
     {
       "id": "ctx4096",
       "label": {
-        "fr": "Document de 3 000 tokens",
-        "en": "3,000-token document"
+        "fr": "Contexte de 3 000 tokens",
+        "en": "3,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-np 1 -fa on --jinja -ngl 99 --fit on --moe-cache-fit -fitt 512 -c 16384 -ctk q4_0 -ctv q4_0 -t 12 -b 1024 -ub 512",
@@ -129,8 +130,8 @@
     {
       "id": "ctx16384",
       "label": {
-        "fr": "Document de 14 000 tokens",
-        "en": "14,000-token document"
+        "fr": "Contexte de 14 000 tokens",
+        "en": "14,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-np 1 -fa on --jinja -ngl 99 --fit on --moe-cache-fit -fitt 512 -c 16384 -ctk q4_0 -ctv q4_0 -t 12 -b 1024 -ub 512",
@@ -164,8 +165,8 @@
     {
       "id": "ctx32768",
       "label": {
-        "fr": "Document de 28 000 tokens",
-        "en": "28,000-token document"
+        "fr": "Contexte de 28 000 tokens",
+        "en": "28,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-np 1 -fa on --jinja -ngl 99 --fit on --moe-cache-fit -fitt 512 -c 16384 -ctk q4_0 -ctv q4_0 -t 12 -b 1024 -ub 512",

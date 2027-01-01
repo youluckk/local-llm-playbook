@@ -1,20 +1,32 @@
-## What it is good for
+## Goal
 
-This is the model we keep loaded for coding and for querying large files. At 17.6 GB it is bigger than the graphics card. It stays fast anyway because it only activates about 3 of its 30 billion parameters per word: the useful parts stay on the card, the rest waits in RAM.
+Find a coding model to keep loaded at all times, able to take in 100,000 tokens of context with 12 GB of VRAM.
 
-## What we saw
+## Stack
 
-- Memory barely moves as the text grows: 11.3 GB after loading, 11.5 GB with 100,000 tokens.
-- A key hidden in the middle of 100,000 tokens is found exactly.
-- With 32 GB of RAM, the machine has to hold much of the model in system memory. Do not plan on running other heavy applications alongside it.
+- **Model**: Mamba-2 hybrid MoE, 30B parameters with about 3B active per token. 17.6 GB `IQ4_NL_L` GGUF.
+- **Engine**: llama.cpp b13528, CUDA backend.
+- **Offload**: `--fit on --moe-cache-fit -fitt 512`. The busiest experts stay in VRAM, the others in RAM.
+- **Speculative decoding**: `ngram-mod`, no draft model.
 
-## Pitfalls
+## Method
 
-- Too small a VRAM margin (`-fitt 384`) caused a crash around 49,000 tokens. `-fitt 512` held up to 100,000.
-- According to our lab notes, `--spec-type ngram-cache` slows this model down by about a quarter. `ngram-mod` speeds it up slightly on code.
-- `--reasoning-budget` cuts the reasoning short and breaks tool calls.
-- When building a web page in one go, it ignores part of the brief. See [the page and lighthouse test](test:one-shot-vs-agent).
+One short prompt, then a needle-in-a-haystack test at 32,000 and 100,000 tokens: a key is inserted in the middle of the context and the model has to return it. One run per length.
 
-## Limits of this test
+## Results
 
-One machine, one measurement per text length. The version we tested is “Heretic”, modified so that it no longer refuses. We did not compare its answers with NVIDIA's original model.
+- **Throughput**: 84.7 tokens/s on a short prompt, 66.5 with 100,000 tokens of context.
+- **Memory**: 11.3 GB of VRAM after loading, 11.5 GB at 100,000 tokens. The Mamba state barely grows with context, unlike a regular KV cache.
+- **Needle**: returned exactly at both lengths.
+
+## Watch out for
+
+- **VRAM margin**: `-fitt 384` crashed at around 49,000 tokens. `-fitt 512` held up to 100,000.
+- **RAM**: a good share of the weights stays there. With 32 GB, avoid running other heavy applications.
+- **Speculative decoding**: according to our lab notes, `ngram-cache` costs about a quarter of the throughput. `ngram-mod` gives a small gain on code.
+- **Tool calling**: `--reasoning-budget` truncates the reasoning and breaks tool calls.
+- **One-shot front-end work**: it ignores part of the prompt's constraints. See [the one-shot and agent benchmark](test:one-shot-vs-agent).
+
+## Limits
+
+One machine, one run per length. The version tested is “Heretic”, modified to remove refusals. We did not compare its output with that of the original NVIDIA model.

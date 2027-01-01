@@ -62,10 +62,10 @@ def bilingual(where: str, obj, errors: list[str]) -> None:
 
 
 README = {
-    "fr": ("README.fr.md", "<!-- tests:début", "<!-- tests:fin -->", ["Modèle", "Taille", "Vitesse", "Moteur", "Plus long texte relu", "Avis"],
-           {"keep": "On le garde", "niche": "Pour un usage précis", "skip": "On passe"}, ("Go", "tokens/s", "tokens", "ms par tri", "non mesuré", "sans objet")),
-    "en": ("README.md", "<!-- tests:start", "<!-- tests:end -->", ["Model", "Size", "Speed", "Engine", "Longest text recalled", "Our take"],
-           {"keep": "We keep it", "niche": "For a specific use", "skip": "We pass"}, ("GB", "tokens/s", "tokens", "ms per request", "not measured", "not applicable")),
+    "fr": ("README.fr.md", "<!-- tests:début", "<!-- tests:fin -->", ["Modèle", "Taille", "Débit", "Moteur", "Contexte validé", "Verdict"],
+           {"keep": "Adopté", "niche": "Usage ciblé", "skip": "Écarté"}, ("Go", "tokens/s", "tokens", "ms par décision", "non mesuré", "sans objet")),
+    "en": ("README.md", "<!-- tests:start", "<!-- tests:end -->", ["Model", "Size", "Throughput", "Engine", "Validated context", "Verdict"],
+           {"keep": "Adopted", "niche": "Specific use", "skip": "Rejected"}, ("GB", "tokens/s", "tokens", "ms per decision", "not measured", "not applicable")),
 }
 
 

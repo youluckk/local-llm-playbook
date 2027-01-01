@@ -1,27 +1,38 @@
-## À quoi il sert
+## Objectif
 
-C'est le modèle à choisir pour un texte créatif ou une page web, quand on préfère attendre un peu et corriger moins. C'est aussi le seul grand modèle de notre sélection qui tient entièrement sur la carte graphique.
+Évaluer un modèle dense de 30B qui tient entièrement en VRAM, pour la génération de front-end et l'écriture créative, et comparer deux quantifications de taille proche.
 
-## Ce qu'on a vu
+## Stack
 
-- Sa page web était complète et suivait la consigne dès la première tentative.
-- La vitesse est stable : 39 tokens par seconde sur une réponse courte, 33 avec 47 000 tokens.
-- La LoRA uncensored pèse 8,6 Mo et coûte environ 1 token par seconde. Elle a levé le seul refus que nous avons observé, sur le crochetage d'une serrure d'entraînement.
+- **Modèle** : Muse Glimmer 1.5 30B, dense. GGUF `IQ3_XXS` d'AtomicChat (10,4 Go) et `GSQ-RCO IQ2_S` d'ISTA (11 Go).
+- **Moteur** : llama.cpp b13528, toutes les couches sur le GPU (`-ngl 99`).
+- **Contexte** : 65 536 tokens, cache KV en `q4_0`.
 
-## Deux compressions comparées
+## Protocole
 
-L'institut ISTA propose une autre compression du même modèle, GSQ-RCO IQ2_S. Nous l'avons comparée à la nôtre, avec les mêmes questions.
+- **Débit et contexte** : un prompt court, puis needle-in-a-haystack à 25 000 et 47 000 tokens.
+- **Quantifications** : 20 réponses courtes, 50 exercices et 3 documents de 24 000 tokens pour chacune.
+- **Front-end** : une page web en one-shot, jugée sur capture.
 
-- **Plus rapide** : 45 tokens par seconde, contre 40,1. Elle prend aussi moins de place sur la carte, 9,6 Go contre 10,7.
-- **Même niveau** : 41 exercices réussis sur 50, contre 40. Un écart d'un point ne veut rien dire.
-- **Notre choix** : la nouvelle, pour la vitesse. Si vous avez déjà l'ancienne, rien ne presse.
+## Résultats
 
-## Les pièges
+- **Front-end** : une page complète et conforme au prompt dès le premier run. Voir [le benchmark one-shot et agent](test:one-shot-vs-agent).
+- **Débit** : 38,8 tokens/s sur un prompt court, 32,5 avec 47 000 tokens de contexte.
+- **LoRA uncensored** : 8,6 Mo, environ 1 token/s de perte. Elle supprime le seul refus observé, sur le crochetage d'une serrure d'entraînement.
 
-- **Il réfléchit longtemps.** Avec 4 000 tokens au plus par réponse, 9 réponses sur 50 sont coupées avant la fin. Même avec 16 000, il en reste 4 sur 20 sur les exercices difficiles. Voir [l'examen commun](test:examen-commun).
-- La carte travaille plus : environ 218 W et 75 °C, contre environ 160 W pour Nemotron.
-- Nos anciennes notes donnaient son phare en 3D pour réussi. À l'écran, il n'y a pas de phare. Voir [le test complet](test:one-shot-vs-agent).
+## IQ3_XXS ou GSQ-RCO IQ2_S
 
-## Limites du test
+- **Débit** : 45 tokens/s pour GSQ-RCO, contre 40,1.
+- **VRAM** : 9,6 Go contre 10,7.
+- **Qualité** : 41 exercices sur 50 contre 40, un écart non significatif.
+- **Notre choix** : GSQ-RCO, pour le débit. Si vous utilisez déjà IQ3_XXS, le gain ne justifie pas de migrer en urgence.
 
-Une seule machine. La qualité « créative » est un jugement humain sur une page, pas une mesure.
+## Points d'attention
+
+- **Raisonnement long** : avec `max_tokens` à 4 000, 9 réponses sur 50 sont tronquées. À 16 000, encore 4 sur 20 sur les exercices difficiles. Voir [le benchmark commun](test:examen-commun).
+- **Consommation** : environ 218 W et 75 °C, contre environ 160 W pour Nemotron.
+- **Scène 3D** : nos anciennes notes la donnaient pour réussie. La capture montre qu'aucun phare ne s'affiche.
+
+## Limites
+
+Une seule machine. La qualité du front-end est un jugement humain sur une page, pas une mesure.

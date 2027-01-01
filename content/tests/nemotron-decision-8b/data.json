@@ -16,12 +16,12 @@
     "en": "Nemotron 3.5 Decision 8B"
   },
   "use": {
-    "fr": "Trier et décider, sans entraînement",
-    "en": "Sorting and deciding, no training"
+    "fr": "Classification en zero-shot",
+    "en": "Zero-shot classification"
   },
   "summary": {
-    "fr": "Il choisit une réponse au lieu d’écrire, en 0,12 seconde. Sur 1 071 décisions en anglais, il a raison dans 88,5 % des cas, contre 53,1 % pour Laya. Il lui faut une carte graphique.",
-    "en": "It picks an answer instead of writing, in 0.12 seconds. On 1,071 decisions in English it is right 88.5% of the time, against 53.1% for Laya. It needs a graphics card."
+    "fr": "Un modèle de décision qui atteint 88,5 % d’exactitude en zero-shot sur Decision Bench, contre 53,1 % pour Laya, avec une latence de 0,12 seconde. Il nécessite un GPU.",
+    "en": "A decision model that reaches 88.5% accuracy in zero-shot on Decision Bench, against 53.1% for Laya, with 0.12 seconds of latency. It needs a GPU."
   },
   "model": {
     "publisher": {
@@ -134,8 +134,8 @@
     {
       "id": "cb",
       "label": {
-        "fr": "Titre putaclic ou non, 1 000 titres",
-        "en": "Clickbait or not, 1,000 headlines"
+        "fr": "Putaclic, 1 000 titres",
+        "en": "Clickbait, 1,000 headlines"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 16384",
@@ -157,8 +157,8 @@
     {
       "id": "isot",
       "label": {
-        "fr": "Vrai ou faux, 1 000 titres d’articles",
-        "en": "True or false, 1,000 article headlines"
+        "fr": "Fake news, 1 000 titres d’articles",
+        "en": "Fake news, 1,000 article headlines"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 16384",
@@ -180,8 +180,8 @@
     {
       "id": "liar",
       "label": {
-        "fr": "Vrai ou faux, 1 000 déclarations vérifiées",
-        "en": "True or false, 1,000 fact-checked claims"
+        "fr": "Fact-checking, 1 000 déclarations vérifiées",
+        "en": "Fact-checking, 1,000 verified claims"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 16384",
