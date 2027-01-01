@@ -34,4 +34,5 @@ Compare local models under identical conditions: same prompts, same machine, sam
 - Twenty answers per model: a gap of two or three is not significant. Between 20 and 12, it is.
 - Short, isolated functions, not a real project. Nothing on writing in French.
 - Engines differ between models: throughput figures do not compare the models alone.
+- Qwen4 was tested with the GGUF from before 28 December. Unsloth has republished it since, announcing better accuracy.
 - Nemotron is a “Heretic” version, modified to refuse less. Its results may differ from the original.

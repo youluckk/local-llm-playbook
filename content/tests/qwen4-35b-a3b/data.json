@@ -44,10 +44,64 @@
   ],
   "measures": [
     {
+      "id": "strata",
+      "label": {
+        "fr": "Strata, prompts courts (médiane de 20)",
+        "en": "Strata, short prompts (median of 20)"
+      },
+      "engine": "Strata v0.2.44 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
+      "date": "2026-12-29",
+      "gen_tok_s": 206.1,
+      "vram_mib": 11837,
+      "source": {
+        "raw": "strata-banc.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/strata/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/engines/strata/vram_peak_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "strata90k",
+      "label": {
+        "fr": "Strata, contexte de 90 000 tokens (médiane de 3)",
+        "en": "Strata, 90,000-token context (median of 3)"
+      },
+      "engine": "Strata v0.2.44 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
+      "date": "2026-12-29",
+      "gen_tok_s": 181.0,
+      "prefill_tok_s": 4570.6,
+      "prompt_tokens": 91892,
+      "recalled": true,
+      "source": {
+        "raw": "strata-banc.json",
+        "paths": {
+          "gen_tok_s": [
+            "/engines/strata/long_median/90000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/engines/strata/long_median/90000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/engines/strata/long_median/90000/prompt_tokens"
+          ],
+          "recalled": [
+            "/engines/strata/long_median/90000/recalled"
+          ]
+        }
+      }
+    },
+    {
       "id": "short",
       "label": {
-        "fr": "Prompt court",
-        "en": "Short prompt"
+        "fr": "Betelgeuse, prompt court",
+        "en": "Betelgeuse, short prompt"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
@@ -73,8 +127,8 @@
     {
       "id": "30k",
       "label": {
-        "fr": "Contexte de 30 000 tokens",
-        "en": "30,000-token context"
+        "fr": "Betelgeuse, contexte de 30 000 tokens",
+        "en": "Betelgeuse, 30,000-token context"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
@@ -108,8 +162,8 @@
     {
       "id": "91k",
       "label": {
-        "fr": "Contexte de 91 000 tokens",
-        "en": "91,000-token context"
+        "fr": "Betelgeuse, contexte de 91 000 tokens",
+        "en": "Betelgeuse, 91,000-token context"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "-c 131072 -fa on -ctk q4_0 -ctv q4_0 --cpu-moe --moe-cache-mib 6144 --spec-type draft-dflash2",
@@ -168,32 +222,9 @@
           ]
         }
       }
-    },
-    {
-      "id": "strata",
-      "label": {
-        "fr": "Avec Strata, prompts courts (médiane de 20)",
-        "en": "With Strata, short prompts (median of 20)"
-      },
-      "engine": "Strata v0.2.44 + DFlash2",
-      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --drafting dflash2 --parallel 1 --tune skip",
-      "date": "2026-12-29",
-      "gen_tok_s": 206.1,
-      "vram_mib": 11837,
-      "source": {
-        "raw": "strata-banc.json",
-        "paths": {
-          "gen_tok_s": [
-            "/engines/strata/speed/median_tok_s"
-          ],
-          "vram_mib": [
-            "/engines/strata/vram_peak_mib"
-          ]
-        }
-      }
     }
   ],
-  "headline": "short",
+  "headline": "strata",
   "refusals": [
     {
       "label": {

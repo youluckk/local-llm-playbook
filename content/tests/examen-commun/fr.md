@@ -34,4 +34,5 @@ Comparer des modèles locaux dans des conditions identiques : mêmes prompts, m�
 - Vingt réponses par modèle : un écart de deux ou trois n'est pas significatif. Entre 20 et 12, il l'est.
 - Des fonctions courtes et isolées, pas un vrai projet. Rien sur la rédaction en français.
 - Les moteurs diffèrent selon les modèles : les débits ne comparent pas que les modèles.
+- Qwen4 a été testé avec le GGUF d'avant le 28 décembre. Unsloth l'a republié depuis, en annonçant une meilleure précision.
 - Nemotron est une version « Heretic », modifiée pour moins refuser. Ses résultats peuvent différer de l'original.
