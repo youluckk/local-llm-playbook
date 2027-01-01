@@ -1,32 +1,40 @@
-## The idea
+## Goal
 
-A small business describes itself in a few lines: name, town, opening hours, prices. The factory turns that into a complete site, with its text and photos. Production needs no online service: everything runs on our 12 GB card.
+Generate a complete small-business website, text and photos included, from a brief of a few lines, with no API call and 12 GB of VRAM.
 
-## How it works
+## Stack
 
-- **The text** is written by [Qwen4](test:qwen4-35b-a3b), run with [Strata](test:strata).
-- **An automatic review** looks for mistakes, repetition and promises missing from the description. The model rewrites only the rejected sentences.
-- **The photos** are made by FLUX.2 Klein. Another model looks at them, and those that show something else are redone.
-- **Prices, opening hours and the address** are copied by the code. The model never touches them.
-- **A real browser** opens each page, takes screenshots and measures its flaws.
+- **Text**: [Qwen4 35B-A3B](test:qwen4-35b-a3b) `UD-IQ3_XXS`, served by [Strata](test:strata).
+- **Images**: [FLUX.2 Klein](test:flux2-klein) 4B fp8, through ComfyUI.
+- **Image check**: `qwen3.5:9b` on Ollama, which verifies that the photo matches the brief.
+- **Visual review**: [Qwen3-VL 8B](test:qwen3-vl-8b), from the screenshots.
+- **Render check**: a real browser, which captures each page and measures its defects.
 
-Only one model fits on the card at a time, so the factory loads them one after another.
+## Architecture
 
-## What we saw
+1. The LLM writes the text from the brief.
+2. A linter catches mistakes, repetitions and promises absent from the brief. Only the rejected sentences are regenerated.
+3. Images are generated, then checked by the vision model. Those that do not match are redone.
+4. The code assembles the page. Prices, opening hours and address are injected from the brief, without going through the LLM.
+5. The browser validates the render.
 
-- A batch of eight sites takes 15 minutes and 55 seconds, including 5 min 44 s of photos and 3 min 38 s of writing.
-- At the first check of that batch, 3 sites out of 8 passed. One of our rules was wrong: it mistook the client's words for a copy of our instructions. Once that rule and a flaw on mobile were fixed, all eight passed with the same content.
-- The model invented a free trial and an “included in the price”. Such promises are now rejected unless the description contains them.
+Only one model fits in VRAM at a time, so the steps are sequential, with loading and unloading in between.
 
-## What we learned
+## Results
 
-- **Look before trusting the numbers.** The first batch was nearly perfect on paper, with five obvious flaws on screen.
-- **Explain a rejection.** As long as we did not tell the model why its sentence was rejected, it repeated the same mistake.
-- **Describe what you want to see.** The image model does not know buckwheat pancakes: you have to describe how they look, and the result is still rough.
-- **Be wary of an automatic judge.** The model in charge of criticising the pages reported deformed hands that were not there.
+- **Duration**: 15 min 55 s for a batch of eight sites, including 5 min 44 s for images and 3 min 38 s for text.
+- **Validation**: 3 sites out of 8 on the first pass. One rule produced false positives: it mistook words from the brief for a leak of our prompt. Once the rule and a mobile defect were fixed, all eight passed with the same content.
+- **Hallucinations**: the model made up a free trial and an “included in the price”. The linter now rejects such promises when the brief does not contain them.
+
+## What we take away
+
+- **Validate the render, not the metrics.** The first batch passed almost every check, with five obvious defects on screen.
+- **Send back the reason for the rejection.** Without it, the LLM regenerates the same mistake.
+- **Describe the look, not the name.** FLUX.2 Klein does not know the Breton buckwheat pancake: you have to describe its shape and colour, and the result is still approximate.
+- **Do not trust an LLM judge without checking.** Ours reported deformed hands that did not exist.
 
 ## Limits
 
-- One draw per business, and made-up businesses.
-- The model can still add a plausible but false detail that nothing catches. Proofread before publishing.
-- The factory was tuned with the help of Claude Code, an online assistant. Its code is not in this repo.
+- A single run per site, with fictional businesses.
+- A plausible hallucination can pass every check: human proofreading is still needed.
+- The pipeline was developed with Claude Code, an online assistant. Its code is not in this repo.

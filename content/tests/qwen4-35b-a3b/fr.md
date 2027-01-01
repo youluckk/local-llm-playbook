@@ -1,20 +1,32 @@
-## À quoi il sert
+## Objectif
 
-Il convient quand la vitesse compte : longues analyses, brouillons, code. Ses fichiers pèsent 26,8 Go, mais seuls 3 milliards de paramètres sur 35 travaillent à chaque mot, et ses grandes tables de vocabulaire restent en RAM.
+Mesurer le débit maximal de Qwen4 sur un GPU de 12 Go, et la part du gain qui vient du moteur d'inférence.
 
-## Ce qu'on a vu
+## Stack
 
-- Le moteur change tout. Betelgeuse, avec un petit modèle qui devine les mots suivants (DFlash2), atteint 147 tokens par seconde. Avec llama.cpp, le même fichier donne 89.
-- Depuis, [Strata](test:strata) a fait mieux : 206,1 tokens par seconde sur vingt réponses, contre 96,5 pour Betelgeuse dans ce second test.
-- L'écart se réduit sur les longs textes : 84 tokens par seconde à 30 000 tokens, 79 à 91 000.
-- À 91 000 tokens, il a trouvé la clé cachée pendant sa réflexion, puis ne l'a pas donnée dans sa réponse. Nous ne comptons pas ce test comme réussi.
+- **Modèle** : MoE 35B, 3B de paramètres actifs par token. GGUF `UD-IQ3_XXS` d'Unsloth, 26,8 Go. Ses tables d'embeddings Engram restent en RAM.
+- **Moteurs** : Betelgeuse v0.10.0, llama.cpp b13528 et [Strata](test:strata) v0.2.44.
+- **Décodage spéculatif** : DFlash2, un petit modèle de draft, avec Betelgeuse et Strata.
+- **Contexte** : 131 072 tokens, cache KV quantifié en `q4_0`. Avec llama.cpp : 16 384.
 
-## Les pièges
+## Protocole
 
-- La LoRA uncensored divise la vitesse par deux, alors que le modèle d'origine n'a refusé aucune de nos 4 demandes. Elle n'a rien apporté ici.
-- Il est bavard : sa page web a été coupée à 12 000 tokens.
-- Le labo de ce repo ne sait lancer que llama.cpp. Strata et Betelgeuse s'installent à part.
+Prompts courts pour le débit, puis needle-in-a-haystack à 30 000 et 91 000 tokens avec Betelgeuse. Les quatre mêmes demandes sensibles servent à compter les refus, avec et sans la LoRA uncensored.
 
-## Limites du test
+## Résultats
 
-Une seule machine. Le chiffre de 147 vient d'une réponse courte. Sur d'autres demandes, avec Betelgeuse, nous avons mesuré entre 98 et 152. Une version plus récente du moteur est sortie depuis.
+- **Le moteur fait la différence** : 146,8 tokens/s avec Betelgeuse et DFlash2, 89,2 avec llama.cpp sur le même GGUF.
+- **Strata va plus loin** : 206,1 tokens/s en médiane sur 20 réponses, contre 96,5 pour Betelgeuse dans ce second benchmark.
+- **Contexte long** : avec Betelgeuse, le débit descend à 84,4 tokens/s à 30 000 tokens, puis 79,1 à 91 000.
+- **Needle** : restitué à 30 000 tokens. À 91 000, il apparaît dans le raisonnement mais pas dans la réponse finale, donc nous comptons un échec.
+- **Code** : sur notre [benchmark commun](test:examen-commun), il est le plus rapide mais ne passe que 12 exercices difficiles sur 20.
+
+## Points d'attention
+
+- **LoRA uncensored** : elle divise le débit par deux, alors que le modèle de base n'a refusé aucune des 4 demandes.
+- **Verbosité** : sa page web a été tronquée à 12 000 tokens. Prévoyez un `max_tokens` large.
+- **Installation** : le labo de ce repo ne pilote que llama.cpp. Strata et Betelgeuse s'installent à part.
+
+## Limites
+
+Une seule machine. Les 146,8 tokens/s viennent d'une seule réponse courte : sur d'autres prompts, Betelgeuse varie entre 98 et 152. Une version plus récente de ce moteur est sortie depuis.

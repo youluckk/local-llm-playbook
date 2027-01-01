@@ -16,12 +16,12 @@
     "en": "Mistral 5 Nano"
   },
   "use": {
-    "fr": "Coder et raisonner avec un très gros modèle",
-    "en": "Coding and reasoning with a very large model"
+    "fr": "Code et raisonnement",
+    "en": "Code and reasoning"
   },
   "summary": {
-    "fr": "Un modèle de 95 milliards de paramètres qui tourne sur une carte de 12 Go, à 79 tokens par seconde. Il a réussi tous nos exercices de code et de logique. Il lui faut 32 Go de RAM presque vides.",
-    "en": "A 95-billion-parameter model that runs on a 12 GB card, at 79 tokens per second. It passed all our coding and logic exercises. It needs 32 GB of RAM, almost all of it free."
+    "fr": "Un MoE de 95B à 79 tokens/s sur un GPU de 12 Go, grâce à une quantification sous 3 bits et à l’offload des experts en RAM. Score parfait sur notre benchmark de code. Il lui faut 32 Go de RAM presque libres.",
+    "en": "A 95B MoE at 79 tokens/s on a 12 GB GPU, thanks to quantization below 3 bits and experts offloaded to RAM. A perfect score on our coding benchmark. It needs 32 GB of RAM, almost all of it free."
   },
   "model": {
     "publisher": {
@@ -41,14 +41,15 @@
     "moe",
     "dynamic_quant",
     "speculative_mtp",
-    "context"
+    "context",
+    "offload"
   ],
   "measures": [
     {
       "id": "short",
       "label": {
-        "fr": "IQ2_S, réponses courtes (médiane de 20)",
-        "en": "IQ2_S, short answers (median of 20)"
+        "fr": "IQ2_S, prompts courts (médiane de 20)",
+        "en": "IQ2_S, short prompts (median of 20)"
       },
       "engine": "Strata v0.2.48",
       "config": "--family nemochonk --model GSQ-RCO-IQ2_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
@@ -70,8 +71,8 @@
     {
       "id": "mtp",
       "label": {
-        "fr": "IQ2_S avec MTP, réponses courtes (médiane de 20)",
-        "en": "IQ2_S with MTP, short answers (median of 20)"
+        "fr": "IQ2_S avec MTP, prompts courts (médiane de 20)",
+        "en": "IQ2_S with MTP, short prompts (median of 20)"
       },
       "engine": "Strata v0.2.48 + MTP",
       "config": "--family nemochonk --model GSQ-RCO-IQ2_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --mtp on",
@@ -93,8 +94,8 @@
     {
       "id": "xxs",
       "label": {
-        "fr": "IQ2_XXS, réponses courtes (médiane de 20)",
-        "en": "IQ2_XXS, short answers (median of 20)"
+        "fr": "IQ2_XXS, prompts courts (médiane de 20)",
+        "en": "IQ2_XXS, short prompts (median of 20)"
       },
       "engine": "Strata v0.2.48",
       "config": "--family nemochonk --model GSQ-RCO-IQ2_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
@@ -116,8 +117,8 @@
     {
       "id": "short70k",
       "label": {
-        "fr": "IQ2_S, document de 70 000 tokens (médiane de 3)",
-        "en": "IQ2_S, 70,000-token document (median of 3)"
+        "fr": "IQ2_S, contexte de 70 000 tokens (médiane de 3)",
+        "en": "IQ2_S, 70,000-token context (median of 3)"
       },
       "engine": "Strata v0.2.48",
       "config": "--family nemochonk --model GSQ-RCO-IQ2_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
@@ -147,8 +148,8 @@
     {
       "id": "xxs70k",
       "label": {
-        "fr": "IQ2_XXS, document de 70 000 tokens (médiane de 3)",
-        "en": "IQ2_XXS, 70,000-token document (median of 3)"
+        "fr": "IQ2_XXS, contexte de 70 000 tokens (médiane de 3)",
+        "en": "IQ2_XXS, 70,000-token context (median of 3)"
       },
       "engine": "Strata v0.2.48",
       "config": "--family nemochonk --model GSQ-RCO-IQ2_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",

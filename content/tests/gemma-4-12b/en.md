@@ -1,21 +1,35 @@
-## What it is good for
+## Goal
 
-Chatting, writing, summarising and correcting. It fits entirely on a 12 GB card, with room for long documents. On an 8 GB card it is tighter: it took a little over 7 GB here with a 16,000-token context.
+Assess a general-purpose chat model that fits entirely in VRAM, in French, on everyday tasks: writing, summarising, proofreading.
 
-## What we saw
+## Stack
 
-- It writes at 58 tokens per second and slows down little on long texts: 44 after a 56,000-token document, where it finds the hidden key.
-- We tested it in French, and it writes it well, in an email as in an explanation for a child. Its summary of a meeting is clear but distorts one detail: Lucie had to give an answer before 10 April, not obtain the permits.
-- Asked three times about a novel we made up, it says three times that it finds no trace of it.
-- Timetable sums and French agreement: right three times out of three.
-- Both Python functions we asked for pass their tests.
+- **Model**: Gemma 4 12B, dense, `Q4_0` GGUF from quantization-aware training (QAT), 6.5 GB.
+- **Engine**: llama.cpp b13528, all layers on the GPU (`-ngl 99`).
+- **Context**: 16,384 tokens, KV cache in `q8_0`. 65,536 for the long-context test.
 
-## Pitfalls
+## Method
 
-- It thinks for a long time, even when there is no need. “Five meals, four words each” takes it 42 to 66 seconds. Without thinking, it also succeeds three times out of three, in one second.
-- It can think up to its limit without answering at all. This happened on a small riddle and on a request for a monologue, with more than 4,000 tokens available.
-- For a simple email, it offers three versions. Say that you only want one.
+- **Throughput**: average over 4 short prompts.
+- **Context**: needle-in-a-haystack up to 56,000 tokens.
+- **French**: prompts sent one at a time at temperature 1, three runs at most, answers reviewed by hand.
+- **Code**: two Python functions, validated by unit tests.
 
-## Limits of this test
+## Results
 
-One machine. At most three answers per question, read by us. The refusals table counts three questions: it did not answer the fourth. We tested neither images nor sound.
+- **Throughput**: 58.4 tokens/s, then 44.1 with 56,000 tokens of context, where the needle is returned.
+- **Writing**: good French, in an email as well as in a plain-language explanation. The meeting summary distorts one fact: Lucie had to give an answer by 10 April, not obtain the permits.
+- **Hallucinations**: asked three times about a made-up novel, it says three times that it does not know it.
+- **Schedule maths and agreement rules**: 3 runs out of 3 correct.
+- **Code**: both functions pass their tests.
+
+## Watch out for
+
+- **Reasoning mode is expensive on simple prompts.** “Five meals, four words each” takes 42 to 66 seconds with reasoning and one second without, for the same pass rate (3 out of 3).
+- **Reasoning loops**: it can use up its token budget without producing an answer. It happened on a riddle and on a monologue, with more than 4,000 tokens available.
+- **VRAM**: a little over 7 GB with 16,000 tokens of context. That is tight for an 8 GB card.
+- **Verbosity**: for an email, it offers three variants. Ask for a single one in the prompt.
+
+## Limits
+
+One machine, three runs per prompt at most. The refusal table counts three questions: the fourth got no answer. We tested neither images nor audio.

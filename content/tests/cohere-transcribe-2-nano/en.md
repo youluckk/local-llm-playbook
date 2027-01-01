@@ -1,30 +1,38 @@
-## What it is for
+## Goal
 
-It turns speech into text: dictating a message, transcribing a meeting or a voice note, without sending anything online. It knows 14 languages, including French. The simplest way to use it is [Handy](https://handy.computer), an open-source app that types what you say wherever your cursor is.
+Pick a local speech recognition (ASR) model for dictation in French, and compare it with Whisper large-v3-turbo, the default in most applications.
 
-We compared it with Whisper Turbo, the OpenAI model most apps offer. Same engine, same level of compression, same recordings. The test was run in French.
+## Stack
 
-## What we saw
+- **Models**: Cohere Transcribe 2 Nano and Whisper large-v3-turbo, both in `Q8_0`.
+- **Engine**: transcribe.cpp v0.6.0, on CUDA and on the CPU with 12 threads.
+- **Application**: [Handy](https://handy.computer), open source, which inserts the transcript at the cursor.
 
-The usual measure is the word error rate: words that are wrong, missing or added, per 100 words spoken. Lower is better.
+## Method
 
-- **Sentences read aloud** (676 recordings, almost two hours): 4.73% for Cohere, 5.55% for Whisper.
-- **Debates in the European Parliament** (566 clips, more than an hour and a half): 8.32% against 9.77%. The gap points the same way in both tests and is larger than the margin of error.
-- **Without a graphics card**, three minutes of audio take 3.4 seconds, against 14.8 for Whisper. For a ten-second sentence, it is 0.2 seconds against 1.9.
-- **With the graphics card**, both are almost instant: 0.5 seconds against 1.1 for the same three minutes.
-- In 5 debate clips, Whisper replaces the sentence with “...” or a few words, often “Merci.”, while Cohere transcribes it. The reverse never happens.
+- **Metric**: WER (word error rate), meaning substituted, missing or inserted words per 100 reference words. Lower is better.
+- **Datasets**: FLEURS `fr_fr`, 676 sentences read aloud, almost two hours. VoxPopuli `fr`, 566 clips of European Parliament debates, over an hour and a half.
+- **Normalisation**: lower case, no punctuation, accents and digits kept.
 
-## Pitfalls
+## Results
 
-- **Completely empty sound makes it ramble.** Given 30 seconds of perfect silence, like a muted microphone, it repeats “Et puis, on va aller voir ce que ça donne” until it hits its limit. Whisper makes things up too, but shorter: “Sous-titrage Société Radio-Canada”. With a faint hiss, like that of a real microphone, Cohere writes nothing.
-- It writes down hesitations (“euh”) and repetitions. Its “clean” mode removes them, if the app offers it.
-- It sometimes spells numbers out: “l'an quatre cents” instead of “l'an 400”.
-- Both get rare proper names wrong.
-- Only 14 languages, against about a hundred for Whisper.
+- **FLEURS**: 4.73% WER for Cohere, 5.55% for Whisper.
+- **VoxPopuli**: 8.32% against 9.77%. The gap points the same way on both datasets and is significant at 95%.
+- **CPU**: 3.4 seconds for three minutes of audio, against 14.8 for Whisper. For a ten-second sentence, 0.2 seconds against 1.9.
+- **GPU**: 0.5 seconds against 1.1 for the same three minutes.
+- **Dropped segments**: in 5 VoxPopuli clips, Whisper returns “...” or a few words where Cohere transcribes the sentence. The opposite never happens.
 
-## Limits of this test
+## Watch out for
 
-- The official transcripts of the debates are sometimes tidied up, and a few do not match the recording. Both rates are therefore too high, but both models are judged on the same clips.
-- We dropped a third set, of phone calls, because its reference transcripts were too often wrong. The two models were close on it.
-- We did not test regional accents, background noise, or several people talking at once.
-- Speed on the processor depends a lot on the engine build. Ours uses code tuned for the Ryzen 9 7900X, on 12 threads.
+- **Hallucinations on silence**: with 30 seconds of digital silence, like a muted microphone, Cohere repeats « Et puis, on va aller voir ce que ça donne » until it hits its token limit. Whisper hallucinates too, more briefly: « Sous-titrage Société Radio-Canada ». With light background noise, Cohere returns nothing. Filter out silence upstream.
+- **Disfluencies**: it transcribes “um” and repetitions. Its “clean” mode removes them, if the application exposes it.
+- **Numbers**: sometimes spelled out, « l'an quatre cents » instead of « l'an 400 ».
+- **Rare proper nouns**: badly transcribed by both models.
+- **Languages**: only 14, against about a hundred for Whisper.
+
+## Limits
+
+- VoxPopuli references are sometimes edited or misaligned. Both WER figures are therefore overestimated, but on the same clips.
+- A third dataset of phone calls was dropped, because its references were wrong too often. The two models were close on it.
+- No regional accents, background noise or overlapping speakers in this benchmark.
+- CPU latency depends a lot on the build. Ours uses the Ryzen 9 7900X's instruction set.

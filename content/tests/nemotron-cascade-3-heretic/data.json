@@ -14,12 +14,12 @@
     "en": "Nemotron Cascade-3 30B Heretic"
   },
   "use": {
-    "fr": "Coder, longs documents",
-    "en": "Coding, long documents"
+    "fr": "Code, contexte long",
+    "en": "Code, long context"
   },
   "summary": {
-    "fr": "Notre choix pour coder : il lit 100 000 tokens sans saturer 12 Go et ne perd qu'un cinquième de sa vitesse.",
-    "en": "Our pick for coding: it reads 100,000 tokens without filling 12 GB and loses only a fifth of its speed."
+    "fr": "Notre modèle de code par défaut : un MoE 30B à 3B actifs, validé à 100 000 tokens de contexte sur 12 Go de VRAM, avec une perte de débit d’environ 20 %.",
+    "en": "Our default coding model: a 30B MoE with 3B active, validated at 100,000 tokens of context on 12 GB of VRAM, with a throughput loss of about 20%."
   },
   "model": {
     "publisher": {
@@ -39,14 +39,17 @@
     "moe",
     "hybrid_mamba",
     "abliterated",
-    "speculative_ngram"
+    "speculative_ngram",
+    "offload",
+    "kv_cache",
+    "needle"
   ],
   "measures": [
     {
       "id": "short",
       "label": {
-        "fr": "Réponse courte",
-        "en": "Short answer"
+        "fr": "Prompt court",
+        "en": "Short prompt"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 --fit on --moe-cache-fit -fitt 512 --spec-type ngram-mod -c 131072 -fa on --jinja",
@@ -72,8 +75,8 @@
     {
       "id": "32k",
       "label": {
-        "fr": "Document de 32 000 tokens",
-        "en": "32,000-token document"
+        "fr": "Contexte de 32 000 tokens",
+        "en": "32,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 --fit on --moe-cache-fit -fitt 512 --spec-type ngram-mod -c 131072 -fa on --jinja",
@@ -107,8 +110,8 @@
     {
       "id": "100k",
       "label": {
-        "fr": "Document de 100 000 tokens",
-        "en": "100,000-token document"
+        "fr": "Contexte de 100 000 tokens",
+        "en": "100,000-token context"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 --fit on --moe-cache-fit -fitt 512 --spec-type ngram-mod -c 131072 -fa on --jinja",

@@ -1,18 +1,28 @@
-## À quoi il sert
+## Objectif
 
-Il lit des images : captures d'écran, schémas, documents scannés. Nous l'utilisons pour relire des interfaces sans envoyer les captures en ligne.
+Disposer d'un modèle de vision (VLM) local pour analyser des captures d'interface, des schémas et des documents scannés, sans appel à une API.
 
-## Ce qu'on a vu
+## Stack
 
-- Il écrit à 68 tokens par seconde sur une réponse courte.
-- Il retrouve une clé cachée dans un document de 17 000 tokens.
-- D'après nos notes de labo, il traite une image de 1452 × 470 pixels en 0,94 seconde.
+- **Modèle** : Qwen3-VL 8B Instruct, GGUF `Q6_K`, avec son projecteur d'images (`mmproj`).
+- **Moteur** : llama.cpp b13528, toutes les couches sur le GPU (`-ngl 99`).
+- **Contexte** : 24 576 tokens, cache KV quantifié en `q8_0`.
 
-## Les pièges
+## Protocole
 
-- Sa mémoire grimpe vite avec la longueur du texte. À 24 000 tokens de contexte, 10 Go sont déjà pris.
-- Pour comparer deux images, collez-les côte à côte dans un seul fichier. Envoyées séparément, il peut les traiter comme une vidéo.
+Un prompt court pour le débit, puis un test needle-in-a-haystack à 17 000 tokens.
 
-## Limites du test
+## Résultats
 
-Nous avons mesuré la vitesse et le rappel, pas la justesse de ses descriptions d'images. Ce test reste à faire.
+- **Débit** : 68,5 tokens/s sur une réponse courte, 52,6 avec 17 000 tokens de contexte.
+- **Needle** : restitué à 17 000 tokens.
+- **Encodage d'image** : 0,94 seconde pour une image de 1452 × 470 pixels, d'après nos notes de labo.
+
+## Points d'attention
+
+- **Empreinte mémoire** : 10 Go de VRAM sont déjà occupés avec 24 000 tokens de contexte.
+- **Comparer deux images** : assemblez-les dans un seul fichier. Envoyées séparément, elles peuvent être interprétées comme les frames d'une vidéo.
+
+## Limites
+
+Nous avons mesuré le débit et le rappel, pas l'exactitude des descriptions d'images. Ce benchmark reste à faire.

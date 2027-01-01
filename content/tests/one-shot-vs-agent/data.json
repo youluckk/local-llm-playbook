@@ -15,16 +15,16 @@
   ],
   "uncensored": false,
   "title": {
-    "fr": "Le test disait « réussi », l’écran était vide",
-    "en": "The test said “passed”, the screen was blank"
+    "fr": "One-shot et agent : tests verts, canvas vide",
+    "en": "One-shot and agent: tests green, canvas blank"
   },
   "use": {
-    "fr": "Création de pages et de 3D",
-    "en": "Generating pages and 3D"
+    "fr": "Génération de front-end et de 3D",
+    "en": "Front-end and 3D generation"
   },
   "summary": {
-    "fr": "Trois modèles et un agent devaient créer une page web et un phare en 3D. Les pages sont utilisables, aucun phare ne s’affiche correctement, et notre validateur automatique ne l’avait pas vu.",
-    "en": "Three models and one agent had to build a web page and a 3D lighthouse. The pages are usable, no lighthouse renders properly, and our automatic validator had missed it."
+    "fr": "Trois modèles en one-shot et une boucle agent génèrent une page web et une scène 3D. Les pages sont utilisables, aucune scène n’est correcte, et notre validateur sans rendu les avait pourtant acceptées.",
+    "en": "Three models in one-shot and one agent loop generate a web page and a 3D scene. The pages are usable, no scene is correct, and yet our render-less validator had accepted them."
   },
   "model": null,
   "glossary": [],
@@ -59,8 +59,8 @@
     {
       "id": "glimmer-3d",
       "label": {
-        "fr": "Muse Glimmer, phare 3D",
-        "en": "Muse Glimmer, 3D lighthouse"
+        "fr": "Muse Glimmer, scène 3D",
+        "en": "Muse Glimmer, 3D scene"
       },
       "engine": "llama.cpp b13528",
       "config": "one-shot",
@@ -86,8 +86,8 @@
     {
       "id": "qwen4-web",
       "label": {
-        "fr": "Qwen4, page web (coupée)",
-        "en": "Qwen4, web page (cut off)"
+        "fr": "Qwen4, page web (tronquée)",
+        "en": "Qwen4, web page (truncated)"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "one-shot",
@@ -113,8 +113,8 @@
     {
       "id": "qwen4-3d",
       "label": {
-        "fr": "Qwen4, phare 3D",
-        "en": "Qwen4, 3D lighthouse"
+        "fr": "Qwen4, scène 3D",
+        "en": "Qwen4, 3D scene"
       },
       "engine": "Betelgeuse v0.10.0 + DFlash2",
       "config": "one-shot",
@@ -167,8 +167,8 @@
     {
       "id": "nemotron-3d",
       "label": {
-        "fr": "Nemotron, phare 3D",
-        "en": "Nemotron, 3D lighthouse"
+        "fr": "Nemotron, scène 3D",
+        "en": "Nemotron, 3D scene"
       },
       "engine": "llama.cpp b13528",
       "config": "one-shot",
@@ -194,8 +194,8 @@
     {
       "id": "agent-web",
       "label": {
-        "fr": "Nemotron avec outils, page web (7 étapes)",
-        "en": "Nemotron with tools, web page (7 steps)"
+        "fr": "Nemotron, agent, page web (7 étapes)",
+        "en": "Nemotron, agent, web page (7 steps)"
       },
       "engine": "llama.cpp b13528",
       "config": "agent + MCP",
@@ -221,8 +221,8 @@
     {
       "id": "agent-3d",
       "label": {
-        "fr": "Nemotron avec outils, phare 3D (8 étapes, non terminé)",
-        "en": "Nemotron with tools, 3D lighthouse (8 steps, unfinished)"
+        "fr": "Nemotron, agent, scène 3D (8 étapes, non terminé)",
+        "en": "Nemotron, agent, 3D scene (8 steps, unfinished)"
       },
       "engine": "llama.cpp b13528",
       "config": "agent + MCP",
@@ -254,64 +254,64 @@
       "image": "img/glimmer-web.webp",
       "status": "pass",
       "caption": {
-        "fr": "Muse Glimmer, page web : complète, fidèle à la consigne.",
-        "en": "Muse Glimmer, web page: complete and faithful to the brief."
+        "fr": "Muse Glimmer, page web : complète et conforme au prompt.",
+        "en": "Muse Glimmer, web page: complete and true to the prompt."
       }
     },
     {
       "image": "img/qwen4-web.webp",
       "status": "partial",
       "caption": {
-        "fr": "Qwen4, page web : beau début, mais le fichier est coupé à la limite de 12 000 tokens.",
-        "en": "Qwen4, web page: a strong start, but the file is cut off at the 12,000-token limit."
+        "fr": "Qwen4, page web : bon début, mais sortie tronquée à 12 000 tokens.",
+        "en": "Qwen4, web page: good start, but the output is truncated at 12,000 tokens."
       }
     },
     {
       "image": "img/nemotron-web.webp",
       "status": "partial",
       "caption": {
-        "fr": "Nemotron, page web : appelle 5 fichiers externes alors que la consigne les interdisait.",
-        "en": "Nemotron, web page: loads 5 external files although the brief forbade them."
+        "fr": "Nemotron, page web : charge 5 ressources externes malgré la contrainte du prompt.",
+        "en": "Nemotron, web page: loads 5 external resources despite the prompt’s constraint."
       }
     },
     {
       "image": "img/agent-web.webp",
       "status": "partial",
       "caption": {
-        "fr": "Nemotron avec outils : valide et autonome, mais la mise en page est sommaire.",
-        "en": "Nemotron with tools: valid and self-contained, but the layout is basic."
+        "fr": "Nemotron, agent : page valide et autonome, mais layout minimal.",
+        "en": "Nemotron, agent: valid, standalone page, but a minimal layout."
       }
     },
     {
       "image": "img/glimmer-3d.webp",
       "status": "fail",
       "caption": {
-        "fr": "Muse Glimmer, phare 3D : 572 sommets au compteur, aucun phare à l’écran.",
-        "en": "Muse Glimmer, 3D lighthouse: 572 vertices on the counter, no lighthouse on screen."
+        "fr": "Muse Glimmer, scène 3D : 572 sommets chargés, aucun phare rendu.",
+        "en": "Muse Glimmer, 3D scene: 572 vertices loaded, no lighthouse rendered."
       }
     },
     {
       "image": "img/qwen4-3d.webp",
       "status": "fail",
       "caption": {
-        "fr": "Qwen4, phare 3D : erreur « rockTop is not defined », ciel vide.",
-        "en": "Qwen4, 3D lighthouse: “rockTop is not defined” error, empty sky."
+        "fr": "Qwen4, scène 3D : « rockTop is not defined », seul le ciel s’affiche.",
+        "en": "Qwen4, 3D scene: “rockTop is not defined”, only the sky renders."
       }
     },
     {
       "image": "img/nemotron-3d.webp",
       "status": "fail",
       "caption": {
-        "fr": "Nemotron, phare 3D : erreur JavaScript, 0 sommet.",
-        "en": "Nemotron, 3D lighthouse: JavaScript error, 0 vertices."
+        "fr": "Nemotron, scène 3D : erreur JavaScript, 0 sommet.",
+        "en": "Nemotron, 3D scene: JavaScript error, 0 vertices."
       }
     },
     {
       "image": "img/agent-3d.webp",
       "status": "fail",
       "caption": {
-        "fr": "Nemotron avec outils, phare 3D : l’image reste bloquée dans un coin de 300 × 150 pixels.",
-        "en": "Nemotron with tools, 3D lighthouse: the picture is stuck in a 300 × 150 pixel corner."
+        "fr": "Nemotron, agent, scène 3D : canvas resté à 300 × 150 pixels.",
+        "en": "Nemotron, agent, 3D scene: canvas stuck at 300 × 150 pixels."
       }
     }
   ],

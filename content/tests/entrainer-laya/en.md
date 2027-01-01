@@ -1,32 +1,40 @@
-## The idea
+## Goal
 
-Can a small model that does one thing beat a large model that does everything? We trained [Laya](test:laya-cpu), a very light decision model, on two tasks: spotting clickbait headlines, then spotting fake news.
+Check whether a small model fine-tuned on a single task beats a larger general-purpose model in zero-shot, and measure what its score is worth outside its training distribution.
 
-Training here means showing the model examples that are already labelled, so that it adjusts its internal settings. This is also called “fine-tuning”. Each test uses 1,000 texts in English that it has never seen. Random answers would give 50%.
+## Stack
 
-## What we saw
+- **Model**: [Laya](test:laya-cpu), a decision model, with laya 0.7.1 (PyTorch, CUDA).
+- **Training**: the official `laya.train` tool, 4 epochs, micro-batches of 8.
+- **Baselines**: [Nemotron 3.5 Decision 8B](test:nemotron-decision-8b) in zero-shot, and a TF-IDF classifier trained on the same examples.
 
-- **Clickbait**: 62.7% correct before, 93.7% after 100 examples, 98.7% after 2,000.
-- **The large model is beaten.** [Nemotron 8B](test:nemotron-decision-8b), without training, stops at 84.7% and takes four times as long per headline.
-- **A gaming PC is enough.** Training takes 11.9 seconds for 100 examples and 98.7 seconds for 2,000, with a little over 8 GB of VRAM.
-- **A much simpler tool comes close.** A classic classifier, which counts words, reaches 94.5% with the same 2,000 examples. With 100 examples it stays at 55.2%.
+## Method
 
-## The trap
+Binary classification on two tasks, clickbait then fake news. Each test set holds 1,000 texts in English, balanced and absent from training: chance gives 50%. For fake news, the model is also evaluated on two datasets from other sources.
 
-On fake news, the score climbs to 99.6%. It is misleading: the test texts come from the same source as the examples.
+## Results
 
-On claims checked by journalists, the same model drops to 54.1%. On tweets about Covid, to 57.6%. That is almost chance, and it does not notice: it says it is 98.6% sure on average on those claims. It probably learned the style of one site, not how to recognise the truth.
+- **Clickbait**: 62.7% accuracy in zero-shot, 93.7% after 100 examples, 98.7% after 2,000.
+- **Against Nemotron 8B**: 84.7% in zero-shot, with latency four times higher.
+- **Cost**: 11.9 seconds of training for 100 examples, 98.7 seconds for 2,000, with a little over 8 GB of VRAM.
+- **Against TF-IDF**: 94.5% with 2,000 examples, so fairly close. With 100 examples, the baseline stays at 55.2%.
 
-## When to choose a small trained model
+## Failure out of distribution
 
-- The answer belongs to a fixed list: yes or no, a category, a score.
-- It can be read in the text, without looking anything up.
+On fake news, the model reaches 99.6% when the test comes from the same source as the training set. It drops to 54.1% on claims checked by journalists, and to 57.6% on tweets about Covid, close to chance level.
+
+It is also very poorly calibrated: 98.6% average confidence on the claims. It has probably learned the style of the source, not truthfulness.
+
+## When to fine-tune a small model
+
+- The output is a label from a closed list.
+- The information needed is in the input text.
 - You have hundreds of reliable examples, from several sources.
-- You call it very often and the answer has to be immediate.
+- Call volume is high and latency matters.
 
-Otherwise, a general model is safer. Either way, test on a source the model has never seen.
+Otherwise, a general-purpose model is safer. In every case, evaluate on a source absent from training.
 
-## Limits of this test
+## Limits
 
-- Texts in English only, one training run per size.
-- For clickbait, our second test set was badly labelled and we dropped it. So we do not know whether this score holds on other sites.
+- English datasets, a single training run per size.
+- The second clickbait test set was badly labelled and was dropped. How well the 98.7% generalises to other sites is therefore not measured.

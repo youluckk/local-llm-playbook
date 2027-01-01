@@ -1,29 +1,35 @@
-## The idea
+## Goal
 
-FLUX.2 Klein 4B creates images from a sentence. It is free, under the Apache 2.0 licence, and downloads without an account. We already used it in [our website factory](test:usine-a-sites). This time, we wanted to know what it does well, and what it gets wrong.
+Map the strengths and failure modes of a local text-to-image model, before using it in [a website generation pipeline](test:usine-a-sites).
 
-## How it works
+## Stack
 
-- **Ten requests, three tries each**, at 1024 × 1024. Each request targets a known difficulty: text, hands, counting, objects to place, glass.
-- **Nine more images**, in three other sizes, to measure the time.
-- **The program** is ComfyUI, with files compressed to fp8: 9.3 GB in total.
-- **The judging** is done by eye, image by image.
+- **Model**: FLUX.2 Klein 4B in fp8, under the Apache 2.0 licence, downloadable without an account.
+- **Text encoder**: Qwen3 4B in fp8. With the VAE, 9.3 GB of files in total.
+- **Engine**: ComfyUI v0.46.0.
+- **Sampling**: 4 steps, `euler` sampler, `simple` scheduler, CFG 1.
 
-## What we saw
+## Method
 
-- **Speed**: 2.7 seconds for a 1024 × 1024 image. The very first one takes 11 seconds, because the model has to load.
-- **Right on every try**: the fox, the glass teapot, the print, the rainy street, and the objects to place.
-- **Wrong on every try**: text and counting.
-- **In between**: one photo of hands out of three shows one too many. The buckwheat pancake is almost black. The water cycle looks nice, but is wrong.
+- **Ten prompts, three seeds each**, at 1024 × 1024. Each prompt targets a known difficulty: text, hands, counting, spatial relations, transparency.
+- **Nine more images**, at 512, 768 and 1536 pixels a side, for latency.
+- **Evaluation**: visual, image by image.
 
-## What we learned
+## Results
 
-- **Add text afterwards**, with drawing software or in the web page.
-- **Make several tries and pick one.** At under three seconds per image, this is faster than looking for the perfect sentence.
+- **Latency**: 2.7 seconds per image at 1024 × 1024, 11 seconds for the first one, model loading included.
+- **3 out of 3**: fox, glass teapot, linocut, rainy street, spatial relations.
+- **0 out of 3**: text rendering and object counting.
+- **Partial**: one image of hands out of three has one too many. The buckwheat pancake is almost black. The water cycle diagram is clean but wrong.
+
+## What we take away
+
+- **Add text in post-processing**, in CSS or in an image editor.
+- **Generate several seeds and pick.** At under three seconds per image, this is faster than refining the prompt.
 - **Check the details** before publishing, especially hands and signs.
 
 ## Limits
 
-- Three tries per request is not many: one failure out of three does not give an error rate.
-- The requests were in English. We did not try image editing.
-- The card was almost full: 11.5 GB used at the peak, out of 12. We did not try with less.
+- Three seeds per prompt do not give a reliable failure rate.
+- Prompts in English only. Image editing was not tested.
+- VRAM peaks at 11.5 GB out of 12. Not tried on a smaller card.

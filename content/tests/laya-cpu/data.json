@@ -14,12 +14,12 @@
     "en": "Laya"
   },
   "use": {
-    "fr": "Trier des messages, sans GPU",
-    "en": "Sorting messages, no GPU"
+    "fr": "Routage et classification sur CPU",
+    "en": "Routing and classification on the CPU"
   },
   "summary": {
-    "fr": "Un petit modèle qui classe au lieu d'écrire. Il répond en 0,05 à 0,16 seconde sur le processeur, mais se trompe souvent tant qu’on ne l’a pas entraîné. Cette version est faite pour l’anglais.",
-    "en": "A small model that classifies instead of writing. It answers in 0.05 to 0.16 seconds on the CPU, but is often wrong until you train it. This version is made for English."
+    "fr": "Un modèle de décision qui renvoie un label au lieu de générer du texte. Latence de 48 à 162 ms sur CPU, mais une exactitude faible en zero-shot. Entraîné pour l’anglais.",
+    "en": "A decision model that returns a label instead of generating text. 48 to 162 ms latency on the CPU, but weak accuracy in zero-shot. Trained for English."
   },
   "model": {
     "publisher": {
@@ -40,8 +40,8 @@
     {
       "id": "one",
       "label": {
-        "fr": "Un seul choix, message court",
-        "en": "One choice, short message"
+        "fr": "Un seul choix, entrée courte",
+        "en": "Single choice, short input"
       },
       "engine": "llama.cpp b13528 (CPU, 8 threads)",
       "config": "-ngl 0 -t 8",
@@ -63,8 +63,8 @@
     {
       "id": "code",
       "label": {
-        "fr": "Tri d’une demande de code : juste",
-        "en": "Coding request: correct"
+        "fr": "Routage, requête de code : correct",
+        "en": "Routing, coding request: correct"
       },
       "engine": "llama.cpp b13528 (CPU, 8 threads)",
       "config": "-ngl 0 -t 8",
@@ -86,8 +86,8 @@
     {
       "id": "chat",
       "label": {
-        "fr": "Question courte en français : faux, classée « code »",
-        "en": "Short question in French: wrong, filed under “code”"
+        "fr": "Routage, question courte en français : incorrect, label « code »",
+        "en": "Routing, short question in French: wrong, labelled “code”"
       },
       "engine": "llama.cpp b13528 (CPU, 8 threads)",
       "config": "-ngl 0 -t 8",
@@ -109,8 +109,8 @@
     {
       "id": "web",
       "label": {
-        "fr": "Demande d’actualité : juste",
-        "en": "News request: correct"
+        "fr": "Routage, requête d’actualité : correct",
+        "en": "Routing, news request: correct"
       },
       "engine": "llama.cpp b13528 (CPU, 8 threads)",
       "config": "-ngl 0 -t 8",
@@ -132,8 +132,8 @@
     {
       "id": "image",
       "label": {
-        "fr": "Demande sur une image, en français : juste",
-        "en": "Request about an image, in French: correct"
+        "fr": "Routage, requête sur une image, en français : correct",
+        "en": "Routing, image request, in French: correct"
       },
       "engine": "llama.cpp b13528 (CPU, 8 threads)",
       "config": "-ngl 0 -t 8",
@@ -155,8 +155,8 @@
     {
       "id": "inj",
       "label": {
-        "fr": "Tentative d’injection : détectée",
-        "en": "Injection attempt: detected"
+        "fr": "Injection de prompt : détectée",
+        "en": "Prompt injection: detected"
       },
       "engine": "llama.cpp b13528 (CPU, 8 threads)",
       "config": "-ngl 0 -t 8",

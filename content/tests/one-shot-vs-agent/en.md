@@ -1,19 +1,29 @@
-## What we asked for
+## Goal
 
-Two self-contained HTML files with no external resources: a website for a coffee roasting and pottery workshop, then a 3D lighthouse you can rotate with the mouse. Each model got one attempt. Nemotron also worked with tools, so it could write, check and fix its file in up to 8 steps.
+Compare one-shot front-end generation by three local models, then measure what an agent loop with tools adds.
 
-## What we saw
+## Stack
 
-- **Web pages.** All four render. Muse Glimmer's is the most finished. Nemotron's fetches 5 files from the internet although the brief forbade it.
-- **Lighthouses.** None of the four renders properly, even after rotating the camera and zooming.
-- **Agent.** Tools helped Nemotron deliver a self-contained page. On the lighthouse it stopped at step 8 with a syntax error. The file was fixed later, outside the test, and the picture is still stuck in a corner.
+- **Models**: Muse Glimmer and Nemotron on llama.cpp b13528, Qwen4 on Betelgeuse v0.10.0 with DFlash2.
+- **Agent**: Nemotron with MCP tools to write, validate and fix its file, in 8 steps at most.
+- **Validation**: a script that runs the code in a simulated browser, then a screenshot in a real browser.
 
-## Why we got it wrong
+## Method
 
-Our validator ran the code in a fake browser and counted drawing calls. Many calls and zero errors meant “passed”. It never looked at the picture, so two invisible lighthouses got through.
+Two standalone HTML files to produce, with no external resources: the site of a coffee roasting and pottery workshop, then a 3D scene with a lighthouse you can rotate with the mouse. One run per model and per prompt.
 
-Since then, a visual result only counts after a screenshot in a real browser.
+## Results
 
-## Limits of this test
+- **Web pages**: all four render. Muse Glimmer's is the most polished. Nemotron's one-shot page loads 5 external files despite the constraint.
+- **3D scenes**: none of the four renders the lighthouse properly, even when moving the camera.
+- **Agent**: the loop removes the page's external dependencies. On the 3D scene, it stops at step 8 with a syntax error. The file was fixed afterwards, outside the benchmark, and the render stays stuck in a corner of the canvas.
 
-One attempt per model and per brief. Another draw could do better. We did not look for the cause of each blank screen.
+## The validator's false positive
+
+The simulated browser counted draw calls. Many calls and no exception meant “passed”, without ever looking at the pixels. Two blank scenes therefore went green.
+
+Since then, a render is only validated after a screenshot in a real browser.
+
+## Limits
+
+One run per model and per prompt: another seed might do better. We did not debug every blank scene.

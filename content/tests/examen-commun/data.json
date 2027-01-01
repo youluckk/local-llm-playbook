@@ -18,16 +18,16 @@
   ],
   "uncensored": false,
   "title": {
-    "fr": "Sept modèles passent le même examen",
-    "en": "Seven models sit the same exam"
+    "fr": "Benchmark code et logique : sept modèles, mêmes prompts",
+    "en": "Coding and logic benchmark: seven models, same prompts"
   },
   "use": {
-    "fr": "Comparer des modèles sur les mêmes questions",
-    "en": "Comparing models on the same questions"
+    "fr": "Comparatif à conditions identiques",
+    "en": "Comparison under identical conditions"
   },
   "summary": {
-    "fr": "Les mêmes exercices de code et de logique pour sept modèles locaux, sur un seul PC. Mistral 5 Nano ne fait aucune faute. Et une limite de réponse trop courte peut faire passer un bon modèle pour un mauvais.",
-    "en": "The same coding and logic exercises for seven local models, on a single PC. Mistral 5 Nano makes no mistakes. And an answer limit set too low can make a good model look bad."
+    "fr": "Sept modèles locaux, les mêmes prompts et des tests unitaires exécutés en sandbox. Mistral 5 Nano obtient un score parfait. Et un max_tokens trop bas peut faire échouer un bon modèle de raisonnement.",
+    "en": "Seven local models, the same prompts and unit tests run in a sandbox. Mistral 5 Nano gets a perfect score. And a max_tokens set too low can make a good reasoning model fail."
   },
   "model": null,
   "glossary": [

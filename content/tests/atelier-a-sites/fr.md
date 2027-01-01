@@ -1,26 +1,33 @@
-## L'idée
+## Objectif
 
-Notre [usine à sites](test:usine-a-sites) livre des pages propres, mais elles se ressemblent : le code décide de la structure et le modèle remplit les cases. L'atelier fait l'inverse. [Qwen4](test:qwen4-35b-a3b) imagine la page et en écrit tout le code.
+Laisser le LLM écrire le layout et tout le code front-end, au lieu de remplir des templates comme dans [le premier pipeline](test:usine-a-sites), sans que les sites se ressemblent.
 
-## Comment ça marche
+## Stack
 
-- **Un tirage de cartes** impose à chaque site une structure, une technique d'image, des polices et des couleurs : 19 structures, 18 techniques, 23 paires de polices et 10 familles de couleurs. Dans un lot, rien ne sort deux fois.
-- **Des mécanismes déjà testés** sont fournis : un livre qui se feuillette, un bac de disques, des lettres découpées dans l'image. Le modèle les appelle au lieu de les réécrire.
-- **Un contrôle dans un vrai navigateur**, sur ordinateur et sur téléphone, renvoie au modèle les défauts à corriger.
+- **Code et textes** : [Qwen4 35B-A3B](test:qwen4-35b-a3b) `UD-IQ3_XXS`, servi par [Strata](test:strata).
+- **Images** : [FLUX.2 Klein](test:flux2-klein) via ComfyUI, détourage avec BiRefNet.
+- **Contrôle des images** : `qwen3.5:9b` sur Ollama.
+- **Contrôle du rendu** : un vrai navigateur, en formats ordinateur et mobile.
 
-## Ce qu'on a vu
+## Architecture
 
-- Les quatre lots retenus comptent 19 sites, en 5 min 36 s chacun en moyenne, images comprises.
-- **Laisser toute liberté ne suffit pas.** Le premier essai avait de vraies idées, mais des mots coupés en deux et des trous dans la page.
-- **Les mécanismes verrouillés ont tout changé.** Quand le modèle pouvait les modifier, il en cassait les règles vitales.
-- **Beaucoup de pages ont encore un défaut visible** : un nom dont les lettres se chevauchent, un prix caché par une photo, un écran presque vide.
+- **Contraintes tirées au sort** : chaque site reçoit une structure parmi 19, une technique d'image parmi 18, une paire de polices parmi 23 et une famille de couleurs parmi 10. Aucune répétition dans un même lot.
+- **Composants fournis** : livre à feuilleter, bac de disques, texte découpé dans une image. Le modèle les appelle au lieu de les réécrire.
+- **Boucle de correction** : les défauts mesurés dans le navigateur sont renvoyés au modèle.
 
-## Ce qu'on a appris
+## Résultats
 
-Une note parfaite ne veut pas dire que la page est belle, ni même lisible. Le site du gîte n'avait aucun défaut selon notre contrôle, alors qu'une assiette cachait une partie de son nom. C'est la même leçon que pour [nos phares en 3D](test:one-shot-vs-agent) : il faut regarder.
+- **Durée** : 19 sites sur les quatre lots retenus, 5 min 36 s par site en moyenne, images comprises.
+- **Sans contraintes** : le premier essai avait de bonnes idées, mais des mots coupés en deux et des trous dans la page.
+- **Composants verrouillés** : c'est ce qui a le plus amélioré les sorties. Quand le modèle pouvait les modifier, il cassait leurs règles essentielles.
+- **Défauts restants** : beaucoup de pages en ont encore un visible, comme des lettres qui se chevauchent, un prix masqué par une photo ou un écran presque vide.
+
+## Ce qu'on retient
+
+Zéro défaut détecté ne garantit pas un rendu lisible. Le site du gîte passait tous les contrôles, alors qu'une assiette masquait une partie de son nom. Même conclusion que pour [les scènes 3D vides](test:one-shot-vs-agent) : il faut regarder la capture.
 
 ## Limites
 
-- Un seul tirage par site, avec des commerces inventés.
-- Avec 19 structures, deux sites finiront par avoir le même mécanisme.
-- Les consignes et les mécanismes ont été mis au point avec Claude Code, un assistant en ligne. Le code n'est pas dans ce repo.
+- Un seul run par site, avec des commerces fictifs.
+- Avec 19 structures, deux sites finiront par partager le même composant.
+- Les prompts et les composants ont été mis au point avec Claude Code, un assistant en ligne. Le code n'est pas dans ce repo.

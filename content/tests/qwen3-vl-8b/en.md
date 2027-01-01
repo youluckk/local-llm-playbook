@@ -1,18 +1,28 @@
-## What it is good for
+## Goal
 
-It reads images: screenshots, diagrams, scanned documents. We use it to review interfaces without sending screenshots online.
+Have a local vision model (VLM) to analyse interface screenshots, diagrams and scanned documents, without calling an API.
 
-## What we saw
+## Stack
 
-- It writes at 68 tokens per second on a short answer.
-- It finds a key hidden in a 17,000-token document.
-- According to our lab notes, it processes a 1452 × 470 pixel image in 0.94 seconds.
+- **Model**: Qwen3-VL 8B Instruct, `Q6_K` GGUF, with its image projector (`mmproj`).
+- **Engine**: llama.cpp b13528, all layers on the GPU (`-ngl 99`).
+- **Context**: 24,576 tokens, KV cache quantized to `q8_0`.
 
-## Pitfalls
+## Method
 
-- Its memory use climbs quickly with text length. With a 24,000-token context, 10 GB are already taken.
-- To compare two images, paste them side by side into one file. Sent separately, it may treat them as a video.
+One short prompt for throughput, then a needle-in-a-haystack test at 17,000 tokens.
 
-## Limits of this test
+## Results
 
-We measured speed and recall, not how accurate its image descriptions are. That test is still to be done.
+- **Throughput**: 68.5 tokens/s on a short answer, 52.6 with 17,000 tokens of context.
+- **Needle**: returned at 17,000 tokens.
+- **Image encoding**: 0.94 seconds for a 1452 × 470 pixel image, according to our lab notes.
+
+## Watch out for
+
+- **Memory footprint**: 10 GB of VRAM are already in use with 24,000 tokens of context.
+- **Comparing two images**: merge them into a single file. Sent separately, they may be read as frames of a video.
+
+## Limits
+
+We measured throughput and recall, not the accuracy of its image descriptions. That benchmark is still to be done.

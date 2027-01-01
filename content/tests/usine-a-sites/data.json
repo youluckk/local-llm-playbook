@@ -15,16 +15,16 @@
   ],
   "uncensored": false,
   "title": {
-    "fr": "Une usine à sites web sur un seul PC",
-    "en": "A website factory on a single PC"
+    "fr": "Pipeline local de génération de sites",
+    "en": "A local website generation pipeline"
   },
   "use": {
-    "fr": "Générer des sites vitrines complets",
-    "en": "Generating complete small-business websites"
+    "fr": "Génération de sites vitrines",
+    "en": "Small-business website generation"
   },
   "summary": {
-    "fr": "Quelques lignes de description deviennent un site complet : Qwen4 écrit les textes, FLUX.2 Klein crée les photos, le code garde les prix et les horaires. Huit sites en un quart d’heure environ, à relire avant de publier.",
-    "en": "A few lines of description become a complete site: Qwen4 writes the text, FLUX.2 Klein makes the photos, the code keeps prices and opening hours. Eight sites in about a quarter of an hour, to proofread before publishing."
+    "fr": "D’un brief de quelques lignes à un site complet : Qwen4 pour les textes, FLUX.2 Klein pour les images, des données injectées par le code et une validation dans un vrai navigateur. Huit sites en 15 min 55 s.",
+    "en": "From a brief of a few lines to a complete site: Qwen4 for the text, FLUX.2 Klein for the images, data injected by the code and validation in a real browser. Eight sites in 15 min 55 s."
   },
   "model": null,
   "glossary": [
@@ -34,8 +34,8 @@
     {
       "id": "lot",
       "label": {
-        "fr": "Huit sites, contrôles compris",
-        "en": "Eight sites, checks included"
+        "fr": "Lot de huit sites, validation comprise",
+        "en": "Batch of eight sites, validation included"
       },
       "engine": "Strata + ComfyUI",
       "config": "Qwen4 35B-A3B UD-IQ3_XXS, FLUX.2 Klein 4B",
@@ -53,8 +53,8 @@
     {
       "id": "photos",
       "label": {
-        "fr": "dont création des photos",
-        "en": "of which making the photos"
+        "fr": "dont génération des images",
+        "en": "of which image generation"
       },
       "engine": "Strata + ComfyUI",
       "config": "Qwen4 35B-A3B UD-IQ3_XXS, FLUX.2 Klein 4B",
@@ -72,8 +72,8 @@
     {
       "id": "textes",
       "label": {
-        "fr": "dont écriture des textes",
-        "en": "of which writing the text"
+        "fr": "dont génération des textes",
+        "en": "of which text generation"
       },
       "engine": "Strata + ComfyUI",
       "config": "Qwen4 35B-A3B UD-IQ3_XXS, FLUX.2 Klein 4B",
@@ -91,8 +91,8 @@
     {
       "id": "lecture",
       "label": {
-        "fr": "dont vérification des photos par un modèle",
-        "en": "of which a model checking the photos"
+        "fr": "dont contrôle des images par un VLM",
+        "en": "of which image check by a VLM"
       },
       "engine": "Ollama",
       "config": "qwen3.5:9b",
@@ -110,8 +110,8 @@
     {
       "id": "captures",
       "label": {
-        "fr": "dont contrôles dans un vrai navigateur",
-        "en": "of which checks in a real browser"
+        "fr": "dont validation dans un vrai navigateur",
+        "en": "of which validation in a real browser"
       },
       "engine": "Strata + ComfyUI",
       "config": "Qwen4 35B-A3B UD-IQ3_XXS, FLUX.2 Klein 4B",
@@ -135,24 +135,24 @@
       "image": "img/planche.webp",
       "status": "pass",
       "caption": {
-        "fr": "Quatre des huit sites, premier écran, sans retouche. Les commerces sont inventés et les photos générées.",
-        "en": "Four of the eight sites, first screen, untouched. The businesses are made up and the photos generated."
+        "fr": "Quatre des huit sites, premier écran, sans retouche. Commerces fictifs, images générées.",
+        "en": "Four of the eight sites, first screen, untouched. Fictional businesses, generated images."
       }
     },
     {
       "image": "img/promesse.webp",
       "status": "partial",
       "caption": {
-        "fr": "Le bouton « Start a free trial » promet un essai gratuit que la description ne mentionnait pas. Ces mots sont maintenant refusés.",
-        "en": "The “Start a free trial” button promises something the description never mentioned. Such words are now rejected."
+        "fr": "Hallucination : le bouton « Start a free trial » promet un essai absent du brief. Le linter refuse maintenant ces mots.",
+        "en": "Hallucination: the “Start a free trial” button promises a trial absent from the brief. The linter now rejects such words."
       }
     },
     {
       "image": "img/galettes.webp",
       "status": "partial",
       "caption": {
-        "fr": "La crêperie : un beau titre, mais la pâte étalée en anneaux ne ressemble pas à une galette.",
-        "en": "The buckwheat pancake restaurant: a good headline, but batter spread in rings does not look like a pancake."
+        "fr": "La crêperie : bon titre, mais la pâte en anneaux ne ressemble pas à une galette.",
+        "en": "The buckwheat pancake restaurant: good headline, but the rings of batter do not look like a buckwheat pancake."
       }
     }
   ],

@@ -1,30 +1,38 @@
-## À quoi il sert
+## Objectif
 
-Il transforme la voix en texte : dicter un message, transcrire une réunion ou une note vocale, sans rien envoyer en ligne. Il connaît 14 langues, dont le français. Le plus simple est de l'utiliser dans [Handy](https://handy.computer), une application libre qui écrit ce que vous dites là où se trouve votre curseur.
+Choisir un modèle de reconnaissance vocale (ASR) local pour la dictée en français, et le comparer à Whisper large-v3-turbo, le choix par défaut de la plupart des applications.
 
-Nous l'avons comparé à Whisper Turbo, le modèle d'OpenAI que la plupart des applications proposent. Même moteur, même niveau de compression, mêmes enregistrements.
+## Stack
 
-## Ce qu'on a vu
+- **Modèles** : Cohere Transcribe 2 Nano et Whisper large-v3-turbo, tous deux en `Q8_0`.
+- **Moteur** : transcribe.cpp v0.6.0, en CUDA et en CPU sur 12 threads.
+- **Application** : [Handy](https://handy.computer), libre, qui insère la transcription à l'emplacement du curseur.
 
-La mesure habituelle est le taux de mots faux : les mots erronés, oubliés ou ajoutés, pour 100 mots prononcés. Plus il est bas, mieux c'est.
+## Protocole
 
-- **Phrases lues** (676 enregistrements, près de deux heures) : 4,73 % pour Cohere, 5,55 % pour Whisper.
-- **Débats au Parlement européen** (566 extraits, plus d'une heure et demie) : 8,32 % contre 9,77 %. L'écart va dans le même sens sur les deux tests, et il dépasse la marge d'erreur.
-- **Sans carte graphique**, trois minutes d'audio prennent 3,4 secondes, contre 14,8 pour Whisper. Sur une phrase de dix secondes, c'est 0,2 seconde contre 1,9.
-- **Avec la carte graphique**, les deux sont quasi instantanés : 0,5 seconde contre 1,1 pour les mêmes trois minutes.
-- Dans 5 extraits de débats, Whisper remplace la phrase par « ... » ou quelques mots, souvent « Merci. », alors que Cohere la transcrit. L'inverse n'arrive jamais.
+- **Métrique** : le WER (word error rate), soit les mots substitués, omis ou insérés pour 100 mots de référence. Plus il est bas, mieux c'est.
+- **Datasets** : FLEURS `fr_fr`, 676 phrases lues, près de deux heures. VoxPopuli `fr`, 566 extraits de débats au Parlement européen, plus d'une heure et demie.
+- **Normalisation** : minuscules, sans ponctuation, accents et chiffres conservés.
 
-## Les pièges
+## Résultats
 
-- **Un son totalement vide le fait délirer.** Avec 30 secondes de silence parfait, comme un micro coupé, il répète « Et puis, on va aller voir ce que ça donne » jusqu'à sa limite. Whisper invente aussi, en plus court : « Sous-titrage Société Radio-Canada ». Avec un léger souffle, comme celui d'un vrai micro, Cohere n'écrit rien.
-- Il note les « euh » et les répétitions. Son mode « clean » les retire, si l'application le propose.
-- Il écrit parfois les nombres en lettres : « l'an quatre cents » au lieu de « l'an 400 ».
-- Les noms propres rares restent faux chez les deux.
-- 14 langues seulement, contre une centaine pour Whisper.
+- **FLEURS** : 4,73 % de WER pour Cohere, 5,55 % pour Whisper.
+- **VoxPopuli** : 8,32 % contre 9,77 %. L'écart va dans le même sens sur les deux datasets et reste significatif à 95 %.
+- **CPU** : 3,4 secondes pour trois minutes d'audio, contre 14,8 pour Whisper. Pour une phrase de dix secondes, 0,2 seconde contre 1,9.
+- **GPU** : 0,5 seconde contre 1,1 pour les mêmes trois minutes.
+- **Segments perdus** : dans 5 extraits de VoxPopuli, Whisper rend « ... » ou quelques mots là où Cohere transcrit la phrase. L'inverse n'arrive jamais.
 
-## Limites du test
+## Points d'attention
 
-- Les transcriptions officielles des débats sont parfois arrangées, et quelques-unes ne correspondent pas à l'enregistrement. Les deux taux sont donc trop élevés, mais les deux modèles sont jugés sur les mêmes extraits.
-- Nous avons écarté un troisième jeu, des appels téléphoniques, car ses transcriptions de référence étaient trop souvent fausses. Les deux modèles y étaient proches.
-- Nous n'avons testé ni les accents régionaux, ni le bruit de fond, ni plusieurs personnes qui parlent en même temps.
-- La vitesse sur processeur dépend beaucoup de la version du moteur. La nôtre utilise un code adapté au Ryzen 9 7900X, sur 12 fils d'exécution.
+- **Hallucinations sur silence** : avec 30 secondes de silence numérique, comme un micro coupé, Cohere répète « Et puis, on va aller voir ce que ça donne » jusqu'à sa limite de tokens. Whisper hallucine aussi, en plus court : « Sous-titrage Société Radio-Canada ». Avec un léger bruit de fond, Cohere ne renvoie rien. Filtrez les silences en amont.
+- **Disfluences** : il transcrit les « euh » et les répétitions. Son mode « clean » les retire, si l'application l'expose.
+- **Nombres** : parfois écrits en toutes lettres, « l'an quatre cents » au lieu de « l'an 400 ».
+- **Noms propres rares** : mal transcrits par les deux modèles.
+- **Langues** : 14 seulement, contre une centaine pour Whisper.
+
+## Limites
+
+- Les références de VoxPopuli sont parfois éditées ou désalignées. Les deux WER sont donc surestimés, mais sur les mêmes extraits.
+- Un troisième dataset d'appels téléphoniques a été écarté, car ses références étaient trop souvent fausses. Les deux modèles y étaient proches.
+- Ni accents régionaux, ni bruit de fond, ni locuteurs simultanés dans ce benchmark.
+- La latence CPU dépend beaucoup du build. Le nôtre exploite les instructions du Ryzen 9 7900X.

@@ -1,22 +1,34 @@
-## À quoi il sert
+## Objectif
 
-C'est un modèle de décision, comme [Laya](test:laya-cpu). On lui donne un texte et des réponses possibles, il en choisit une et indique à quel point il est sûr. Cela permet par exemple d'orienter un message vers le bon service ou de trier des titres, sans l'entraîner.
+Évaluer un modèle de décision en zero-shot, pour du routage ou de la classification de textes sans fine-tuning.
 
-## Ce qu'on a vu
+## Stack
 
-- **Decision Bench** est un test public de 1 071 questions en anglais. Il en réussit 948, soit 88,5 %. Laya, douze fois plus léger, en réussit 53,1 %.
-- **Vitesse** : 0,12 seconde par question, et 0,035 seconde pour un simple titre.
-- **Titres putaclic** : 84,7 % de bonnes réponses. Quand il se dit sûr à 90 % ou plus, il a raison 91,2 % du temps.
-- **MOBIUS-1 Flash**, un concurrent récent, fait 91,5 % sur les questions sans image, contre 89,7 % ici. L'écart est trop mince pour conclure, et il met près d'une seconde par question avec notre installation.
+- **Modèle** : Nemotron 3.5 Decision 8B, GGUF `Q4_K_M`. Comme [Laya](test:laya-cpu), il choisit un label dans une liste fermée et renvoie un score de confiance.
+- **Moteur** : llama.cpp b13528, `-ngl 99 -c 16384 -b 16384 -ub 4096`.
+- **Comparaison** : Laya en `Q8_0` sur le même moteur, et MOBIUS-1 Flash INT4 avec son code PyTorch.
 
-## Les pièges
+## Protocole
 
-- **Il ne vérifie rien.** Sur des déclarations contrôlées par des journalistes, il distingue le vrai du faux dans 71,7 % des cas. Il juge la formulation, sans aller chercher les faits.
-- **Les longs textes demandent plus de mémoire.** Au-delà de 4 096 tokens, il faut augmenter le réglage `-ub`. Notre carte passe alors de 8,6 à 11,5 Go occupés.
-- **Une tâche unique peut se faire avec bien moins.** Un petit modèle entraîné le bat sur les titres putaclic : voir [notre essai](test:entrainer-laya).
+- **Decision Bench** (bench-v4) : 1 071 questions en anglais, dont 122 avec une image.
+- **Datasets de classification** : 1 000 textes chacun pour le putaclic, les fake news et des déclarations vérifiées par des journalistes.
+- **Métriques** : exactitude, latence médiane par décision, et exactitude parmi les réponses données avec au moins 90 % de confiance.
 
-## Limites du test
+## Résultats
 
-- Toutes les questions sont en anglais. Nous ne savons pas ce qu'il vaut en français.
-- 122 questions s'accompagnent d'une image. Nous n'avons pas vérifié ce que le modèle en voyait.
-- MOBIUS tournait avec un serveur écrit pour ce test, pas avec le moteur de ses auteurs. Il peut être plus rapide.
+- **Decision Bench** : 948 réponses justes sur 1 071, soit 88,5 %. Laya, douze fois plus léger, atteint 53,1 %.
+- **Latence** : 0,12 seconde par question, 0,035 seconde pour un simple titre.
+- **Putaclic** : 84,7 % d'exactitude. À 90 % de confiance ou plus, elle monte à 91,2 %.
+- **MOBIUS-1 Flash** : 91,5 % sur les questions sans image, contre 89,7 % ici. L'écart est trop mince pour conclure, et il met près d'une seconde par question sur notre installation.
+
+## Points d'attention
+
+- **Pas de fact-checking.** Sur des déclarations vérifiées, il atteint 71,7 %. Il juge la formulation, sans aucune recherche externe.
+- **Entrées longues** : au-delà de 4 096 tokens, augmentez `-ub`. La VRAM passe alors de 8,6 à 11,5 Go.
+- **Souvent surdimensionné** : sur une tâche unique, un petit modèle fine-tuné le bat. Voir [le fine-tuning de Laya](test:entrainer-laya).
+
+## Limites
+
+- Datasets en anglais uniquement : aucune mesure en français.
+- Nous n'avons pas vérifié ce que le modèle exploitait des 122 images.
+- MOBIUS tournait derrière un serveur écrit pour ce benchmark, pas sur le moteur de ses auteurs. Il peut être plus rapide.

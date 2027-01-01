@@ -2,7 +2,7 @@
 
 Veille sur l'IA locale : on repère des modèles, moteurs et repos, on les teste sur un vrai PC (RTX 4070 SUPER 12 Go), on publie ce qu'on a mesuré. Le site est le produit. Le labo (dashboard + CLI) sert à refaire les tests.
 
-Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que soit leur type : texte, image, vidéo, voix, 3D, modèles de décision (Jev, Laya). Le lecteur type veut s'initier à l'IA locale : il est à l'aise avec un PC, sait installer une application ou coller une commande, mais ne connaît pas encore les notions propres aux modèles. Il doit les comprendre, savoir ce que son propre PC peut faire, et pouvoir aller en profondeur s'il le veut. Expliquer chaque terme propre à l'IA ou le relier au glossaire, pas l'informatique de base.
+Le but est d'aider tout le monde à bien utiliser les modèles locaux, quel que soit leur type : texte, image, vidéo, voix, 3D, modèles de décision (Jev, Laya). Le lecteur type est développeur ou à l'aise avec l'informatique, et découvre l'IA locale. Employer les termes techniques exacts (débit, prefill, cache KV, offload, quantification, tool calling, WER, zero-shot, fine-tuning…), dans des phrases simples et sans jargon inutile. Pas de périphrase pour débutant (« à chaque mot », « clé cachée »). Un terme propre à l'IA est relié au glossaire ou expliqué en une incise à sa première apparition. L'accueil et la page Tester restent guidés pas à pas.
 
 ## Où est quoi
 
@@ -47,7 +47,7 @@ python3 playbook.py experiment energy --publish <id> # ajoute un modèle aux gra
 3. **Regarder le résultat avant d'écrire « réussi ».** Une page ou une scène générée se vérifie avec une capture dans un vrai navigateur. Un validateur sans rendu ne suffit pas : voir `content/tests/one-shot-vs-agent`.
 4. **Aucune donnée personnelle** : IP, chemins `/home/...`, e-mail, nom de machine.
 5. **FR et EN ensemble**, dans le même commit.
-6. **Ton sobre.** Verdict d'abord, limites écrites, pas de superlatifs ni d'emojis.
+6. **Ton sobre et technique.** Verdict d'abord, limites écrites, pas de superlatifs ni d'emojis. Une fiche suit toujours : Objectif, Stack, Protocole, Résultats, Points d'attention, Limites (pour un projet : Architecture à la place de Protocole, et Ce qu'on retient).
 7. **Aucune nouvelle publiée sans validation.** Ne pas écrire dans `content/news.json` à la place de l'utilisateur sans son accord sur chaque entrée.
 8. Un GGUF passe par `verify_gguf.py` avant d'être lancé.
 

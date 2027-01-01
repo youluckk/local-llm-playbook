@@ -13,16 +13,16 @@
   ],
   "uncensored": false,
   "title": {
-    "fr": "Entraîner un petit modèle en moins de deux minutes",
-    "en": "Training a small model in under two minutes"
+    "fr": "Fine-tuning de Laya en moins de deux minutes",
+    "en": "Fine-tuning Laya in under two minutes"
   },
   "use": {
     "fr": "Spécialiser un modèle de décision",
     "en": "Specialising a decision model"
   },
   "summary": {
-    "fr": "Avec 2 000 exemples, Laya passe de 62,7 à 98,7 % de bonnes réponses pour repérer les titres putaclic, et bat un modèle bien plus gros. Sur les fausses infos, le même entraînement donne une illusion.",
-    "en": "With 2,000 examples, Laya goes from 62.7 to 98.7% correct at spotting clickbait, and beats a much larger model. On fake news, the same training gives an illusion."
+    "fr": "Avec 2 000 exemples, Laya passe de 62,7 à 98,7 % d’exactitude sur la détection de putaclic et bat un modèle 8B en zero-shot. Sur les fake news, le même fine-tuning s’effondre hors distribution.",
+    "en": "With 2,000 examples, Laya goes from 62.7 to 98.7% accuracy on clickbait detection and beats an 8B model in zero-shot. On fake news, the same fine-tuning collapses out of distribution."
   },
   "model": null,
   "glossary": [],
@@ -30,8 +30,8 @@
     {
       "id": "zero",
       "label": {
-        "fr": "Titres putaclic : Laya avant entraînement",
-        "en": "Clickbait: Laya before training"
+        "fr": "Putaclic : Laya en zero-shot",
+        "en": "Clickbait: Laya in zero-shot"
       },
       "engine": "laya 0.7.1 (PyTorch, CUDA)",
       "config": "laya.train, 4 époques, micro-lots de 8",
@@ -53,8 +53,8 @@
     {
       "id": "cb100",
       "label": {
-        "fr": "Titres putaclic : après 100 exemples",
-        "en": "Clickbait: after 100 examples"
+        "fr": "Putaclic : fine-tuning, 100 exemples",
+        "en": "Clickbait: fine-tuning, 100 examples"
       },
       "engine": "laya 0.7.1 (PyTorch, CUDA)",
       "config": "laya.train, 4 époques, micro-lots de 8",
@@ -76,8 +76,8 @@
     {
       "id": "cb500",
       "label": {
-        "fr": "Titres putaclic : après 500 exemples",
-        "en": "Clickbait: after 500 examples"
+        "fr": "Putaclic : fine-tuning, 500 exemples",
+        "en": "Clickbait: fine-tuning, 500 examples"
       },
       "engine": "laya 0.7.1 (PyTorch, CUDA)",
       "config": "laya.train, 4 époques, micro-lots de 8",
@@ -99,8 +99,8 @@
     {
       "id": "cb2000",
       "label": {
-        "fr": "Titres putaclic : après 2 000 exemples",
-        "en": "Clickbait: after 2,000 examples"
+        "fr": "Putaclic : fine-tuning, 2 000 exemples",
+        "en": "Clickbait: fine-tuning, 2,000 examples"
       },
       "engine": "laya 0.7.1 (PyTorch, CUDA)",
       "config": "laya.train, 4 époques, micro-lots de 8",
@@ -122,8 +122,8 @@
     {
       "id": "nemo",
       "label": {
-        "fr": "Titres putaclic : Nemotron 8B, sans entraînement",
-        "en": "Clickbait: Nemotron 8B, no training"
+        "fr": "Putaclic : Nemotron 8B en zero-shot",
+        "en": "Clickbait: Nemotron 8B in zero-shot"
       },
       "engine": "llama.cpp b13528",
       "config": "-ngl 99 -c 16384",
@@ -145,8 +145,8 @@
     {
       "id": "isot",
       "label": {
-        "fr": "Fausses infos : entraîné et testé sur la même source",
-        "en": "Fake news: trained and tested on the same source"
+        "fr": "Fake news : test sur la source d’entraînement",
+        "en": "Fake news: tested on the training source"
       },
       "engine": "laya 0.7.1 (PyTorch, CUDA)",
       "config": "laya.train, 4 époques, micro-lots de 8",
@@ -168,8 +168,8 @@
     {
       "id": "liar",
       "label": {
-        "fr": "Fausses infos : testé sur des déclarations vérifiées",
-        "en": "Fake news: tested on fact-checked claims"
+        "fr": "Fake news, hors distribution : déclarations vérifiées",
+        "en": "Fake news, out of distribution: verified claims"
       },
       "engine": "laya 0.7.1 (PyTorch, CUDA)",
       "config": "laya.train, 4 époques, micro-lots de 8",
@@ -191,8 +191,8 @@
     {
       "id": "covid",
       "label": {
-        "fr": "Fausses infos : testé sur des tweets sur le Covid",
-        "en": "Fake news: tested on Covid tweets"
+        "fr": "Fake news, hors distribution : tweets sur le Covid",
+        "en": "Fake news, out of distribution: Covid tweets"
       },
       "engine": "laya 0.7.1 (PyTorch, CUDA)",
       "config": "laya.train, 4 époques, micro-lots de 8",

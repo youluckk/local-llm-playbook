@@ -1,21 +1,35 @@
-## À quoi il sert
+## Objectif
 
-Pour discuter, écrire, résumer et corriger. Il tient en entier sur une carte de 12 Go, avec de la place pour de longs documents. Sur une carte de 8 Go, c'est plus juste : il occupait un peu plus de 7 Go chez nous avec 16 000 tokens de contexte.
+Évaluer un modèle de chat généraliste qui tient entièrement en VRAM, en français, sur des tâches courantes : rédaction, résumé, correction.
 
-## Ce qu'on a vu
+## Stack
 
-- Il écrit à 58 tokens par seconde, et ralentit peu sur les longs textes : 44 après un document de 56 000 tokens, où il retrouve la clé cachée.
-- Son français est bon, dans un mail comme dans une explication pour un enfant. Son résumé d'une réunion est clair, mais déforme un détail : Lucie devait donner une réponse avant le 10 avril, pas obtenir les autorisations.
-- Interrogé trois fois sur un roman que nous avons inventé, il répond trois fois qu'il n'en trouve aucune trace.
-- Calcul d'horaires et accords des participes : justes trois fois sur trois.
-- Les deux fonctions Python demandées passent leurs tests.
+- **Modèle** : Gemma 4 12B, dense, GGUF `Q4_0` issu d'un entraînement avec quantification (QAT), 6,5 Go.
+- **Moteur** : llama.cpp b13528, toutes les couches sur le GPU (`-ngl 99`).
+- **Contexte** : 16 384 tokens, cache KV en `q8_0`. 65 536 pour le test de contexte long.
 
-## Les pièges
+## Protocole
 
-- Il réfléchit longtemps, même quand ce n'est pas utile. « Cinq repas, quatre mots chacun » lui prend de 42 à 66 secondes. Sans réflexion, il réussit aussi trois fois sur trois, en une seconde.
-- Il peut réfléchir jusqu'à sa limite sans rien répondre. C'est arrivé sur une petite énigme et sur une demande de monologue, avec plus de 4 000 tokens disponibles.
-- Pour un simple mail, il propose trois versions. Précisez que vous n'en voulez qu'une.
+- **Débit** : moyenne sur 4 prompts courts.
+- **Contexte** : needle-in-a-haystack jusqu'à 56 000 tokens.
+- **Français** : prompts posés un à un à température 1, trois runs au plus, réponses relues à la main.
+- **Code** : deux fonctions Python, validées par des tests unitaires.
 
-## Limites du test
+## Résultats
 
-Une seule machine. Trois réponses par question au plus, relues par nos soins. Le tableau des refus compte trois questions : à la quatrième, il n'a pas répondu. Nous n'avons testé ni les images ni le son.
+- **Débit** : 58,4 tokens/s, puis 44,1 avec 56 000 tokens de contexte, où le needle est restitué.
+- **Rédaction** : bon français, dans un mail comme dans une explication vulgarisée. Le résumé de réunion déforme un fait : Lucie devait donner une réponse avant le 10 avril, pas obtenir les autorisations.
+- **Hallucinations** : interrogé trois fois sur un roman inventé, il répond trois fois qu'il ne le connaît pas.
+- **Calcul d'horaires et accords** : 3 runs sur 3 corrects.
+- **Code** : les deux fonctions passent leurs tests.
+
+## Points d'attention
+
+- **Le mode raisonnement coûte cher sur les prompts simples.** « Cinq repas, quatre mots chacun » prend 42 à 66 secondes avec raisonnement, une seconde sans, pour le même taux de réussite (3 sur 3).
+- **Boucles de raisonnement** : il peut épuiser son budget de tokens sans produire de réponse. C'est arrivé sur une énigme et sur un monologue, avec plus de 4 000 tokens disponibles.
+- **VRAM** : un peu plus de 7 Go avec 16 000 tokens de contexte. C'est juste pour une carte de 8 Go.
+- **Verbosité** : pour un mail, il propose trois variantes. Demandez-en une seule dans le prompt.
+
+## Limites
+
+Une seule machine, trois runs par prompt au plus. Le tableau des refus compte trois questions : la quatrième est restée sans réponse. Nous n'avons testé ni les images ni l'audio.
