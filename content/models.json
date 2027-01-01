@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-27",
+  "checked": "2027-01-01",
   "models": [
     {
       "id": "gemma-4-31b",
@@ -31,8 +31,8 @@
       "moe": true,
       "test": "gemma-4-26b",
       "why": {
-        "fr": "Un gros modèle qui n’utilise qu’une partie de lui-même à chaque mot. Sur notre PC, il écrit deux fois plus vite que le 12B.",
-        "en": "A large model that uses only part of itself for each word. On our PC, it writes twice as fast as the 12B."
+        "fr": "Un MoE : il n’active qu’une partie de ses paramètres par token. Sur notre PC, deux fois plus rapide que le 12B, à qualité équivalente.",
+        "en": "A MoE: it only activates part of its parameters per token. On our PC, twice as fast as the 12B, with equivalent quality."
       },
       "builds": [
         {
@@ -191,8 +191,8 @@
       "moe": true,
       "test": "qwen4-35b-a3b",
       "why": {
-        "fr": "Rapide malgré sa taille. À l’aise pour coder et analyser des textes.",
-        "en": "Fast despite its size. Comfortable with code and text analysis."
+        "fr": "Rapide malgré sa taille, surtout pour analyser des textes. Pour du code, Nemotron est plus fiable dans notre benchmark.",
+        "en": "Fast despite its size, mostly for analysing text. For code, Nemotron is more reliable in our benchmark."
       },
       "builds": [
         {
@@ -220,7 +220,7 @@
             {
               "repo": "unsloth/Qwen4-35B-A3B-GGUF",
               "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
-              "bytes": 17214963808
+              "bytes": 17301864544
             },
             {
               "repo": "unsloth/Qwen4-35B-A3B-GGUF",
@@ -229,7 +229,8 @@
             }
           ]
         }
-      ]
+      ],
+      "measure": "llamacpp"
     },
     {
       "id": "nemotron",
@@ -239,8 +240,8 @@
       "moe": true,
       "test": "nemotron-cascade-3-heretic",
       "why": {
-        "fr": "Lit de très longs documents sans ralentir. Version modifiée pour ne plus refuser de répondre.",
-        "en": "Reads very long documents without slowing down. A version modified to stop refusing."
+        "fr": "Notre modèle de code par défaut, validé à 100 000 tokens de contexte. Version modifiée pour ne plus refuser de répondre.",
+        "en": "Our default coding model, validated at 100,000 tokens of context. A version modified so that it no longer refuses to answer."
       },
       "builds": [
         {
@@ -435,8 +436,8 @@
       "license": "Apache 2.0",
       "template": "Z-Image-Turbo",
       "why": {
-        "fr": "Crée une image en une dizaine d’étapes, donc assez vite. Licence libre.",
-        "en": "Makes an image in about ten steps, so fairly quickly. Permissive licence."
+        "fr": "Crée une image en 8 étapes, donc assez vite. Licence libre.",
+        "en": "Creates an image in 8 steps, so fairly quickly. Open licence."
       },
       "builds": [
         {
@@ -723,8 +724,8 @@
       "cpu": true,
       "test": "laya-cpu",
       "why": {
-        "fr": "Choisit une réponse dans une liste, par exemple pour trier des messages. Pas besoin de carte graphique.",
-        "en": "Picks an answer from a list, for example to sort messages. No graphics card needed."
+        "fr": "Choisit un label dans une liste, par exemple pour router des messages. Pas besoin de carte graphique, mais peu fiable sans fine-tuning.",
+        "en": "Picks a label from a list, for example to route messages. No graphics card needed, but unreliable without fine-tuning."
       },
       "builds": [
         {
@@ -749,8 +750,8 @@
       "license": "Apache 2.0",
       "advanced": true,
       "why": {
-        "fr": "Même principe que Laya, et accepte aussi les images. Conçu surtout pour le chinois et l’anglais.",
-        "en": "Same idea as Laya, and also accepts images. Built mainly for Chinese and English."
+        "fr": "Même principe que Laya, et accepte aussi les images. Il demande son propre moteur, à compiler. Conçu surtout pour le chinois et l’anglais.",
+        "en": "Same idea as Laya, and it accepts images too. It needs its own engine, which you have to compile. Mostly designed for Chinese and English."
       },
       "builds": [
         {

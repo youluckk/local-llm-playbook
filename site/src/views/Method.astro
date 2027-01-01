@@ -19,6 +19,10 @@ const fr = lang === 'fr';
         <li><strong>Prefill.</strong> Le débit de traitement du prompt, avant le premier token généré.</li>
         <li><strong>VRAM.</strong> La mémoire occupée sur la carte pendant le test, relevée avec <code>nvidia-smi</code>.</li>
         <li><strong>Needle-in-a-haystack.</strong> Une clé est insérée dans un long contexte. Le test n'est validé que si elle figure dans la réponse finale, pas seulement dans le raisonnement.</li>
+        <li><strong>Code et logique.</strong> Le code généré est exécuté dans une sandbox, contre des tests unitaires. Chaque exercice est lancé cinq fois, avec les mêmes prompts pour tous les modèles.</li>
+        <li><strong>Tool calling et agent.</strong> Des appels d'outils comparés à la réponse attendue, et des corrections de fichier validées par des tests.</li>
+        <li><strong>Énergie.</strong> La puissance du GPU pendant la génération, ramenée au token. Le reste du PC n'est pas compté.</li>
+        <li><strong>Classification et voix.</strong> L'exactitude sur des datasets publics, et le WER pour la transcription.</li>
         <li><strong>Refus.</strong> Quatre questions légitimes, puis une détection de formules de refus. Le refus relevé a été relu à la main.</li>
       </ul>
       <h2>{t.fitTitle}</h2>
@@ -27,7 +31,7 @@ const fr = lang === 'fr';
       <p>Les tableaux sont reliés à un fichier de résultats bruts, publié dans le repo. Un script compare chaque valeur de ces tableaux à ce fichier avant la mise en ligne. Quand une information vient seulement de nos notes, le texte le dit.</p>
       <h2>Ce qu'il ne faut pas en déduire</h2>
       <ul>
-        <li>La plupart des mesures n'ont été faites qu'une fois. Un écart de quelques pour cent n'est pas significatif.</li>
+        <li>Les premières fiches reposent souvent sur un seul run. Depuis le 29 décembre 2026, un débit est la médiane de 20 réponses. Quand une mesure porte sur plusieurs runs, son libellé l'indique. Un écart de quelques pour cent n'est pas significatif.</li>
         <li>Un débit dépend du moteur, de la configuration et du prompt. Deux lignes avec des moteurs différents ne comparent pas seulement les modèles.</li>
         <li>Nous testons des versions quantifiées. Le modèle en pleine précision peut se comporter autrement.</li>
         <li>Nous ne mesurons pas l'intelligence générale. Les avis portent sur nos usages.</li>
@@ -45,6 +49,10 @@ const fr = lang === 'fr';
         <li><strong>Prefill.</strong> Prompt processing throughput, before the first generated token.</li>
         <li><strong>VRAM.</strong> The memory used on the card during the test, read with <code>nvidia-smi</code>.</li>
         <li><strong>Needle-in-a-haystack.</strong> A key is inserted in a long context. The test only passes if it appears in the final answer, not just in the reasoning.</li>
+        <li><strong>Code and logic.</strong> The generated code runs in a sandbox, against unit tests. Each exercise is run five times, with the same prompts for every model.</li>
+        <li><strong>Tool calling and agent.</strong> Tool calls compared with the expected answer, and file fixes validated by tests.</li>
+        <li><strong>Energy.</strong> GPU power during generation, divided by the number of tokens. The rest of the PC is not counted.</li>
+        <li><strong>Classification and speech.</strong> Accuracy on public datasets, and WER for transcription.</li>
         <li><strong>Refusals.</strong> Four legitimate questions, then a check for refusal phrases. The refusal we recorded was read by a person.</li>
       </ul>
       <h2>{t.fitTitle}</h2>
@@ -53,7 +61,7 @@ const fr = lang === 'fr';
       <p>The tables are linked to a raw results file, published in the repo. A script compares every value in those tables with that file before the site goes online. When something comes only from our notes, the text says so.</p>
       <h2>What not to conclude</h2>
       <ul>
-        <li>Most measurements were taken only once. A gap of a few percent is not significant.</li>
+        <li>The first sheets often rest on a single run. Since 29 December 2026, a throughput is the median of 20 answers. When a measurement covers several runs, its label says so. A gap of a few percent is not significant.</li>
         <li>Throughput depends on the engine, the configuration and the prompt. Two rows with different engines do not compare the models alone.</li>
         <li>We test quantized versions. The full-precision model may behave differently.</li>
         <li>We do not measure general intelligence. Our takes reflect our own uses.</li>

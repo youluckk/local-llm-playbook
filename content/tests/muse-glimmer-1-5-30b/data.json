@@ -18,8 +18,8 @@
     "en": "Front-end, creative writing"
   },
   "summary": {
-    "fr": "Le meilleur front-end en one-shot de nos tests. Un 30B dense qui tient entièrement dans 12 Go de VRAM, mais avec un débit près de quatre fois inférieur à celui de Qwen4.",
-    "en": "The best one-shot front-end in our tests. A dense 30B that fits entirely in 12 GB of VRAM, but with almost four times less throughput than Qwen4."
+    "fr": "Le meilleur front-end en one-shot de nos tests. Un 30B dense qui tient entièrement dans 12 Go de VRAM, mais avec un débit environ cinq fois inférieur à celui de Qwen4 sur Strata.",
+    "en": "The best one-shot front-end in our tests. A dense 30B that fits entirely in 12 GB of VRAM, but with about five times less throughput than Qwen4 on Strata."
   },
   "model": {
     "publisher": {

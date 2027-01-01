@@ -2,8 +2,8 @@
   "source": "Artificial Analysis",
   "url": "https://artificialanalysis.ai/leaderboards/models",
   "metric": "Artificial Analysis Intelligence Index v5.1.1",
-  "read_on": "2026-12-27",
-  "note": "Sélection : un modèle par grand laboratoire, deux gros modèles ouverts, deux petits modèles en ligne, trois modèles ouverts qui tiennent sur un PC. Scores recopiés tels quels.",
+  "read_on": "2027-01-01",
+  "note": "Sélection : un modèle par grand laboratoire, deux gros modèles ouverts, deux petits modèles en ligne, quatre modèles ouverts que nous savons faire tourner sur un PC. Scores recopiés tels quels.",
   "models": [
     {
       "name": "Claude Opus 5.6",
@@ -39,6 +39,12 @@
       "name": "Claude Haiku 5.5",
       "as_listed": "Claude Haiku 5.5 Max",
       "where": "online",
+      "index": 34
+    },
+    {
+      "name": "Mistral 5 Nano",
+      "as_listed": "Mistral 5 Nano Max",
+      "where": "home",
       "index": 34
     },
     {

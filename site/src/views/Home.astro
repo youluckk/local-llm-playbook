@@ -63,7 +63,7 @@ const bars = speeds.map((v) => 'width:' + Math.round((100 * v) / top) + '%');
       <a href={href(lang, 'learn')}>
         <span class="draw dots" aria-hidden="true">{Array.from({ length: 24 }, (_, i) => <i class={[5, 12, 19].includes(i) ? 'hit' : ''}></i>)}</span>
         <h2>{fr ? 'Comprendre' : 'Understand'}</h2>
-        <p>{fr ? 'VRAM, tokens, compression : les idées utiles, dessinées.' : 'VRAM, tokens, compression: the useful ideas, drawn.'}</p>
+        <p>{fr ? 'VRAM, tokens, quantification : les notions de base, illustrées.' : 'VRAM, tokens, quantization: the core concepts, illustrated.'}</p>
       </a>
       <a href={href(lang, 'tests')}>
         <span class="draw race" aria-hidden="true">{bars.map((w) => <i style={w}></i>)}</span>

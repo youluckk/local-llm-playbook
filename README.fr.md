@@ -6,7 +6,7 @@
 
 Quelle IA pouvez-vous faire tourner chez vous, gratuitement et sans envoyer vos données ? Le site reconnaît votre carte graphique, propose les modèles qui conviennent à votre PC, et vous guide jusqu'à la première réponse.
 
-Pas besoin de s'y connaître : chaque terme est expliqué, avec des dessins.
+L'accueil est un guide pas à pas. Les fiches de test s'adressent aux développeurs : objectif, stack, protocole, résultats et limites, avec un glossaire illustré.
 
 ![L'accueil : votre PC en carrés de mémoire, puis ce que vous pouvez faire avec](docs/accueil.webp)
 
@@ -18,7 +18,7 @@ Nos conseils s'appuient sur des tests faits sur un vrai PC (RTX 4070 SUPER, 12 G
 | Modèle | Taille | Débit | Moteur | Contexte validé | Verdict |
 |---|---:|---:|---|---:|---|
 | Nemotron Cascade-3 30B Heretic | 17,6 Go | 84,7 tokens/s | llama.cpp b13528 | 100 002 tokens | Adopté |
-| Qwen4 35B-A3B | 26,8 Go | 146,8 tokens/s | Betelgeuse v0.10.0 + DFlash2 | 30 486 tokens | Adopté |
+| Qwen4 35B-A3B | 26,8 Go | 206,1 tokens/s | Strata v0.2.44 + DFlash2 | 91 892 tokens | Adopté |
 | Muse Glimmer 1.5 30B | 10,4 Go | 38,8 tokens/s | llama.cpp b13528 | 46 830 tokens | Usage ciblé |
 | Qwen3-VL 8B | 7,3 Go | 68,5 tokens/s | llama.cpp b13528 | 16 724 tokens | Usage ciblé |
 | Laya | 0,4 Go | 48 ms par décision | llama.cpp b13528 (CPU, 8 threads) | sans objet | Usage ciblé |
@@ -29,15 +29,15 @@ Nos conseils s'appuient sur des tests faits sur un vrai PC (RTX 4070 SUPER, 12 G
 | Mistral 5 Nano | 31,7 Go | 79,0 tokens/s | Strata v0.2.48 | 70 462 tokens | Adopté |
 <!-- tests:fin -->
 
-La vitesse dépend du moteur autant que du modèle : les lignes ne se comparent pas directement si le moteur change. Chaque chiffre vient d'un fichier publié dans [`content/raw`](content/raw), et un script vérifie qu'il correspond. Une seule machine, souvent une seule mesure : vos résultats seront différents.
+Le débit dépend du moteur autant que du modèle : les lignes ne se comparent pas directement si le moteur change. Chaque chiffre vient d'un fichier publié dans [`content/raw`](content/raw), et un script vérifie qu'il correspond. Une seule machine : vos résultats seront différents.
 
 ## Le site
 
 - **Choisir** : votre matériel est détecté dans le navigateur, sans rien envoyer. Vous choisissez un usage (discuter, coder, images, vidéo, voix, tri), comparez deux ou trois options, puis suivez les étapes pour Windows, Mac ou Linux.
-- **Comprendre** : cinq idées dessinées, puis les notions plus avancées.
-- **Tester** : un parcours en quatre étapes. On choisit un modèle selon votre PC (ou n'importe quel GGUF de Hugging Face), on l'installe avec LM Studio, Ollama ou llama.cpp, puis la page mesure sa vitesse, l'effet de la température et de la quantisation, et ce qu'il sait faire. Vos questions et ses réponses ne quittent pas votre machine.
-- **Mesures** : nos mesures en graphes (vitesse, électricité, longs documents, réglages), toutes faites sur le PC décrit en haut de la page, avec la commande pour les refaire. Les scores publiés par d'autres sont à part.
-- **Journal** : tous nos tests et nos expériences, comme une usine à sites web qui tourne sur un seul PC. On les filtre par sujet, on les trie par vitesse, taille ou avis, et chaque publication renvoie à celles qu'elle utilise.
+- **Comprendre** : cinq notions de base illustrées, puis les plus avancées : offload, cache KV, décodage spéculatif.
+- **Tester** : un parcours en quatre étapes. On choisit un modèle selon votre PC (ou n'importe quel GGUF de Hugging Face), on l'installe avec LM Studio, Ollama ou llama.cpp, puis la page mesure sa vitesse, l'effet de la température et de la quantification, et ce qu'il sait faire. Vos questions et ses réponses ne quittent pas votre machine.
+- **Mesures** : nos mesures en graphes (benchmark de code, débit, énergie, contexte long, offload, sampling), toutes faites sur le PC décrit en haut de la page, avec la commande pour les refaire. Les scores publiés par d'autres sont à part.
+- **Journal** : tous nos benchmarks et nos projets, comme un pipeline local de génération de sites. On les filtre par sujet, on les trie par débit, taille ou verdict, et chaque publication renvoie à celles qu'elle utilise.
 
 ## Le labo
 

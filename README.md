@@ -6,7 +6,7 @@
 
 Which AI can you run at home, for free and without sending your data anywhere? The site recognises your graphics card, suggests the models that suit your PC, and guides you to the first answer.
 
-You do not need to be an expert: every term is explained, with drawings.
+The home page is a step-by-step guide. The test sheets are written for developers: goal, stack, method, results and limits, with an illustrated glossary.
 
 ![The home page: your PC as squares of memory, then what you can do with it](docs/home.webp)
 
@@ -18,7 +18,7 @@ Our advice rests on tests run on a real PC (RTX 4070 SUPER, 12 GB of VRAM), fail
 | Model | Size | Throughput | Engine | Validated context | Verdict |
 |---|---:|---:|---|---:|---|
 | Nemotron Cascade-3 30B Heretic | 17.6 GB | 84.7 tokens/s | llama.cpp b13528 | 100,002 tokens | Adopted |
-| Qwen4 35B-A3B | 26.8 GB | 146.8 tokens/s | Betelgeuse v0.10.0 + DFlash2 | 30,486 tokens | Adopted |
+| Qwen4 35B-A3B | 26.8 GB | 206.1 tokens/s | Strata v0.2.44 + DFlash2 | 91,892 tokens | Adopted |
 | Muse Glimmer 1.5 30B | 10.4 GB | 38.8 tokens/s | llama.cpp b13528 | 46,830 tokens | Specific use |
 | Qwen3-VL 8B | 7.3 GB | 68.5 tokens/s | llama.cpp b13528 | 16,724 tokens | Specific use |
 | Laya | 0.4 GB | 48 ms per decision | llama.cpp b13528 (CPU, 8 threads) | not applicable | Specific use |
@@ -29,15 +29,15 @@ Our advice rests on tests run on a real PC (RTX 4070 SUPER, 12 GB of VRAM), fail
 | Mistral 5 Nano | 31.7 GB | 79.0 tokens/s | Strata v0.2.48 | 70,462 tokens | Adopted |
 <!-- tests:end -->
 
-Speed depends on the engine as much as on the model, so rows with different engines are not directly comparable. Every number comes from a file published in [`content/raw`](content/raw), and a script checks that it matches. One machine, often one measurement: your results will differ.
+Throughput depends on the engine as much as on the model, so rows with different engines are not directly comparable. Every number comes from a file published in [`content/raw`](content/raw), and a script checks that it matches. One machine: your results will differ.
 
 ## The site
 
 - **Choose**: your hardware is detected in the browser, with nothing sent. Pick a use (chat, code, images, video, voice, sorting), compare two or three options, then follow the steps for Windows, Mac or Linux.
-- **Learn**: five drawn ideas, then the more advanced ones.
+- **Learn**: five core concepts, illustrated, then the more advanced ones: offload, KV cache, speculative decoding.
 - **Test**: a four-step path. You choose a model that suits your PC (or any GGUF from Hugging Face), install it with LM Studio, Ollama or llama.cpp, then the page measures its speed, the effect of temperature and quantization, and what it can do. Your questions and its answers never leave your machine.
-- **Measurements**: our own measurements in charts (speed, electricity, long documents, settings), all made on the PC described at the top of the page, with the command to repeat them. Scores published by others are kept apart.
-- **Journal**: all our tests and experiments, such as a website factory running on a single PC. Filter them by topic, sort them by speed, size or opinion, and follow the links between posts.
+- **Measurements**: our own measurements in charts (coding benchmark, throughput, energy, long context, offload, sampling), all made on the PC described at the top of the page, with the command to repeat them. Scores published by others are kept apart.
+- **Journal**: all our benchmarks and projects, such as a local website generation pipeline. Filter them by topic, sort them by throughput, size or verdict, and follow the links between posts.
 
 ## The lab
 
