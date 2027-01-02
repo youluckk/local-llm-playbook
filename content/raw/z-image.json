@@ -1,0 +1,155 @@
+{
+ "date": "2027-01-01",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "vram_total_mib": 12282
+ },
+ "engine": "ComfyUI v0.46.0",
+ "model": "Comfy-Org/z_image_turbo, int8",
+ "files_gib": {
+  "z_image_turbo_int8_convrot.safetensors": 5.78,
+  "qwen_3_4b_fp8_mixed.safetensors": 5.25,
+  "ae.safetensors": 0.31
+ },
+ "settings": {
+  "steps": 8,
+  "cfg": 1.0,
+  "sampler": "res_multistep",
+  "scheduler": "simple",
+  "shift": 3.0
+ },
+ "first_image_s": 23.01,
+ "vram_peak_mib": 11815,
+ "temp_max_c": 79,
+ "sizes": {
+  "512": {
+   "images": 3,
+   "median_s": 3.94,
+   "min_s": 3.82,
+   "max_s": 4.23
+  },
+  "768": {
+   "images": 3,
+   "median_s": 7.74,
+   "min_s": 7.64,
+   "max_s": 7.81
+  },
+  "1024": {
+   "images": 30,
+   "median_s": 13.72,
+   "min_s": 13.64,
+   "max_s": 14.22
+  },
+  "1536": {
+   "images": 3,
+   "median_s": 32.54,
+   "min_s": 32.53,
+   "max_s": 32.58
+  }
+ },
+ "prompts": {
+  "texte": "A bakery chalkboard sign that reads exactly: PAIN AU LEVAIN 4 EUROS, white chalk handwriting, warm morning light, photo",
+  "mains": "Close-up photo of two hands kneading bread dough on a floured wooden table, natural light, all fingers clearly visible",
+  "compte": "Exactly five red apples and two green pears in a row on a grey stone table, studio photo, top view",
+  "position": "A blue ceramic mug to the left of a yellow book, a small cactus on top of the book, plain white background, photo",
+  "cuisine": "A Breton buckwheat galette, thin dark brown crepe folded into a square with ham, melted cheese and a fried egg showing in the centre, on a plate, photo",
+  "verre": "A clear glass teapot full of mint tea on a window sill, sunlight refracting through the glass, realistic reflections, photo",
+  "nuit": "A narrow street in the rain at night, neon reflections on wet cobblestones, no people, cinematic photo",
+  "animal": "A red fox sitting in fresh snow, looking at the camera, sharp fur detail, soft overcast light, wildlife photo",
+  "dessin": "A linocut illustration of a lighthouse on a cliff with big waves, two colours, navy blue and cream, visible carving texture",
+  "schema": "A clean flat infographic of a water cycle with sea, cloud, rain, mountain and river, arrows between them, no text, pastel colours"
+ },
+ "judged_by_eye_1024": {
+  "texte": {
+   "ok": 3,
+   "total": 3,
+   "note": "Mots exacts sur les trois images. Un point en trop sur deux d’entre elles."
+  },
+  "mains": {
+   "ok": 3,
+   "total": 3,
+   "note": "Deux mains, doigts cohérents."
+  },
+  "compte": {
+   "ok": 2,
+   "total": 3,
+   "note": "Cinq pommes et deux poires sur deux images, quatre poires sur la troisième. Les fruits sont sur deux rangs au lieu d’un."
+  },
+  "position": {
+   "ok": 3,
+   "total": 3,
+   "note": "Tasse à gauche, cactus sur le livre."
+  },
+  "cuisine": {
+   "ok": 3,
+   "total": 3,
+   "note": "Pâte brune pliée en carré, jambon, fromage et œuf visibles."
+  },
+  "verre": {
+   "ok": 3,
+   "total": 3,
+   "note": "Transparence et reflets crédibles."
+  },
+  "nuit": {
+   "ok": 1,
+   "total": 3,
+   "note": "Ruelle et pluie crédibles partout, mais des néons sur une seule image."
+  },
+  "animal": {
+   "ok": 3,
+   "total": 3,
+   "note": "Renard net et crédible."
+  },
+  "dessin": {
+   "ok": 0,
+   "total": 3,
+   "note": "Style gravure réussi, mais des touches de jaune, d’orange ou de bleu clair en plus des deux couleurs demandées."
+  },
+  "schema": {
+   "ok": 0,
+   "total": 3,
+   "note": "Éléments présents et sans texte, mais des flèches sans pointe ou à double sens."
+  }
+ },
+ "runs": [
+  {"subject": "texte", "size": 1024, "seed": 11, "seconds": 14.12},
+  {"subject": "texte", "size": 1024, "seed": 12, "seconds": 13.72},
+  {"subject": "texte", "size": 1024, "seed": 13, "seconds": 13.71},
+  {"subject": "mains", "size": 1024, "seed": 11, "seconds": 14.2},
+  {"subject": "mains", "size": 1024, "seed": 12, "seconds": 13.65},
+  {"subject": "mains", "size": 1024, "seed": 13, "seconds": 13.66},
+  {"subject": "compte", "size": 1024, "seed": 11, "seconds": 14.2},
+  {"subject": "compte", "size": 1024, "seed": 12, "seconds": 13.67},
+  {"subject": "compte", "size": 1024, "seed": 13, "seconds": 13.67},
+  {"subject": "position", "size": 1024, "seed": 11, "seconds": 14.21},
+  {"subject": "position", "size": 1024, "seed": 12, "seconds": 13.7},
+  {"subject": "position", "size": 1024, "seed": 13, "seconds": 13.69},
+  {"subject": "cuisine", "size": 1024, "seed": 11, "seconds": 14.22},
+  {"subject": "cuisine", "size": 1024, "seed": 12, "seconds": 13.73},
+  {"subject": "cuisine", "size": 1024, "seed": 13, "seconds": 13.73},
+  {"subject": "verre", "size": 1024, "seed": 11, "seconds": 14.22},
+  {"subject": "verre", "size": 1024, "seed": 12, "seconds": 13.72},
+  {"subject": "verre", "size": 1024, "seed": 13, "seconds": 13.72},
+  {"subject": "nuit", "size": 1024, "seed": 11, "seconds": 14.18},
+  {"subject": "nuit", "size": 1024, "seed": 12, "seconds": 13.67},
+  {"subject": "nuit", "size": 1024, "seed": 13, "seconds": 13.67},
+  {"subject": "animal", "size": 1024, "seed": 11, "seconds": 14.16},
+  {"subject": "animal", "size": 1024, "seed": 12, "seconds": 13.64},
+  {"subject": "animal", "size": 1024, "seed": 13, "seconds": 13.64},
+  {"subject": "dessin", "size": 1024, "seed": 11, "seconds": 14.21},
+  {"subject": "dessin", "size": 1024, "seed": 12, "seconds": 13.73},
+  {"subject": "dessin", "size": 1024, "seed": 13, "seconds": 13.69},
+  {"subject": "schema", "size": 1024, "seed": 11, "seconds": 14.19},
+  {"subject": "schema", "size": 1024, "seed": 12, "seconds": 13.68},
+  {"subject": "schema", "size": 1024, "seed": 13, "seconds": 13.67},
+  {"subject": "animal", "size": 512, "seed": 21, "seconds": 4.23},
+  {"subject": "animal", "size": 512, "seed": 22, "seconds": 3.82},
+  {"subject": "animal", "size": 512, "seed": 23, "seconds": 3.94},
+  {"subject": "animal", "size": 768, "seed": 21, "seconds": 7.74},
+  {"subject": "animal", "size": 768, "seed": 22, "seconds": 7.81},
+  {"subject": "animal", "size": 768, "seed": 23, "seconds": 7.64},
+  {"subject": "animal", "size": 1536, "seed": 21, "seconds": 32.58},
+  {"subject": "animal", "size": 1536, "seed": 22, "seconds": 32.53},
+  {"subject": "animal", "size": 1536, "seed": 23, "seconds": 32.54}
+ ]
+}

@@ -13,6 +13,7 @@ import offload from '../../../content/raw/experience-carte.json';
 import heat from '../../../content/raw/experience-temperature.json';
 import french from '../../../content/raw/gemma-4-francais.json';
 import exam from '../../../content/raw/experience-examen.json';
+import tough from '../../../content/raw/examen-dur.json';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = ui[lang], fr = lang === 'fr';
@@ -51,6 +52,8 @@ const strict = Object.entries(french.models).map(([slug, m]) => {
 // Examen commun : les quatre exercices les plus difficiles, cinq fois chacun, du plus rapide au plus lent.
 const sat = Object.values(exam.models).flatMap((m) => ('exercises_16000' in m && 'exercises_4000' in m ? [{ name: m.model.replace('30B Heretic', '30B').replace('1.5 30B ', ''), engine: m.engine, speed: m.speed.median_tok_s, joules: m.speed.median_joules_per_token, hard: m.exercises_16000, easy: m.exercises_4000 }] : [])).sort((a, b) => a.hard.median_seconds - b.hard.median_seconds);
 const sharp = sat.filter((m) => m.hard.ok === m.hard.total), swift = sat[0], wordy = sharp.at(-1)!;
+// Benchmark difficile : huit fonctions longues. Un modèle arrêté avant la fin n'est pas classé.
+const uphill = Object.values(tough.models).filter((m) => m.complete).sort((a, b) => b.pct - a.pct), crest = uphill[0];
 const strataQ = tests.find((x) => x.slug === 'strata')!.measures.find((m) => m.id === 'short')!, strataWh = (exam.models['qwen4-strata48'].speed.median_joules_per_token * 1000) / 3600, g26 = exam.models['gemma4-26b'];
 const best = aa.models[0], bestHome = aa.models.find((m) => m.where === 'home')!;
 const where = { online: L('en ligne', 'online'), server: L('ouvert, pour serveur', 'open, needs a server'), home: L('ouvert, tourne sur un PC', 'open, runs on a PC') } as Record<string, string>;
@@ -64,7 +67,7 @@ const last = pts.at(-1)!, prev = pts.at(-2)!, cpu = pts[0];
 const cold = heat.points[0], hot = heat.points.at(-1)!;
 const when = (d: string) => date(lang, d);
 const groups: [string, string, [string, string][]][] = [
-  ['notre-pc', L('Mesuré sur notre PC', 'Measured on our PC'), [['examen', L('Benchmark de code', 'Coding benchmark')], ['vitesse', L('Débit de génération', 'Generation throughput')], ['energie', L('Énergie par token', 'Energy per token')], ['longs-textes', L('Contexte long', 'Long context')], ['carte', L('Offload GPU et CPU', 'GPU and CPU offload')], ['reflexion', L('Mode raisonnement', 'Reasoning mode')], ['temperature', L('Température', 'Temperature')], ['mesures', L('Fiches de test', 'Test sheets')]]],
+  ['notre-pc', L('Mesuré sur notre PC', 'Measured on our PC'), [['examen', L('Benchmark de code', 'Coding benchmark')], ['examen-dur', L('Benchmark difficile', 'Hard benchmark')], ['vitesse', L('Débit de génération', 'Generation throughput')], ['energie', L('Énergie par token', 'Energy per token')], ['longs-textes', L('Contexte long', 'Long context')], ['carte', L('Offload GPU et CPU', 'GPU and CPU offload')], ['reflexion', L('Mode raisonnement', 'Reasoning mode')], ['temperature', L('Température', 'Temperature')], ['mesures', L('Fiches de test', 'Test sheets')]]],
   ['scores-publics', L('Scores publics', 'Public scores'), [['ecart', L('Modèles locaux et API', 'Local models and APIs')], ['compression', L('Impact de la quantification', 'Impact of quantization')]]],
 ];
 const machine: [string, string, string][] = [
@@ -97,7 +100,15 @@ const longKeys = [...new Set(long.map((x) => family(x.name)))].filter((f) => !!f
       facts={[[L('Machine', 'Machine'), pc], [L('Moteur', 'Engine'), L('voir le tableau', 'see the table')], [L('Date', 'Date'), L(`du ${when(exam.date)} au 1er janvier 2027`, `${when(exam.date)} to 1 January 2027`)]]} raw={['experience-examen.json']}
       cols={[t.colModel, L('Réussites', 'Passes'), L('Latence médiane', 'Median latency'), L('Tokens générés', 'Generated tokens'), t.colSpeed, L('Joules par token', 'Joules per token'), t.colEngine]} rows={sat.map((m) => [m.name, `${m.hard.ok} / ${m.hard.total}`, `${n(m.hard.median_seconds, 1)} s`, n(m.hard.median_tokens), `${n(m.speed, 1)} ${tok}`, n(m.joules, 2), m.engine])}>
       <Bars rows={sat.map((m) => ({ label: m.name, sub: L(`${m.hard.ok} réussites sur ${m.hard.total}`, `${m.hard.ok} passes out of ${m.hard.total}`), value: m.hard.median_seconds, text: `${n(m.hard.median_seconds)} s` }))} />
-      <p slot="note">{L('Latence médiane de bout en bout, raisonnement compris, avec max_tokens à 16 000. Plus bas est mieux, à taux de réussite égal. Avec vingt réponses par modèle, un écart de deux ou trois réussites n’est pas significatif.', 'Median end-to-end latency, reasoning included, with max_tokens at 16,000. Lower is better, at an equal pass rate. With twenty answers per model, a gap of two or three passes is not significant.')} <a href={testHref(lang, 'examen-commun')}>{L('Lire l’expérience', 'Read the experiment')}</a></p>
+      <p slot="note">{L('Latence médiane de bout en bout, raisonnement compris, avec max_tokens à 16 000. Plus bas est mieux, à taux de réussite égal. Avec vingt réponses par modèle (17 pour Qwen3.8 27B, arrêté avant la fin), un écart de deux ou trois réussites n’est pas significatif.', 'Median end-to-end latency, reasoning included, with max_tokens at 16,000. Lower is better, at an equal pass rate. With twenty answers per model (17 for Qwen3.8 27B, stopped before the end), a gap of two or three passes is not significant.')} <a href={testHref(lang, 'examen-commun')}>{L('Lire l’expérience', 'Read the experiment')}</a></p>
+    </Finding>
+
+    <Finding lang={lang} id="examen-dur" name={L('Benchmark difficile', 'Hard benchmark')}
+      found={L(`Huit fonctions plus longues, comme un parseur JSON ou un mini-tableur, trois runs chacune. ${crest.model} en réussit ${crest.ok} sur ${crest.total}, le suivant, ${uphill[1].model}, ${uphill[1].ok} sur ${uphill[1].total}.`, `Eight longer functions, such as a JSON parser or a small spreadsheet, three runs each. ${crest.model} passes ${crest.ok} out of ${crest.total}, the next one, ${uphill[1].model}, ${uphill[1].ok} out of ${uphill[1].total}.`)}
+      facts={[[L('Machine', 'Machine'), pc], [L('Moteur', 'Engine'), L('voir le tableau', 'see the table')], [L('Date', 'Date'), when(tough.date)]]} raw={['examen-dur.json']}
+      cols={[t.colModel, L('Réussites', 'Passes'), L('Latence médiane', 'Median latency'), L('Tokens générés', 'Generated tokens'), t.colEngine]} rows={uphill.map((m) => [m.model, `${m.ok} / ${m.total}`, `${n(m.median_seconds)} s`, n(m.median_tokens), m.engine])}>
+      <Bars max={100} rows={uphill.map((m) => ({ label: m.model, sub: L(`${n(m.median_seconds)} s par réponse`, `${n(m.median_seconds)} s per answer`), value: m.pct, text: `${m.ok} / ${m.total}` }))} />
+      <p slot="note">{L('Plus haut est mieux. 60 minutes au plus par modèle, d’où un nombre de réponses variable, avec max_tokens à 24 000. L’écart entre le deuxième et le troisième n’est pas significatif.', 'Higher is better. 60 minutes at most per model, hence a varying number of answers, with max_tokens at 24,000. The gap between second and third is not significant.')} <a href={testHref(lang, 'examen-dur')}>{L('Lire l’expérience', 'Read the experiment')}</a></p>
     </Finding>
 
     <Finding lang={lang} id="vitesse" name={L('Débit de génération', 'Generation throughput')}

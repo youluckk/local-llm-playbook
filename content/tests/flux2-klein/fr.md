@@ -24,7 +24,7 @@ Cartographier les points forts et les modes d'échec d'un modèle text-to-image 
 
 ## Ce qu'on retient
 
-- **Composer le texte en post-traitement**, en CSS ou dans un éditeur d'image.
+- **Composer le texte en post-traitement**, en CSS ou dans un éditeur d'image. Ou passer à [Z-Image Turbo](test:z-image-turbo), qui l'écrit correctement mais cinq fois plus lentement.
 - **Générer plusieurs seeds et trier.** À moins de trois secondes l'image, c'est plus rapide que d'affiner le prompt.
 - **Contrôler les détails** avant publication, surtout les mains et les enseignes.
 

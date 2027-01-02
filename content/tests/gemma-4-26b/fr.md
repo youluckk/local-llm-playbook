@@ -25,6 +25,7 @@ Le même que pour le 12B : 4 prompts courts pour le débit, needle-in-a-haystack
 - **Débit contre RAM** : le cache d'experts donne 117,5 tokens/s mais garde une copie complète des poids en RAM, soit 14 Go de plus. Sans lui, le débit tombe à 95,8 tokens/s avec bien moins de RAM.
 - **Cache froid** : la première requête longue après le chargement est plus lente, à 68,5 tokens/s. Le débit remonte ensuite vers 100.
 - **Mode raisonnement** : 29 à 58 secondes pour « cinq repas, quatre mots chacun », contre une demi-seconde sans, avec le même résultat.
+- **Code long** : 20 sur 20 sur notre [benchmark commun](test:examen-commun), mais 7 sur 20 sur le [plus difficile](test:examen-dur).
 - **Boucles de raisonnement** : comme le 12B, il a épuisé son budget de tokens sans répondre sur une énigme et sur un monologue.
 
 ## Limites

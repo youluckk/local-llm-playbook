@@ -1,0 +1,147 @@
+{
+  "slug": "gemma-4-e4b",
+  "kind": "model",
+  "order": 19,
+  "date": "2027-01-01",
+  "verdict": "keep",
+  "domain": [
+    "text"
+  ],
+  "related": [
+    "gemma-4-12b",
+    "examen-commun"
+  ],
+  "uncensored": false,
+  "refusals": [],
+  "lab_id": null,
+  "title": {
+    "fr": "Gemma 4 E4B",
+    "en": "Gemma 4 E4B"
+  },
+  "use": {
+    "fr": "Assistant rapide, petite VRAM",
+    "en": "Fast assistant, small VRAM"
+  },
+  "summary": {
+    "fr": "4,2 Go de VRAM avec 100 000 tokens de contexte réservés, 114,6 tokens/s, et 15 exercices de code difficiles réussis sur 20. Notre choix quand la mémoire manque.",
+    "en": "4.2 GB of VRAM with 100,000 tokens of context reserved, 114.6 tokens/s, and 15 hard coding exercises passed out of 20. Our pick when memory is short."
+  },
+  "model": {
+    "publisher": {
+      "fr": "Google, compressé par Unsloth",
+      "en": "Google, compressed by Unsloth"
+    },
+    "repo": "unsloth/gemma-4-E4B-it-GGUF",
+    "params": {
+      "fr": "4,5B effectifs, 8B avec les embeddings",
+      "en": "4.5B effective, 8B with embeddings"
+    },
+    "quant": "Q4_K_M",
+    "license": "apache-2.0",
+    "size_gib": 4.635
+  },
+  "glossary": [
+    "context",
+    "kv_cache",
+    "sliding_window",
+    "needle"
+  ],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "Prompts courts (médiane de 20)",
+        "en": "Short prompts (median of 20)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 102400 -ctk q4_0 -ctv q4_0",
+      "date": "2027-01-01",
+      "gen_tok_s": 114.6,
+      "vram_mib": 4291,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/gemma4-e4b/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/gemma4-e4b/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "30k",
+      "label": {
+        "fr": "Contexte de 30 000 tokens (médiane de 3)",
+        "en": "30,000-token context (median of 3)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 102400 -ctk q4_0 -ctv q4_0",
+      "date": "2027-01-01",
+      "gen_tok_s": 75.0,
+      "prefill_tok_s": 10465.7,
+      "prompt_tokens": 30657,
+      "recalled": true,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/gemma4-e4b/long/30000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/gemma4-e4b/long/30000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/gemma4-e4b/long/30000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/gemma4-e4b/long/30000/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "90k",
+      "label": {
+        "fr": "Contexte de 90 000 tokens (médiane de 3)",
+        "en": "90,000-token context (median of 3)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 102400 -ctk q4_0 -ctv q4_0",
+      "date": "2027-01-01",
+      "gen_tok_s": 45.2,
+      "prefill_tok_s": 7191.9,
+      "prompt_tokens": 91884,
+      "recalled": true,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/gemma4-e4b/long/90000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/gemma4-e4b/long/90000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/gemma4-e4b/long/90000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/gemma4-e4b/long/90000/recalled"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "short",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF"
+    },
+    {
+      "label": "Données brutes / raw data",
+      "url": "https://github.com/youluckk/local-llm-playbook/blob/main/content/raw/experience-examen.json"
+    }
+  ]
+}

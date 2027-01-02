@@ -1,0 +1,154 @@
+{
+  "slug": "examen-dur",
+  "kind": "experience",
+  "order": 21,
+  "date": "2027-01-01",
+  "verdict": "finding",
+  "domain": [
+    "text"
+  ],
+  "related": [
+    "examen-commun",
+    "mistral-5-nano",
+    "qwen4-35b-a3b",
+    "gemma-4-26b",
+    "nemotron-cascade-3-heretic"
+  ],
+  "uncensored": false,
+  "refusals": [],
+  "lab_id": null,
+  "title": {
+    "fr": "Benchmark de code difficile : Mistral 5 Nano se détache",
+    "en": "Hard coding benchmark: Mistral 5 Nano pulls ahead"
+  },
+  "use": {
+    "fr": "Comparatif sur du code long",
+    "en": "Comparison on longer code"
+  },
+  "summary": {
+    "fr": "Huit fonctions longues, comme un parseur JSON ou un mini-tableur. Mistral 5 Nano en réussit 23 sur 24. Qwen4, Gemma 4 26B et Nemotron passent sous la moitié, alors que deux d’entre eux frôlaient le sans-faute sur le benchmark précédent.",
+    "en": "Eight long functions, such as a JSON parser or a small spreadsheet. Mistral 5 Nano passes 23 out of 24. Qwen4, Gemma 4 26B and Nemotron drop below half, although two of them were near perfect on the previous benchmark."
+  },
+  "model": null,
+  "glossary": [
+    "token",
+    "moe"
+  ],
+  "measures": [
+    {
+      "id": "mistral5-nano-iq2s",
+      "label": {
+        "fr": "Mistral 5 Nano IQ2_S",
+        "en": "Mistral 5 Nano IQ2_S"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ2_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2027-01-01",
+      "acc_pct": 95.8,
+      "elapsed_s": 145.9,
+      "gen_tok_s": 81.6,
+      "source": {
+        "raw": "examen-dur.json",
+        "paths": {
+          "acc_pct": [
+            "/models/mistral5-nano-iq2s/pct"
+          ],
+          "elapsed_s": [
+            "/models/mistral5-nano-iq2s/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq2s/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "qwen4-v35-strata48",
+      "label": {
+        "fr": "Qwen4 35B-A3B v3.5",
+        "en": "Qwen4 35B-A3B v3.5"
+      },
+      "engine": "Strata v0.2.48 + DFlash2",
+      "config": "--family qwen4-35b-a3b --model UD-IQ3_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --drafting dflash2",
+      "date": "2027-01-01",
+      "acc_pct": 41.7,
+      "elapsed_s": 77.3,
+      "gen_tok_s": 216.2,
+      "source": {
+        "raw": "examen-dur.json",
+        "paths": {
+          "acc_pct": [
+            "/models/qwen4-v35-strata48/pct"
+          ],
+          "elapsed_s": [
+            "/models/qwen4-v35-strata48/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/qwen4-v35-strata48/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gemma4-26b",
+      "label": {
+        "fr": "Gemma 4 26B",
+        "en": "Gemma 4 26B"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 131072 -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512",
+      "date": "2027-01-01",
+      "acc_pct": 35.0,
+      "elapsed_s": 172.4,
+      "gen_tok_s": 100.0,
+      "source": {
+        "raw": "examen-dur.json",
+        "paths": {
+          "acc_pct": [
+            "/models/gemma4-26b/pct"
+          ],
+          "elapsed_s": [
+            "/models/gemma4-26b/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/gemma4-26b/median_tok_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "nemotron-cascade",
+      "label": {
+        "fr": "Nemotron Cascade-3 30B Heretic",
+        "en": "Nemotron Cascade-3 30B Heretic"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 131072 --spec-type ngram-mod --fit on --moe-cache-fit -fitt 512",
+      "date": "2027-01-01",
+      "acc_pct": 8.7,
+      "elapsed_s": 120.8,
+      "gen_tok_s": 85.6,
+      "source": {
+        "raw": "examen-dur.json",
+        "paths": {
+          "acc_pct": [
+            "/models/nemotron-cascade/pct"
+          ],
+          "elapsed_s": [
+            "/models/nemotron-cascade/median_seconds"
+          ],
+          "gen_tok_s": [
+            "/models/nemotron-cascade/median_tok_s"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": null,
+  "sources": [
+    {
+      "label": "Données brutes / raw data",
+      "url": "https://github.com/youluckk/local-llm-playbook/blob/main/content/raw/examen-dur.json"
+    }
+  ]
+}

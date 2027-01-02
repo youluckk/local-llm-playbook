@@ -1,0 +1,155 @@
+{
+  "slug": "qwen3-5-9b",
+  "kind": "model",
+  "order": 18,
+  "date": "2027-01-01",
+  "verdict": "niche",
+  "domain": [
+    "text"
+  ],
+  "related": [
+    "gemma-4-e4b",
+    "examen-commun"
+  ],
+  "uncensored": false,
+  "refusals": [],
+  "lab_id": null,
+  "title": {
+    "fr": "Qwen3.5 9B",
+    "en": "Qwen3.5 9B"
+  },
+  "use": {
+    "fr": "Code et outils, carte de 8 Go",
+    "en": "Code and tools, 8 GB card"
+  },
+  "summary": {
+    "fr": "Un modèle dense de 9B qui occupe 6,6 Go de VRAM et réussit 16 exercices de code difficiles sur 20. Son raisonnement est long : prévoyez un max_tokens large. Gemma 4 E4B fait jeu égal avec moins de mémoire.",
+    "en": "A dense 9B model that takes 6.6 GB of VRAM and passes 16 hard coding exercises out of 20. Its reasoning is long: set a generous max_tokens. Gemma 4 E4B is on a par with less memory."
+  },
+  "model": {
+    "publisher": {
+      "fr": "Qwen, compressé par Unsloth",
+      "en": "Qwen, compressed by Unsloth"
+    },
+    "repo": "unsloth/Qwen3.5-9B-GGUF",
+    "params": {
+      "fr": "9B dense",
+      "en": "9B dense"
+    },
+    "quant": "Q4_K_M",
+    "license": "apache-2.0",
+    "size_gib": 5.29
+  },
+  "glossary": [
+    "context",
+    "kv_cache",
+    "needle",
+    "prefill"
+  ],
+  "measures": [
+    {
+      "id": "short",
+      "label": {
+        "fr": "Prompts courts (médiane de 20)",
+        "en": "Short prompts (median of 20)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 102400 -ctk q4_0 -ctv q4_0",
+      "date": "2027-01-01",
+      "gen_tok_s": 82.6,
+      "vram_mib": 6741,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/qwen3.5-9b/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/qwen3.5-9b/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "30k",
+      "label": {
+        "fr": "Contexte de 30 000 tokens (médiane de 3)",
+        "en": "30,000-token context (median of 3)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 102400 -ctk q4_0 -ctv q4_0",
+      "date": "2027-01-01",
+      "gen_tok_s": 72.9,
+      "prefill_tok_s": 4646.6,
+      "prompt_tokens": 30652,
+      "recalled": false,
+      "recall_note": {
+        "fr": "trouvé dans le raisonnement, réponse coupée à 2 000 tokens",
+        "en": "found in the reasoning, answer cut at 2,000 tokens"
+      },
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/qwen3.5-9b/long/30000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/qwen3.5-9b/long/30000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/qwen3.5-9b/long/30000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/qwen3.5-9b/long/30000/recalled"
+          ]
+        }
+      }
+    },
+    {
+      "id": "90k",
+      "label": {
+        "fr": "Contexte de 90 000 tokens (médiane de 3)",
+        "en": "90,000-token context (median of 3)"
+      },
+      "engine": "llama.cpp b13528",
+      "config": "-ngl 99 -np 1 -fa on --cache-ram 0 --jinja -c 102400 -ctk q4_0 -ctv q4_0",
+      "date": "2027-01-01",
+      "gen_tok_s": 59.2,
+      "prefill_tok_s": 3670.9,
+      "prompt_tokens": 91879,
+      "recalled": false,
+      "recall_note": {
+        "fr": "trouvé dans le raisonnement, réponse coupée à 2 000 tokens",
+        "en": "found in the reasoning, answer cut at 2,000 tokens"
+      },
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/qwen3.5-9b/long/90000/gen_tok_s"
+          ],
+          "prefill_tok_s": [
+            "/models/qwen3.5-9b/long/90000/prefill_tok_s"
+          ],
+          "prompt_tokens": [
+            "/models/qwen3.5-9b/long/90000/prompt_tokens"
+          ],
+          "recalled": [
+            "/models/qwen3.5-9b/long/90000/recalled"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "short",
+  "sources": [
+    {
+      "label": "GGUF testé / tested GGUF",
+      "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF"
+    },
+    {
+      "label": "Données brutes / raw data",
+      "url": "https://github.com/youluckk/local-llm-playbook/blob/main/content/raw/experience-examen.json"
+    }
+  ]
+}

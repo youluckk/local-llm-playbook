@@ -24,7 +24,7 @@ Map the strengths and failure modes of a local text-to-image model, before using
 
 ## What we take away
 
-- **Add text in post-processing**, in CSS or in an image editor.
+- **Add text in post-processing**, in CSS or in an image editor. Or switch to [Z-Image Turbo](test:z-image-turbo), which writes it correctly but five times slower.
 - **Generate several seeds and pick.** At under three seconds per image, this is faster than refining the prompt.
 - **Check the details** before publishing, especially hands and signs.
 

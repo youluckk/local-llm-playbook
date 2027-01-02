@@ -1,6 +1,6 @@
 [
   {
-    "status": "to-test",
+    "status": "tested",
     "added": "2027-01-01",
     "title": "Qwen4 UD-IQ3_XXS, Dynamic v3.5",
     "kind": "model",
@@ -9,7 +9,8 @@
     "why": {
       "fr": "Unsloth a republié ce GGUF le 28 décembre, en annonçant une meilleure précision et 10 à 20 % de raisonnement en moins. À comparer à notre score de 12 exercices difficiles sur 20.",
       "en": "Unsloth republished this GGUF on 28 December, announcing better accuracy and 10 to 20% less reasoning. To compare with our score of 12 hard exercises out of 20."
-    }
+    },
+    "slug": "qwen4-35b-a3b"
   },
   {
     "status": "to-test",

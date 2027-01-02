@@ -20,8 +20,8 @@
     "en": "Code and reasoning"
   },
   "summary": {
-    "fr": "Un MoE de 95B à 79 tokens/s avec Strata sur un GPU de 12 Go, grâce à une quantification sous 3 bits et à l’offload des experts en RAM. Score parfait sur notre benchmark de code. Il lui faut 32 Go de RAM presque libres.",
-    "en": "A 95B MoE at 79 tokens/s with Strata on a 12 GB GPU, thanks to quantization below 3 bits and experts offloaded to RAM. A perfect score on our coding benchmark. It needs 32 GB of RAM, almost all of it free."
+    "fr": "Un MoE de 95B à 79 tokens/s avec Strata sur un GPU de 12 Go, grâce à une quantification sous 3 bits et à l’offload des experts en RAM. Le meilleur de nos tests en code, avec 23 exercices sur 24 au benchmark difficile. Il lui faut 32 Go de RAM presque libres.",
+    "en": "A 95B MoE at 79 tokens/s with Strata on a 12 GB GPU, thanks to quantization below 3 bits and experts offloaded to RAM. The best of our tests for code, with 23 exercises out of 24 on the hard benchmark. It needs 32 GB of RAM, almost all of it free."
   },
   "model": {
     "publisher": {
@@ -110,6 +110,52 @@
           ],
           "vram_mib": [
             "/models/mistral5-nano-iq2xxs/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "iq3xxs",
+      "label": {
+        "fr": "IQ3_XXS, prompts courts (médiane de 20)",
+        "en": "IQ3_XXS, short prompts (median of 20)"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ3_XXS --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2027-01-01",
+      "gen_tok_s": 70.05,
+      "vram_mib": 11745,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq3xxs/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/mistral5-nano-iq3xxs/resources/vram_mib"
+          ]
+        }
+      }
+    },
+    {
+      "id": "iq3s",
+      "label": {
+        "fr": "IQ3_S, prompts courts (médiane de 20)",
+        "en": "IQ3_S, short prompts (median of 20)"
+      },
+      "engine": "Strata v0.2.48",
+      "config": "--family nemochonk --model GSQ-RCO-IQ3_S --context 128k --kv q4_0 --vision off --parallel 1 --tune skip",
+      "date": "2027-01-01",
+      "gen_tok_s": 43.8,
+      "vram_mib": 11745,
+      "source": {
+        "raw": "experience-examen.json",
+        "paths": {
+          "gen_tok_s": [
+            "/models/mistral5-nano-iq3s/speed/median_tok_s"
+          ],
+          "vram_mib": [
+            "/models/mistral5-nano-iq3s/resources/vram_mib"
           ]
         }
       }
@@ -239,6 +285,10 @@
     {
       "label": "Strata",
       "url": "https://github.com/Niko1221/Strata"
+    },
+    {
+      "label": "Résultats DeepSWE / DeepSWE results",
+      "url": "https://github.com/youluckk/local-llm-playbook/blob/main/content/raw/deepswe-mistral-5-nano.json"
     }
   ]
 }

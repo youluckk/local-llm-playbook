@@ -27,6 +27,8 @@ The models we suggest follow public rankings and adapt to your PC, from a laptop
 | Cohere Transcribe 2 Nano | 0.5 GB | 3 min audio: 0.5 s | transcribe.cpp v0.6.0 (CUDA) | not applicable | Adopted |
 | Nemotron 3.5 Decision 8B | 5.4 GB | 121 ms per decision | llama.cpp b13528 | not applicable | Adopted |
 | Mistral 5 Nano | 31.7 GB | 79.0 tokens/s | Strata v0.2.48 | 70,462 tokens | Adopted |
+| Qwen3.5 9B | 5.3 GB | 82.6 tokens/s | llama.cpp b13528 | not measured | Specific use |
+| Gemma 4 E4B | 4.6 GB | 114.6 tokens/s | llama.cpp b13528 | 91,884 tokens | Adopted |
 <!-- tests:end -->
 
 Throughput depends on the engine as much as on the model, so rows with different engines are not directly comparable. Every number comes from a file published in [`content/raw`](content/raw), and a script checks that it matches. One machine: your results will differ.

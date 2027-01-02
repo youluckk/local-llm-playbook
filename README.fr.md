@@ -27,6 +27,8 @@ Les modèles proposés suivent des classements publics et s'adaptent à votre PC
 | Cohere Transcribe 2 Nano | 0,5 Go | 3 min audio : 0,5 s | transcribe.cpp v0.6.0 (CUDA) | sans objet | Adopté |
 | Nemotron 3.5 Decision 8B | 5,4 Go | 121 ms par décision | llama.cpp b13528 | sans objet | Adopté |
 | Mistral 5 Nano | 31,7 Go | 79,0 tokens/s | Strata v0.2.48 | 70 462 tokens | Adopté |
+| Qwen3.5 9B | 5,3 Go | 82,6 tokens/s | llama.cpp b13528 | non mesuré | Usage ciblé |
+| Gemma 4 E4B | 4,6 Go | 114,6 tokens/s | llama.cpp b13528 | 91 884 tokens | Adopté |
 <!-- tests:fin -->
 
 Le débit dépend du moteur autant que du modèle : les lignes ne se comparent pas directement si le moteur change. Chaque chiffre vient d'un fichier publié dans [`content/raw`](content/raw), et un script vérifie qu'il correspond. Une seule machine : vos résultats seront différents.
