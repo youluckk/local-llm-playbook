@@ -20,8 +20,8 @@
     "en": "Code and reasoning"
   },
   "summary": {
-    "fr": "Un MoE de 95B à 79 tokens/s avec Strata sur un GPU de 12 Go, grâce à une quantification sous 3 bits et à l’offload des experts en RAM. Le meilleur de nos tests en code, avec 23 exercices sur 24 au benchmark difficile. Il lui faut 32 Go de RAM presque libres.",
-    "en": "A 95B MoE at 79 tokens/s with Strata on a 12 GB GPU, thanks to quantization below 3 bits and experts offloaded to RAM. The best of our tests for code, with 23 exercises out of 24 on the hard benchmark. It needs 32 GB of RAM, almost all of it free."
+    "fr": "Notre modèle de code par défaut : un MoE de 95B à 79 tokens/s avec Strata sur un GPU de 12 Go, grâce à une quantification sous 3 bits et à l’offload des experts en RAM. 23 exercices sur 24 au benchmark difficile. Il lui faut 32 Go de RAM presque libres.",
+    "en": "Our default coding model: a 95B MoE at 79 tokens/s with Strata on a 12 GB GPU, thanks to quantization below 3 bits and experts offloaded to RAM. 23 exercises out of 24 on the hard benchmark. It needs 32 GB of RAM, almost all of it free."
   },
   "model": {
     "publisher": {

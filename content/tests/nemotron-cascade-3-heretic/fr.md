@@ -25,7 +25,7 @@ Un prompt court, puis un test needle-in-a-haystack à 32 000 et 100 000 tokens :
 - **RAM** : une bonne partie des poids y reste. Avec 32 Go, évitez de lancer d'autres applications lourdes.
 - **Spéculatif** : d'après nos notes de labo, `ngram-cache` fait perdre environ un quart du débit. `ngram-mod` apporte un léger gain sur du code.
 - **Tool calling** : `--reasoning-budget` tronque le raisonnement et casse les appels d'outils.
-- **Code long** : 19 sur 20 sur notre [benchmark commun](test:examen-commun), mais 2 sur 23 sur le [plus difficile](test:examen-dur). Gardez-le pour des fonctions courtes.
+- **Code long** : 19 sur 20 sur notre [benchmark commun](test:examen-commun), mais 2 sur 23 sur le [plus difficile](test:examen-dur). Gardez-le pour des fonctions courtes, et prenez [Mistral 5 Nano](test:mistral-5-nano) pour le reste si votre RAM le permet.
 - **Front-end en one-shot** : il ignore une partie des contraintes du prompt. Voir [le benchmark one-shot et agent](test:one-shot-vs-agent).
 
 ## Limites

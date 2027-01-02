@@ -11,7 +11,7 @@ Tell apart the best models of our [shared benchmark](test:examen-commun), where 
 ## Method
 
 - **Eight Python functions, three runs each**: expression evaluator, regex engine, cron scheduler, JSON parser, optimal assignment, domino tiling, small spreadsheet and patch application.
-- **Settings**: temperature 1, reasoning on, `max_tokens` at 24,000.
+- **Settings**: temperature 1, `top_p` 0.95, `top_k` 20, reasoning on, `max_tokens` at 24,000.
 - **Duration**: 60 minutes at most per model. Gemma 4 26B returned 20 answers and Nemotron 23.
 - **In addition**: five texts in French, one run each, reviewed by hand.
 
@@ -42,4 +42,4 @@ A complaint email, an explanation for a child, a summary, a short story and a sp
 - Three runs per function. The gap between Qwen4 and Gemma 4 26B is not significant. The one between Mistral and the others is.
 - Ministral 3 14B Reasoning was stopped by the time limit after 7 answers, 3 of them passing. We do not rank it.
 - A single run per text in French: this is a reading, not a score.
-- Nemotron is a “Heretic” version, modified to refuse less. Its results may differ from the original.
+- Nemotron is a “Heretic” version, modified to refuse less. Its results may differ from the original. NVIDIA also suggests turning `top_k` off, which we did not do.

@@ -284,8 +284,8 @@
       "test": "mistral-5-nano",
       "measure": "llamacpp",
       "why": {
-        "fr": "Un MoE de 95B, parmi les mieux classés en code. Score parfait dans notre benchmark, même très compressé. Avec 12 Go de VRAM, il remplit presque 32 Go de RAM.",
-        "en": "A 95B MoE, among the best ranked for code. A perfect score in our benchmark, even when heavily compressed. With 12 GB of VRAM, it almost fills 32 GB of RAM."
+        "fr": "Notre modèle de code par défaut : un MoE de 95B, parmi les mieux classés, et le meilleur de nos benchmarks même très compressé. Avec 12 Go de VRAM, il remplit presque 32 Go de RAM.",
+        "en": "Our default coding model: a 95B MoE, among the best ranked, and the best in our benchmarks even when heavily compressed. With 12 GB of VRAM, it almost fills 32 GB of RAM."
       },
       "builds": [
         {
@@ -536,8 +536,8 @@
       "moe": true,
       "test": "nemotron-cascade-3-heretic",
       "why": {
-        "fr": "Notre modèle de code par défaut, validé à 100 000 tokens de contexte. Version modifiée pour ne plus refuser de répondre.",
-        "en": "Our default coding model, validated at 100,000 tokens of context. A version modified so that it no longer refuses to answer."
+        "fr": "Pour des fonctions courtes et de longs documents, validé à 100 000 tokens de contexte. Il échoue sur le code long dans nos tests. Version modifiée pour ne plus refuser de répondre.",
+        "en": "For short functions and long documents, validated at 100,000 tokens of context. It fails on longer code in our tests. A version modified so that it no longer refuses to answer."
       },
       "builds": [
         {

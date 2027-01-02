@@ -12,7 +12,7 @@ Compare local models under identical conditions: same prompts, same machine, sam
 
 - **Ten exercises, five runs each**: seven Python functions, two logic problems, one extraction to JSON. `max_tokens` at 4,000.
 - **Four hard exercises, five runs each**, with `max_tokens` at 16,000: Levenshtein distance, topological sort, CSV parsing, duration parsing. The measurements table covers this series.
-- **Temperature**: 1, except for Ministral (0.05) and Devstral (0.15), as Mistral recommends. Reasoning on when the model has it.
+- **Temperature**: 1, except for Ministral (0.05) and Devstral (0.15), as Mistral recommends. `top_p` at 0.95 and `top_k` at 20 for all, even when the publisher suggests otherwise. Reasoning on when the model has it.
 - **In addition**: ten tool calls and three file fixes by an agent.
 
 ## Results
