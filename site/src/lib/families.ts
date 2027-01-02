@@ -2,7 +2,7 @@
 export const FAMILIES = { qwen: 'Qwen', gemma: 'Gemma', muse: 'Muse', nemotron: 'Nemotron', inkling: 'Inkling', mistral: 'Mistral' } as const;
 export type Family = keyof typeof FAMILIES;
 export function family(name: string): Family | undefined {
-  const s = name.toLowerCase().replace('ministral', 'mistral');
+  const s = name.toLowerCase().replace(/ministral|devstral/, 'mistral');
   return (Object.keys(FAMILIES) as Family[]).find((f) => s.includes(f));
 }
 /** Gris pour ce qui ne tourne pas sur un PC, ou pour une famille sans couleur attitrée. */

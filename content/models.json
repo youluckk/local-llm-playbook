@@ -168,8 +168,8 @@
       "license": "Apache 2.0",
       "cpu": true,
       "why": {
-        "fr": "Pour les questions courantes et les résumés courts.",
-        "en": "For everyday questions and short summaries."
+        "fr": "Pour les questions courantes et les résumés courts. Dans nos essais, 4,2 Go de VRAM suffisent pour 100 000 tokens de contexte.",
+        "en": "For everyday questions and short summaries. In our runs, 4.2 GB of VRAM is enough for 100,000 tokens of context."
       },
       "builds": [
         {
@@ -180,9 +180,14 @@
               "path": "gemma-4-E4B-it-Q4_K_M.gguf",
               "bytes": 4977171584
             }
-          ]
+          ],
+          "tested": {
+            "vram": 12,
+            "ram": 16
+          }
         }
-      ]
+      ],
+      "test": "gemma-4-e4b"
     },
     {
       "id": "gemma-4-e2b",
@@ -480,8 +485,8 @@
       "moe": true,
       "test": "qwen4-35b-a3b",
       "why": {
-        "fr": "Rapide malgré sa taille, surtout pour analyser des textes. Pour du code, Nemotron est plus fiable dans notre benchmark.",
-        "en": "Fast despite its size, mostly for analysing text. For code, Nemotron is more reliable in our benchmark."
+        "fr": "Rapide malgré sa taille, surtout pour analyser des textes. En code, il échoue souvent sur les exercices difficiles de nos benchmarks.",
+        "en": "Fast despite its size, mostly for analysing text. For code, it often fails the hard exercises in our benchmarks."
       },
       "builds": [
         {
@@ -557,8 +562,8 @@
       "name": "Qwen3.5 9B",
       "license": "Apache 2.0",
       "why": {
-        "fr": "Un modèle polyvalent pour les cartes de 8 Go. Nous ne l’avons pas testé en code.",
-        "en": "A general-purpose model for 8 GB cards. We have not tested it on code."
+        "fr": "Un modèle polyvalent pour les cartes de 8 Go. Il réussit 16 exercices de code difficiles sur 20 dans notre benchmark.",
+        "en": "A general-purpose model for 8 GB cards. It passes 16 hard coding exercises out of 20 in our benchmark."
       },
       "builds": [
         {
@@ -579,9 +584,14 @@
               "path": "Qwen3.5-9B-Q4_K_M.gguf",
               "bytes": 5680522464
             }
-          ]
+          ],
+          "tested": {
+            "vram": 12,
+            "ram": 16
+          }
         }
-      ]
+      ],
+      "test": "qwen3-5-9b"
     },
     {
       "id": "qwen3.5-4b",
@@ -935,8 +945,8 @@
       "license": "Apache 2.0",
       "template": "Z-Image-Turbo",
       "why": {
-        "fr": "Une image en 8 étapes, donc assez vite. Licence libre, sans compte.",
-        "en": "An image in 8 steps, so fairly quickly. Open licence, no account."
+        "fr": "Le meilleur de nos essais pour écrire un texte court dans une image. Cinq fois plus lent que FLUX.2 Klein. Licence libre, sans compte.",
+        "en": "The best of our runs at writing a short text in an image. Five times slower than FLUX.2 Klein. Open licence, no account."
       },
       "builds": [
         {
@@ -976,10 +986,15 @@
               "path": "split_files/vae/ae.safetensors",
               "bytes": 335304388
             }
-          ]
+          ],
+          "tested": {
+            "vram": 12,
+            "ram": 32
+          }
         }
       ],
-      "arena": "Z-Image-Turbo"
+      "arena": "Z-Image-Turbo",
+      "test": "z-image-turbo"
     },
     {
       "id": "flux2-klein",

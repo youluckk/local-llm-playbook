@@ -25,6 +25,7 @@ Same as for the 12B: 4 short prompts for throughput, needle-in-a-haystack up to 
 - **Throughput versus RAM**: the expert cache gives 117.5 tokens/s but keeps a full copy of the weights in RAM, 14 GB more. Without it, throughput drops to 95.8 tokens/s with far less RAM.
 - **Cold cache**: the first long request after loading is slower, at 68.5 tokens/s. Throughput then climbs back to around 100.
 - **Reasoning mode**: 29 to 58 seconds for “five meals, four words each”, against half a second without, with the same result.
+- **Longer code**: 20 out of 20 on our [shared benchmark](test:examen-commun), but 7 out of 20 on the [harder one](test:examen-dur).
 - **Reasoning loops**: like the 12B, it used up its token budget without answering on a riddle and on a monologue.
 
 ## Limits

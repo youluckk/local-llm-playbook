@@ -1,0 +1,186 @@
+{
+  "slug": "z-image-turbo",
+  "kind": "experience",
+  "order": 20,
+  "date": "2027-01-01",
+  "verdict": "works",
+  "domain": [
+    "image"
+  ],
+  "related": [
+    "flux2-klein"
+  ],
+  "uncensored": false,
+  "refusals": [],
+  "lab_id": null,
+  "title": {
+    "fr": "Z-Image Turbo contre FLUX.2 Klein",
+    "en": "Z-Image Turbo against FLUX.2 Klein"
+  },
+  "use": {
+    "fr": "Text-to-image local",
+    "en": "Local text-to-image"
+  },
+  "summary": {
+    "fr": "Mêmes prompts, mêmes seeds. Z-Image rend le texte exact 3 fois sur 3 et compte juste 2 fois sur 3, là où FLUX.2 Klein échoue à chaque fois. Mais une image demande 13,7 secondes au lieu de 2,7.",
+    "en": "Same prompts, same seeds. Z-Image renders the exact text 3 times out of 3 and counts right 2 times out of 3, where FLUX.2 Klein fails every time. But an image takes 13.7 seconds instead of 2.7."
+  },
+  "model": null,
+  "glossary": [
+    "vram"
+  ],
+  "measures": [
+    {
+      "id": "s1024",
+      "label": {
+        "fr": "1024 × 1024 (médiane de 30)",
+        "en": "1024 × 1024 (median of 30)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "Z-Image Turbo int8, 8 steps, res_multistep, cfg 1, shift 3",
+      "date": "2027-01-01",
+      "elapsed_s": 13.72,
+      "source": {
+        "raw": "z-image.json",
+        "paths": {
+          "elapsed_s": [
+            "/sizes/1024/median_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s512",
+      "label": {
+        "fr": "512 × 512 (médiane de 3)",
+        "en": "512 × 512 (median of 3)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "Z-Image Turbo int8, 8 steps, res_multistep, cfg 1, shift 3",
+      "date": "2027-01-01",
+      "elapsed_s": 3.94,
+      "source": {
+        "raw": "z-image.json",
+        "paths": {
+          "elapsed_s": [
+            "/sizes/512/median_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s768",
+      "label": {
+        "fr": "768 × 768 (médiane de 3)",
+        "en": "768 × 768 (median of 3)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "Z-Image Turbo int8, 8 steps, res_multistep, cfg 1, shift 3",
+      "date": "2027-01-01",
+      "elapsed_s": 7.74,
+      "source": {
+        "raw": "z-image.json",
+        "paths": {
+          "elapsed_s": [
+            "/sizes/768/median_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s1536",
+      "label": {
+        "fr": "1536 × 1536 (médiane de 3)",
+        "en": "1536 × 1536 (median of 3)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "Z-Image Turbo int8, 8 steps, res_multistep, cfg 1, shift 3",
+      "date": "2027-01-01",
+      "elapsed_s": 32.54,
+      "source": {
+        "raw": "z-image.json",
+        "paths": {
+          "elapsed_s": [
+            "/sizes/1536/median_s"
+          ]
+        }
+      }
+    },
+    {
+      "id": "first",
+      "label": {
+        "fr": "Première image, chargement compris (1024 × 1024)",
+        "en": "First image, loading included (1024 × 1024)"
+      },
+      "engine": "ComfyUI v0.46.0",
+      "config": "Z-Image Turbo int8, 8 steps, res_multistep, cfg 1, shift 3",
+      "date": "2027-01-01",
+      "elapsed_s": 23.01,
+      "source": {
+        "raw": "z-image.json",
+        "paths": {
+          "elapsed_s": [
+            "/first_image_s"
+          ]
+        }
+      }
+    }
+  ],
+  "headline": "s1024",
+  "gallery": [
+    {
+      "image": "img/comparaison.webp",
+      "status": "pass",
+      "caption": {
+        "fr": "Z-Image Turbo en bas, FLUX.2 Klein en haut, avec les mêmes prompts et les mêmes seeds : « PAIN AU LEVAIN 4 EUROS », cinq pommes et deux poires, une galette de sarrasin.",
+        "en": "Z-Image Turbo below, FLUX.2 Klein on top, with the same prompts and seeds: “PAIN AU LEVAIN 4 EUROS”, five apples and two pears, a buckwheat pancake."
+      }
+    },
+    {
+      "image": "img/planche.webp",
+      "status": "pass",
+      "caption": {
+        "fr": "Six images sans retouche. La linogravure devait se limiter au bleu marine et au crème : elle ajoute du bleu clair et une touche d’orange.",
+        "en": "Six untouched images. The linocut was meant to stick to navy blue and cream: it adds light blue and a touch of orange."
+      }
+    },
+    {
+      "image": "img/texte.webp",
+      "status": "pass",
+      "caption": {
+        "fr": "Les trois seeds rendent les mots exacts. Un point en trop apparaît sur les deux premières ardoises.",
+        "en": "All three seeds render the exact words. A stray full stop appears on the first two boards."
+      }
+    },
+    {
+      "image": "img/compte.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "Prompt : cinq pommes rouges et deux poires vertes. Le troisième seed donne quatre poires.",
+        "en": "Prompt: five red apples and two green pears. The third seed gives four pears."
+      }
+    },
+    {
+      "image": "img/approximatif.webp",
+      "status": "partial",
+      "caption": {
+        "fr": "La rue devait refléter des néons : il n’y en a pas. Le schéma du cycle de l’eau a des flèches sans pointe et une flèche à double sens.",
+        "en": "The street was meant to reflect neon lights: there are none. The water cycle diagram has arrows without heads and one double-headed arrow."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "label": "Z-Image Turbo",
+      "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo"
+    },
+    {
+      "label": "Fichiers testés / tested files",
+      "url": "https://huggingface.co/Comfy-Org/z_image_turbo"
+    },
+    {
+      "label": "ComfyUI",
+      "url": "https://github.com/comfyanonymous/ComfyUI"
+    }
+  ]
+}

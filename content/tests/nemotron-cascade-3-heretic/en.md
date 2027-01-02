@@ -25,6 +25,7 @@ One short prompt, then a needle-in-a-haystack test at 32,000 and 100,000 tokens:
 - **RAM**: a good share of the weights stays there. With 32 GB, avoid running other heavy applications.
 - **Speculative decoding**: according to our lab notes, `ngram-cache` costs about a quarter of the throughput. `ngram-mod` gives a small gain on code.
 - **Tool calling**: `--reasoning-budget` truncates the reasoning and breaks tool calls.
+- **Longer code**: 19 out of 20 on our [shared benchmark](test:examen-commun), but 2 out of 23 on the [harder one](test:examen-dur). Keep it for short functions.
 - **One-shot front-end work**: it ignores part of the prompt's constraints. See [the one-shot and agent benchmark](test:one-shot-vs-agent).
 
 ## Limits

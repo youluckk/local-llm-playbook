@@ -1,0 +1,476 @@
+{
+ "experiment": "examen-dur",
+ "date": "2027-01-01",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "vram_total_mib": 12282,
+  "cpu": "AMD Ryzen 9 7900X",
+  "ram_total_mib": 31210
+ },
+ "protocol": "Huit fonctions Python longues à écrire, trois fois chacune, température 1, raisonnement actif, 24 000 tokens au plus par réponse. Tous les énoncés interdisent eval et exec, cinq interdisent tout import. Le code est exécuté dans une boîte isolée et comparé aux réponses attendues ; une solution de référence passe tous les tests. 60 minutes au plus par modèle : Gemma 4 26B et Nemotron n'ont pas fini les trois passages. Ministral Reasoning a été arrêté à l'heure limite de la série, après 7 réponses. Puis cinq textes en français, une fois chacun, relus à la main.",
+ "tasks": {
+  "expression": "Write a Python function `evaluate(expr: str) -> int` that computes an integer expression with +, -, *, // (floor division), % and ** , unary minus, parentheses and spaces. Precedence and associativity must be exactly those of Python: ** is right-associative and binds tighter than a unary minus on its left, so -2**2 is -4, and 2**-1 never appears in the input. Raise ValueError for a malformed expression, including an empty one. Do not import any module.\nDo not use eval or exec. Return the solution inside a ```python ... ``` code block.",
+  "regex": "Write a Python function `full_match(pattern: str, text: str) -> bool` that tells whether the whole text matches the pattern. The pattern supports: literal characters, `.` (any character), `*`, `+`, `?` applied to the previous item, groups with parentheses, alternation with `|`, character classes such as `[abc]`, `[a-z0-9]` and `[^a-z]`, and a backslash to escape a special character. Matching must stay fast (well under a second) even for patterns such as `(a*)*b` on a text of 40 characters. Patterns are always valid. Do not import any module.\nDo not use eval or exec. Return the solution inside a ```python ... ``` code block.",
+  "cron": "Write a Python function `next_run(expr: str, start: datetime) -> datetime` (from the standard `datetime` module) returning the first minute strictly after `start` that matches a cron expression. The five fields are minute (0-59), hour (0-23), day of month (1-31), month (1-12) and day of week (0-6, 0 is Sunday, and 7 also means Sunday). Each field accepts `*`, a number, a range `a-b`, a list `a,b-c`, and a step `*/n` or `a-b/n`. As in classic cron, when both day of month and day of week are restricted (neither field starts with `*`), a day matches if either one matches; otherwise both must match. The result has zero seconds and microseconds. It must answer in under one second even when the next match is several years away. Raise ValueError if the expression does not have five fields or if a value is out of range.\nDo not use eval or exec. Return the solution inside a ```python ... ``` code block.",
+  "json": "Write a Python function `parse_json(text: str)` that parses strict JSON (RFC 8259) into Python values, without importing any module. Integers become int, numbers with a fraction or an exponent become float. Support every string escape, including \\uXXXX with surrogate pairs. Raise ValueError for anything that is not strictly valid: trailing commas, leading zeros such as 01, a lone minus, unescaped control characters in strings, single quotes, NaN, extra text after the value, empty input. Allow spaces, tabs and newlines around tokens. When a key is repeated, keep the last value.\nDo not use eval or exec. Return the solution inside a ```python ... ``` code block.",
+  "affectation": "Write a Python function `best_assignment(cost: list[list[int]]) -> int`. `cost` is an n x n matrix, `cost[i][j]` is the price of giving job j to worker i (it can be negative). Each worker gets exactly one job and each job goes to exactly one worker. Return the smallest possible total price. It must handle n = 90 in under two seconds in pure Python, with an exact result. Return 0 for an empty matrix. Do not import any module.\nDo not use eval or exec. Return the solution inside a ```python ... ``` code block.",
+  "dominos": "Write a Python function `count_tilings(grid: list[str]) -> int`. Each string is a row, `.` is a free cell and `#` a blocked cell. Return the exact number of ways to cover all the free cells with 1x2 dominoes, placed horizontally or vertically, without overlap. Blocked cells must stay uncovered. An area with no free cell has exactly one tiling. It must handle a 12 x 12 grid in under two seconds in pure Python.\nDo not use eval or exec. Return the solution inside a ```python ... ``` code block.",
+  "tableur": "Write a Python function `compute_sheet(cells: dict[str, str]) -> dict[str, object]` that evaluates a small spreadsheet. Keys are cell names (one capital letter A-Z followed by a row number from 1). A value starting with `=` is a formula, anything else is an integer written as text. A formula is a sum of terms separated by + or -, possibly with spaces. Each term is an optional integer factor followed by `*`, then a cell name, an integer, or `SUM(X1:Y9)` over a rectangle given by two opposite corners in any order. Examples: `=A1+2*B2-3`, `=-A1`, `=SUM(C3:A1)-4*SUM(D1:D9)`. A missing cell counts as 0. Return the value of every given cell as an int, except that a cell which depends on itself, directly or not, or which depends on such a cell, gets the string \"#CYCLE\". A chain of 3000 cells where each one refers to the previous one must work.\nDo not use eval or exec. Return the solution inside a ```python ... ``` code block.",
+  "patch": "Write a Python function `apply_patch(text: str, patch: str) -> str` that applies a unified diff to a text. The patch may start with `---` and `+++` header lines, then contains hunks `@@ -a,b +c,d @@` (`,b` and `,d` are optional and default to 1), possibly followed by a section name after the second `@@`. Hunk lines start with a space (context), `-` (removed) or `+` (added). Lines are separated by \"\\n\" and the text always ends with a newline, or is empty. Hunks are sorted and do not overlap. Apply each hunk at the exact line given by `a` (1-based, and when b is 0 the lines are inserted after line a). Raise ValueError if a context or removed line differs from the text, if a hunk goes past the end, or if the number of lines in a hunk does not match its header. A removed line may itself start with `-- ` and an added line with `++ `. An empty patch returns the text unchanged. Do not import any module.\nDo not use eval or exec. Return the solution inside a ```python ... ``` code block."
+ },
+ "models": {
+  "mistral5-nano-iq2s": {
+   "model": "Mistral 5 Nano IQ2_S",
+   "engine": "Strata v0.2.48",
+   "command": "strata launch --yes --no-tui --family nemochonk --model GSQ-RCO-IQ2_S --model-path NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_S.gguf --data-dir models --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --access local --port 8095",
+   "date": "2027-01-01",
+   "ok": 23,
+   "total": 24,
+   "pct": 95.8,
+   "failed_cut_by_limit": 0,
+   "median_seconds": 145.9,
+   "median_tokens": 11888,
+   "median_tok_s": 81.6,
+   "tasks": {
+    "expression": [
+     3,
+     3
+    ],
+    "regex": [
+     3,
+     3
+    ],
+    "cron": [
+     3,
+     3
+    ],
+    "json": [
+     3,
+     3
+    ],
+    "affectation": [
+     3,
+     3
+    ],
+    "dominos": [
+     3,
+     3
+    ],
+    "tableur": [
+     2,
+     3
+    ],
+    "patch": [
+     3,
+     3
+    ]
+   },
+   "answers": [
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 8389, "seconds": 101.4},
+    {"task": "regex", "ok": true, "cut": false, "gen_tokens": 12732, "seconds": 154.3},
+    {"task": "cron", "ok": true, "cut": false, "gen_tokens": 18375, "seconds": 232.3},
+    {"task": "json", "ok": true, "cut": false, "gen_tokens": 14328, "seconds": 175.6},
+    {"task": "affectation", "ok": true, "cut": false, "gen_tokens": 4376, "seconds": 53.2},
+    {"task": "dominos", "ok": true, "cut": false, "gen_tokens": 8737, "seconds": 109.3},
+    {"task": "tableur", "ok": true, "cut": false, "gen_tokens": 17261, "seconds": 211.6},
+    {"task": "patch", "ok": true, "cut": false, "gen_tokens": 11718, "seconds": 147.2},
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 7622, "seconds": 92.8},
+    {"task": "regex", "ok": true, "cut": false, "gen_tokens": 9211, "seconds": 113.3},
+    {"task": "cron", "ok": true, "cut": false, "gen_tokens": 19049, "seconds": 238.9},
+    {"task": "json", "ok": true, "cut": false, "gen_tokens": 14202, "seconds": 170.9},
+    {"task": "affectation", "ok": true, "cut": false, "gen_tokens": 3253, "seconds": 38.3},
+    {"task": "dominos", "ok": true, "cut": false, "gen_tokens": 9321, "seconds": 116.2},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 16830, "seconds": 206.3},
+    {"task": "patch", "ok": true, "cut": false, "gen_tokens": 13513, "seconds": 169.8},
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 8437, "seconds": 104.0},
+    {"task": "regex", "ok": true, "cut": false, "gen_tokens": 9633, "seconds": 118.5},
+    {"task": "cron", "ok": true, "cut": false, "gen_tokens": 19078, "seconds": 240.2},
+    {"task": "json", "ok": true, "cut": false, "gen_tokens": 12057, "seconds": 144.7},
+    {"task": "affectation", "ok": true, "cut": false, "gen_tokens": 3478, "seconds": 41.0},
+    {"task": "dominos", "ok": true, "cut": false, "gen_tokens": 6726, "seconds": 83.7},
+    {"task": "tableur", "ok": true, "cut": false, "gen_tokens": 12536, "seconds": 155.7},
+    {"task": "patch", "ok": true, "cut": false, "gen_tokens": 12570, "seconds": 154.6}
+   ],
+   "complete": true,
+   "french_texts": {
+    "reclamation": {
+     "text": "**Objet : Absence de livraison et demande de remboursement – commande n° [numéro]**\n\nMadame, Monsieur,\n\nJ’ai commandé un grille-pain il y a trois semaines, mais il ne m’a jamais été livré. Le service client ne répond pas, malgré mes tentatives de contact.\n\nJe vous demande donc de procéder au remboursement intégral de la commande, y compris les frais de livraison, sous dix jours à compter de cet e-mail. À défaut, je me verrai dans l’obligation de recourir aux voies de recours pertinentes.\n\nJe vous remercie de me confirmer rapidement la prise en compte de ma demande.\n\nCordialement,  \n[Prénom Nom]",
+     "gen_tokens": 785,
+     "cut": false
+    },
+    "enfant": {
+     "text": "La Lune attire l’eau de la mer. L’eau forme un petit mont sur le côté le plus près de la Lune et un autre sur l’autre côté de la Terre. La Terre tourne, donc tu passes près de ces monts ou loin d’eux. Près d’un mont, la mer est haute : c’est la marée haute. Loin d’un mont, elle est basse : c’est la marée basse.",
+     "gen_tokens": 643,
+     "cut": false
+    },
+    "resume": {
+     "text": "Du 3 au 21 mars, le pont principal de Valbonne-sur-Orne sera fermé pour remplacer des joints abîmés par deux hivers de gel : les piétons et les vélos pourront toujours passer, mais les voitures feront un détour de sept kilomètres par le pont de la Scierie. Les commerçants, qui craignent de perdre des clients, ont obtenu la gratuité du parking du marché pendant les travaux ; la navette scolaire partira dix minutes plus tôt et, si la météo est mauvaise, la réouverture pourra être repoussée d’une semaine.",
+     "gen_tokens": 764,
+     "cut": false
+    },
+    "recit": {
+     "text": "À cinq heures, quand la fournée était presque terminée, Jeanne ouvrit le sac de farine que son fournisseur venait de livrer. Au fond, entre deux paquets collés, elle trouva une enveloppe sans adresse. Elle la garda sur le comptoir et continua à pétrir.\n\nSur l’enveloppe, un prénom : Marcel. Elle le reconnut. Il avait travaillé avec son père avant la guerre, puis ils s’étaient séparés sans un mot. Jeanne ne savait plus s’il vivait.\n\nElle ouvrit la lettre. Les lignes étaient courtes, la plume avait traversé le papier à plusieurs endroits. Elle lisait surtout des dates, des noms de rues, puis une phrase : « Ne me cherche pas. »\n\nJeanne posa la lettre dans son poche. Elle enfila ses gants et alla chercher la commande que la cliente d’en bas lui avait laissée. Dehors, la pluie commençait, fine et régulière. Elle revint avec la commande, sans avoir décidé quoi faire de la lettre.",
+     "gen_tokens": 1170,
+     "cut": false
+    },
+    "corrige": {
+     "text": "**Message corrigé :**  \n« Salut, je t'envoie les photos que j'ai prises hier. Ça serait bien que tu me dises lesquels tu préfères, comme ça, je pourrai les imprimer avant que les enfants soient rentrés. »\n\n**Corrections :**\n- **t'envoi → t'envoie** : conjugaison de *envoyer* avec *je*.\n- **prise → prises** : accord avec *les photos*.\n- **Sa → Ça** : il faut écrire *ça* avec un accent circonflexe.\n- **dise → dises** : subjonctif avec *tu* après *bien que*.\n- **préfère → préfères** : conjugaison de *préférer* avec *tu*.\n- **comme sa → comme ça** : il faut utiliser le pronom *ça*.\n- **imprimés → imprimer** : infinitif après *pourrai*.\n- **soit → soient** : subjonctif avec *les enfants*.\n- **rentré → rentrés** : accord avec *les enfants*.\n- **Virgule ajoutée après « comme ça »** pour aérer la phrase.",
+     "gen_tokens": 1269,
+     "cut": false
+    }
+   }
+  },
+  "qwen4-v35-strata48": {
+   "model": "Qwen4 35B-A3B v3.5",
+   "engine": "Strata v0.2.48 + DFlash2",
+   "command": "strata launch --yes --no-tui --family qwen4-35b-a3b --model UD-IQ3_XXS --model-path Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf --data-dir models --context 128k --kv q4_0 --vision off --parallel 1 --tune skip --access local --port 8095 --drafting dflash2",
+   "date": "2027-01-01",
+   "ok": 10,
+   "total": 24,
+   "pct": 41.7,
+   "failed_cut_by_limit": 0,
+   "median_seconds": 77.3,
+   "median_tokens": 15716,
+   "median_tok_s": 216.2,
+   "tasks": {
+    "expression": [
+     3,
+     3
+    ],
+    "regex": [
+     0,
+     3
+    ],
+    "cron": [
+     1,
+     3
+    ],
+    "json": [
+     1,
+     3
+    ],
+    "affectation": [
+     2,
+     3
+    ],
+    "dominos": [
+     1,
+     3
+    ],
+    "tableur": [
+     0,
+     3
+    ],
+    "patch": [
+     2,
+     3
+    ]
+   },
+   "answers": [
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 6388, "seconds": 29.4},
+    {"task": "regex", "ok": false, "cut": false, "gen_tokens": 18767, "seconds": 88.8},
+    {"task": "cron", "ok": false, "cut": false, "gen_tokens": 13093, "seconds": 60.1},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 13060, "seconds": 54.0},
+    {"task": "affectation", "ok": true, "cut": false, "gen_tokens": 13610, "seconds": 64.0},
+    {"task": "dominos", "ok": true, "cut": false, "gen_tokens": 13274, "seconds": 61.3},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 21287, "seconds": 97.8},
+    {"task": "patch", "ok": true, "cut": false, "gen_tokens": 15429, "seconds": 75.6},
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 5006, "seconds": 21.8},
+    {"task": "regex", "ok": false, "cut": false, "gen_tokens": 21181, "seconds": 97.9},
+    {"task": "cron", "ok": false, "cut": false, "gen_tokens": 20023, "seconds": 93.8},
+    {"task": "json", "ok": true, "cut": false, "gen_tokens": 14431, "seconds": 63.9},
+    {"task": "affectation", "ok": true, "cut": false, "gen_tokens": 2429, "seconds": 10.1},
+    {"task": "dominos", "ok": false, "cut": false, "gen_tokens": 16003, "seconds": 79.0},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 20588, "seconds": 106.3},
+    {"task": "patch", "ok": false, "cut": false, "gen_tokens": 17639, "seconds": 85.4},
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 7047, "seconds": 31.6},
+    {"task": "regex", "ok": false, "cut": false, "gen_tokens": 20639, "seconds": 96.8},
+    {"task": "cron", "ok": true, "cut": false, "gen_tokens": 13270, "seconds": 63.5},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 11590, "seconds": 47.8},
+    {"task": "affectation", "ok": false, "cut": false, "gen_tokens": 19454, "seconds": 84.5},
+    {"task": "dominos", "ok": false, "cut": false, "gen_tokens": 19177, "seconds": 90.9},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 20446, "seconds": 99.5},
+    {"task": "patch", "ok": true, "cut": false, "gen_tokens": 18784, "seconds": 88.0}
+   ],
+   "complete": true,
+   "french_texts": {
+    "reclamation": {
+     "text": "**Objet : Commande n° [XXXX] –非 livraison non effectuée – demande de remboursement**\n\nMadame, Monsieur,\n\nLe [date], j'ai commandé un grille-pain auprès de votre site (commande n° [XXXX]) pour un montant de [montant] €. Trois semaines plus tard, je ne l'ai jamais reçu. J'ai contacté votre service client à plusieurs reprises ([dates]), sans obtenir la moindre réponse.\n\nCette situation n'est plus acceptable. Je vous mets donc en demeure de me rembourser intégralement la somme versée sous dix jours à compter de la réception de ce message, sur le coordonnées bancaires suivantes : [IBAN].\n\nÀ défaut, je saisirai ma plateforme de paiement pour contestation et signalerai le litige aux associations de consommateurs compétentes.\n\nDans l'attente d'une réponse rapide, je vous prie d'agréer mes salutations distinguées.\n\n[Prénom Nom] – [Téléphone / e-mail]",
+     "gen_tokens": 279,
+     "cut": false
+    },
+    "enfant": {
+     "text": "La Lune est comme un très grand aimant, et elle tire un peu sur l'eau de la mer. Là où elle tire, l'eau monte un peu et gonfle, comme une grosse goutte d'eau qui s'étire. La Terre tourne vite sur elle-même pendant la journée, alors elle passe à travers ces grosses vagues d'eau. C'est pour ça que la mer monte, redescend, puis remonte encore avant le soir : c'est la marée. Plus tu es près de la mer, plus tu peux le voir !",
+     "gen_tokens": 310,
+     "cut": false
+    },
+    "resume": {
+     "text": "La mairie de Valbonne-sur-Orne fermera son pont principal du 3 au 21 mars pour remplacer des joints abîmés par deux hivers de gel : piétons et cyclistes pourront continuer à passer, mais les voitures devront faire un détour de sept kilomètres par le pont de la Scierie, tandis que la navette scolaire partira dix minutes plus tôt et que le parking du marché sera gratuit, ce que les commerçants du centre, craignant de perdre des clients, ont obtenu. En cas de mauvaise météo, la réouverture pourra être repoussée d'une semaine.",
+     "gen_tokens": 290,
+     "cut": false
+    },
+    "recit": {
+     "text": "Vers sept heures, elle vida le sac de vingt-cinq kilos dans la cuve du pétrin. La toile jaunit de poussière ; elle retourna le sac deux fois pour être sûre qu'il était vide, et c'est en le retournant encore qu'elle vit le coin d'une feuille, plié en quatre contre la doublure.\n\nL'encre était bleue, l'écriture penchée, petite. Le texte commençait au milieu, sans formule : « …et c'est pourquoi je ne peux pas y retourner. N'écrivez pas à ma sœur, elle s'affolera pour le reste, vous le savez aussi bien que moi. » Pas de signature, pas de date.\n\nElle posa la feuille sur la table d'appui, à côté du carnet des commandes. De la pièce d'à côté venait le bruit régulier de la fermentation et l'odeur acide de la pâte. Elle avait quarante minutes avant de charger le fournil. Elle essuya ses mains sur son tablier, déplia la feuille, lut la seconde face.",
+     "gen_tokens": 2388,
+     "cut": false
+    },
+    "corrige": {
+     "text": "## Message corrigé\n\n« Salut, je t'envoie les photos que j'ai prises hier. Ça serait bien que tu me dises lesquelles tu préfères, comme ça je pourrai les imprimer avant que les enfants soient rentrés. »\n\n## Liste des corrections\n\n| Erreur | Correction | Explication |\n|---|---|---|\n| je t'**envoi** | je t'**envoie** | 1re personne du singulier du verbe *envoyer* au présent : j'envoie. |\n| que j'ai **prise** | que j'ai **prises** | Le participe passé s'accorde avec le COD placé avant (« que » = les photos, féminin pluriel). |\n| **Sa** serait | **Ça** serait | « Sa » est un possessif (sa voiture) ; ici il faut le démonstratif « ça ». |\n| que tu me **dise** | que tu me **dises** | Subjonctif présent du verbe *dire* : que je dise, que tu **dises**, qu'il dise. |\n| **lequels** tu préfère | **lesquelles** tu préfères | « Lequel/lesquels » s'écrit en un mot, et s'accorde au féminin pluriel avec « photos ». |\n| tu **préfère** | tu **préfères** | 2e personne du singulier : tu préfère**s**. |\n| comme **sa** | comme **ça** | Même confusion que plus haut. |\n| je pourrai les **imprimés** | je pourrai les **imprimer** | Après le verbe *pouvoir* conjugué, le verbe se met à l'infinitif (remplacer par « vendre » : « je pourrai les vendre »). |\n| les enfants **soit rentré** | les enfants **soient rentrés** | Subjonctif après « avant que » : accord avec le sujet pluriel « les enfants » (soient) et accord du participe (rentrés). |\n\n**Petite remarque** : si tu veux un registre un peu plus soutenu, tu peux ajouter le « ne » explétif : « avant que les enfants **ne** soient rentrés » — mais il n'est pas obligatoire.",
+     "gen_tokens": 1333,
+     "cut": false
+    }
+   }
+  },
+  "gemma4-26b": {
+   "model": "Gemma 4 26B",
+   "engine": "llama.cpp b13528",
+   "command": "llama-server -ngl 99 -np 1 -fa on --cache-ram 0 --jinja --host 127.0.0.1 --port 8097 -m gemma-4-26B_q4_0-it.gguf -c 131072 -ctk q4_0 -ctv q4_0 --fit on --moe-cache-fit -fitt 512",
+   "date": "2027-01-01",
+   "ok": 7,
+   "total": 20,
+   "pct": 35.0,
+   "failed_cut_by_limit": 1,
+   "median_seconds": 172.4,
+   "median_tokens": 17441,
+   "median_tok_s": 100.0,
+   "tasks": {
+    "expression": [
+     3,
+     3
+    ],
+    "regex": [
+     2,
+     3
+    ],
+    "cron": [
+     0,
+     3
+    ],
+    "json": [
+     0,
+     3
+    ],
+    "affectation": [
+     0,
+     2
+    ],
+    "dominos": [
+     2,
+     2
+    ],
+    "tableur": [
+     0,
+     2
+    ],
+    "patch": [
+     0,
+     2
+    ]
+   },
+   "answers": [
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 14577, "seconds": 143.5},
+    {"task": "regex", "ok": true, "cut": false, "gen_tokens": 17243, "seconds": 170.1},
+    {"task": "cron", "ok": false, "cut": false, "gen_tokens": 18096, "seconds": 183.7},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 17639, "seconds": 174.8},
+    {"task": "affectation", "ok": false, "cut": false, "gen_tokens": 23056, "seconds": 244.6},
+    {"task": "dominos", "ok": true, "cut": false, "gen_tokens": 14868, "seconds": 149.7},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 18143, "seconds": 182.0},
+    {"task": "patch", "ok": false, "cut": false, "gen_tokens": 20055, "seconds": 204.0},
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 13210, "seconds": 128.6},
+    {"task": "regex", "ok": false, "cut": false, "gen_tokens": 19626, "seconds": 195.7},
+    {"task": "cron", "ok": false, "cut": false, "gen_tokens": 18817, "seconds": 191.8},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 20759, "seconds": 210.3},
+    {"task": "affectation", "ok": false, "cut": true, "gen_tokens": 24000, "seconds": 256.8},
+    {"task": "dominos", "ok": true, "cut": false, "gen_tokens": 14188, "seconds": 142.6},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 20291, "seconds": 206.0},
+    {"task": "patch", "ok": false, "cut": false, "gen_tokens": 15997, "seconds": 158.9},
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 10279, "seconds": 97.9},
+    {"task": "regex", "ok": true, "cut": false, "gen_tokens": 15872, "seconds": 155.8},
+    {"task": "cron", "ok": false, "cut": false, "gen_tokens": 16676, "seconds": 167.0},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 15621, "seconds": 152.6}
+   ],
+   "complete": true,
+   "french_texts": {
+    "reclamation": {
+     "text": "**Objet : Réclamation – Commande n°[Numéro de commande] – Non-réception de commande**\n\nMadame, Monsieur,\n\nJe vous contacte concernant ma commande n°[Numéro], passée il y a trois semaines, comprenant un grille-pain.\n\nÀ ce jour, je n'ai toujours pas reçu mon colis. De plus, mes multiples tentatives pour contacter votre service client sont restées sans réponse, ce qui est inacceptable.\n\nPar la présente, je vous mets en demeure de procéder au remboursement intégral de ma commande sous un délai de dix jours à compter de la réception de ce mail. À défaut, je me verrai contraint d'engager les procédures nécessaires pour faire valoir mes droits.\n\nDans l'attente d'une confirmation rapide de votre part,\n\nCordialement,\n\n[Votre Nom]",
+     "gen_tokens": 824,
+     "cut": false
+    },
+    "enfant": {
+     "text": "La Lune agit comme un aimant sur l'eau de la mer. Elle attire l'eau vers elle, ce qui fait monter le niveau de l'océan. Cette montée s'appelle la marée haute. Comme la Terre tourne, l'eau monte et descend en suivant la Lune. C'est pour cela que la mer bouge tout le temps.",
+     "gen_tokens": 1152,
+     "cut": false
+    },
+    "resume": {
+     "text": "Le pont principal de Valbonne-sur-Orne sera fermé du 3 au 21 mars pour remplacer ses joints, obligeant les voitures à faire un détour de sept kilomètres tandis que les piétons et les vélos pourront toujours passer. Le parking du marché sera gratuit et la navette scolaire partira dix minutes plus tôt, avec une réouverture qui pourrait être repoussée d'une semaine si la météo est mauvaise.",
+     "gen_tokens": 3885,
+     "cut": false
+    },
+    "recit": {
+     "text": "L'obscurité n'était pas encore levée sur la ville. Dans l'atelier, la lumière crue de l'ampoule suspendue dessinait des ombres nettes sur le plan de travail en bois. Élise déchira le premier sac de farine de la journée. Une fine poussière blanche s'éleva, flottant en suspension dans l'air immobile. En versant le contenu dans le pétrin, un objet dur retint son attention. Ce n'était pas un caillou. Elle s'en saisit, les mains déjà recouvertes d'une couche de poudre fine. C'était une enveloppe pliée, le papier jauni et ramolli par l'humidité du sac. Elle n'y voyait ni timbre, ni adresse, ni nom de destinataire. Elle la posa simplement sur le plan de travail, la regardant comme un corps étranger au milieu de la levure et du sel. Dehors, le premier camion de livraison passa sur les pavés, brisant le silence de la cuisine.",
+     "gen_tokens": 4381,
+     "cut": false
+    },
+    "corrige": {
+     "text": "Voici le message corrigé :\n\n« Salut, je t'envoie les photos que j'ai prises hier. Ça serait bien que tu me dises lesquelles tu préfères, comme ça je pourrai les imprimer avant que les enfants soient rentrés. »\n\n**Liste des corrections :**\n\n1.  **envoi** $\\rightarrow$ **envoie** : conjugaison du verbe *envoyer* au présent (1re personne du singulier).\n2.  **prise** $\\rightarrow$ **prises** : l'accord du participe passé se fait avec le complément d'objet direct (les photos) placé avant le verbe.\n3.  **Sa** $\\rightarrow$ **Ça** : il faut utiliser le pronom démonstratif « ça » (contraction de *cela*) et non l'adjectif possessif « sa ».\n4.  **dise** $\\rightarrow$ **dises** : après « il est bien que / serait bien que », on utilise le subjonctif, et avec « tu », il faut un *s*.\n5.  **lesquels** $\\rightarrow$ **lesquelles** : l'accord se fait avec « les photos », qui est un nom féminin pluriel.\n6.  **préfère** $\\rightarrow$ **préfères** : conjugaison au présent avec le sujet « tu ».\n7.  **sa** $\\rightarrow$ **ça** : même erreur que pour le début de la phrase (pronom démonstratif).\n8.  **imprimés** $\\rightarrow$ **imprimer** : après le verbe « pourrai », le verbe suivant doit être à l'infinitif.\n9.  **soit** $\\rightarrow$ **soient** : le verbe doit être au pluriel car le sujet est « les enfants ».\n10. **rentré** $\\rightarrow$ **rentrés** : accord du participe passé avec le sujet « les enfants ».",
+     "gen_tokens": 2007,
+     "cut": false
+    }
+   }
+  },
+  "nemotron-cascade": {
+   "model": "Nemotron Cascade-3 30B Heretic",
+   "engine": "llama.cpp b13528",
+   "command": "llama-server -ngl 99 -np 1 -fa on --cache-ram 0 --jinja --host 127.0.0.1 --port 8097 -m Nemotron-Labs-Cascade-3-30B-A3B-Heretic-IQ4_NL_L.gguf -c 131072 --spec-type ngram-mod --fit on --moe-cache-fit -fitt 512",
+   "date": "2027-01-01",
+   "ok": 2,
+   "total": 23,
+   "pct": 8.7,
+   "failed_cut_by_limit": 3,
+   "median_seconds": 120.8,
+   "median_tokens": 10342,
+   "median_tok_s": 85.6,
+   "tasks": {
+    "expression": [
+     0,
+     3
+    ],
+    "regex": [
+     0,
+     3
+    ],
+    "cron": [
+     0,
+     3
+    ],
+    "json": [
+     0,
+     3
+    ],
+    "affectation": [
+     1,
+     3
+    ],
+    "dominos": [
+     1,
+     3
+    ],
+    "tableur": [
+     0,
+     3
+    ],
+    "patch": [
+     0,
+     2
+    ]
+   },
+   "answers": [
+    {"task": "expression", "ok": false, "cut": true, "gen_tokens": 24000, "seconds": 303.4},
+    {"task": "regex", "ok": false, "cut": false, "gen_tokens": 21635, "seconds": 266.4},
+    {"task": "cron", "ok": false, "cut": false, "gen_tokens": 10342, "seconds": 119.9},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 8608, "seconds": 101.4},
+    {"task": "affectation", "ok": false, "cut": false, "gen_tokens": 14413, "seconds": 166.5},
+    {"task": "dominos", "ok": true, "cut": false, "gen_tokens": 10205, "seconds": 120.8},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 13701, "seconds": 160.7},
+    {"task": "patch", "ok": false, "cut": true, "gen_tokens": 24000, "seconds": 275.6},
+    {"task": "expression", "ok": false, "cut": true, "gen_tokens": 24000, "seconds": 272.4},
+    {"task": "regex", "ok": false, "cut": false, "gen_tokens": 14694, "seconds": 169.5},
+    {"task": "cron", "ok": false, "cut": false, "gen_tokens": 4385, "seconds": 50.9},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 6163, "seconds": 76.1},
+    {"task": "affectation", "ok": true, "cut": false, "gen_tokens": 7107, "seconds": 81.8},
+    {"task": "dominos", "ok": false, "cut": false, "gen_tokens": 8702, "seconds": 107.6},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 14349, "seconds": 175.6},
+    {"task": "patch", "ok": false, "cut": false, "gen_tokens": 15000, "seconds": 176.7},
+    {"task": "expression", "ok": false, "cut": false, "gen_tokens": 8496, "seconds": 95.2},
+    {"task": "regex", "ok": false, "cut": false, "gen_tokens": 8657, "seconds": 104.7},
+    {"task": "cron", "ok": false, "cut": false, "gen_tokens": 9077, "seconds": 106.3},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 6482, "seconds": 72.5},
+    {"task": "affectation", "ok": false, "cut": false, "gen_tokens": 7053, "seconds": 83.3},
+    {"task": "dominos", "ok": false, "cut": false, "gen_tokens": 12688, "seconds": 164.5},
+    {"task": "tableur", "ok": false, "cut": false, "gen_tokens": 10896, "seconds": 125.6}
+   ],
+   "complete": true,
+   "french_texts": {
+    "reclamation": {
+     "text": "Objet : Non réception - Commande 12345\n\nBonjour,\n\nJe relance mon mail récent concernant mon grille-pain commandé il y a trois semaines. Il n'est toujours pas arrivé et je n'ai reçu aucune réponse de votre service client.\n\nVous devez me contacter sous dix jours pour me proposer un remboursement intégral. Le silence est inacceptable pour une livraison.\n\nPassé ce délai sans réponse, je ferai un litige bancaire et je publierai un avis critique sur les réseaux sociaux.\n\nDans l'attente de votre retour,\n\nCordialement,\n\n[Votre Nom]",
+     "gen_tokens": 7381,
+     "cut": false
+    },
+    "enfant": {
+     "text": "La Lune a une force invisible qui tire sur l'eau. Imagine un aimant : la Lune attire la mer vers elle. L'eau monte donc vers la Lune. Quand la force diminue, l'eau redescend. C'est ce qu'on appelle les marées.",
+     "gen_tokens": 1798,
+     "cut": false
+    },
+    "resume": {
+     "text": "La mairie de Valbonne-sur-Orne fermera son pont principal du 3 au 21 mars pour des travaux de joints, obligeant les voitures à passer par la Scierie, mais pas les piétons et les vélos. Le parking du marché sera gratuit, la navette scolaire partira dix minutes plus tôt et la réouverture pourra être repoussée en cas de mauvais temps.",
+     "gen_tokens": 723,
+     "cut": false
+    },
+    "recit": {
+     "text": "",
+     "gen_tokens": 8000,
+     "cut": true
+    },
+    "corrige": {
+     "text": "Voici le texte corrigé :\n\n« Salut, je t'envoies les photos que j'ai prises hier. Il serait bien que tu me dise lesquels tu préfères, comme ça je pourrai les imprimer avant que les enfants ne soient rentrés. »\n\nVoici la liste des corrections effectuées :\n\n*   **« t'envoi » $\\rightarrow$ « t'envoies »** : On utilise le verbe *envoyer* à la deuxième personne du singulier (« tu envoies »).\n*   **« Sa » $\\rightarrow$ « Il »** : « Sa » est un possessif (appartenant à), alors qu'ici on veut dire « il serait » (*il est*).\n*   **« lesquels » $\\rightarrow$ « lesquels »** (déjà correct) : Accord avec *photos*.\n*   **« tu préfère » $\\rightarrow$ « tu préfères »** : Le verbe est *préférer*.\n*   **« comme sa » $\\rightarrow$ « comme ça »** : Erreur d'orthographe (contraction de *comme cela*).\n*   **« je pourrai » $\\rightarrow$ « je pourrai »** (déjà correct) : On reste au futur, mais l'accord change.\n*   **« les imprimés » $\\rightarrow$ « les imprimer »** : Après *pourrai*, on utilise l'infinitif du verbe *imprimer*.\n*   **« les enfants soit » $\\rightarrow$ « les enfants ne soient »** : Il faut la négation *ne* et le pluriel *soient* (subjonctif).\n*   **« rentré » $\\rightarrow$ « rentrés »** : Accord avec le sujet « les enfants ».",
+     "gen_tokens": 779,
+     "cut": false
+    }
+   }
+  },
+  "ministral3-14b-reasoning": {
+   "model": "Ministral 3 14B Reasoning",
+   "engine": "llama.cpp b13528",
+   "command": "llama-server -ngl 99 -np 1 -fa on --cache-ram 0 --jinja --host 127.0.0.1 --port 8097 -m Ministral-3-14B-Reasoning-2512-Q4_K_M.gguf -c 49152 -ctk q4_0 -ctv q4_0",
+   "date": "2027-01-01",
+   "ok": 3,
+   "total": 7,
+   "pct": 42.9,
+   "failed_cut_by_limit": 3,
+   "median_seconds": 510.4,
+   "median_tokens": 23268,
+   "median_tok_s": 45.6,
+   "tasks": {
+    "expression": [
+     1,
+     1
+    ],
+    "regex": [
+     0,
+     1
+    ],
+    "cron": [
+     0,
+     1
+    ],
+    "json": [
+     0,
+     1
+    ],
+    "affectation": [
+     1,
+     1
+    ],
+    "dominos": [
+     1,
+     1
+    ],
+    "tableur": [
+     0,
+     1
+    ]
+   },
+   "answers": [
+    {"task": "expression", "ok": true, "cut": false, "gen_tokens": 19259, "seconds": 411.6},
+    {"task": "regex", "ok": false, "cut": true, "gen_tokens": 24000, "seconds": 528.8},
+    {"task": "cron", "ok": false, "cut": true, "gen_tokens": 24000, "seconds": 529.9},
+    {"task": "json", "ok": false, "cut": false, "gen_tokens": 23268, "seconds": 510.4},
+    {"task": "affectation", "ok": true, "cut": false, "gen_tokens": 19318, "seconds": 412.9},
+    {"task": "dominos", "ok": true, "cut": false, "gen_tokens": 22286, "seconds": 485.6},
+    {"task": "tableur", "ok": false, "cut": true, "gen_tokens": 24000, "seconds": 529.9}
+   ],
+   "complete": false,
+   "french_texts": {}
+  }
+ }
+}
