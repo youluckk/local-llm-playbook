@@ -12,7 +12,7 @@ Comparer des modèles locaux dans des conditions identiques : mêmes prompts, m�
 
 - **Dix exercices, cinq runs chacun** : sept fonctions Python, deux problèmes de logique, une extraction vers JSON. `max_tokens` à 4 000.
 - **Quatre exercices difficiles, cinq runs chacun**, avec `max_tokens` à 16 000 : distance de Levenshtein, tri topologique, parsing CSV, parsing de durées. Le tableau des mesures porte sur cette série.
-- **Température** : 1, sauf pour Ministral (0,05) et Devstral (0,15), comme le recommande Mistral. Raisonnement actif quand le modèle en a un.
+- **Température** : 1, sauf pour Ministral (0,05) et Devstral (0,15), comme le recommande Mistral. `top_p` à 0,95 et `top_k` à 20 pour tous, même quand l'éditeur conseille autre chose. Raisonnement actif quand le modèle en a un.
 - **En complément** : dix appels d'outils et trois corrections de fichier par un agent.
 
 ## Résultats

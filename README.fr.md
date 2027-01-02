@@ -17,7 +17,7 @@ Les modèles proposés suivent des classements publics et s'adaptent à votre PC
 <!-- tests:début (généré par scripts/check_content.py --write) -->
 | Modèle | Taille | Débit | Moteur | Contexte validé | Verdict |
 |---|---:|---:|---|---:|---|
-| Nemotron Cascade-3 30B Heretic | 17,6 Go | 84,7 tokens/s | llama.cpp b13528 | 100 002 tokens | Adopté |
+| Nemotron Cascade-3 30B Heretic | 17,6 Go | 84,7 tokens/s | llama.cpp b13528 | 100 002 tokens | Usage ciblé |
 | Qwen4 35B-A3B | 26,8 Go | 206,1 tokens/s | Strata v0.2.44 + DFlash2 | 91 892 tokens | Adopté |
 | Muse Glimmer 1.5 30B | 10,4 Go | 38,8 tokens/s | llama.cpp b13528 | 46 830 tokens | Usage ciblé |
 | Qwen3-VL 8B | 7,3 Go | 68,5 tokens/s | llama.cpp b13528 | 16 724 tokens | Usage ciblé |

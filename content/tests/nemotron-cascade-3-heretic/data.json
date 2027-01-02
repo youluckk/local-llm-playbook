@@ -3,7 +3,7 @@
   "kind": "model",
   "order": 1,
   "date": "2026-12-24",
-  "verdict": "keep",
+  "verdict": "niche",
   "domain": [
     "text"
   ],
@@ -14,12 +14,12 @@
     "en": "Nemotron Cascade-3 30B Heretic"
   },
   "use": {
-    "fr": "Code, contexte long",
-    "en": "Code, long context"
+    "fr": "Contexte long, code court",
+    "en": "Long context, short code"
   },
   "summary": {
-    "fr": "Notre modèle de code par défaut : un MoE 30B à 3B actifs, validé à 100 000 tokens de contexte sur 12 Go de VRAM, avec une perte de débit d’environ 20 %.",
-    "en": "Our default coding model: a 30B MoE with 3B active, validated at 100,000 tokens of context on 12 GB of VRAM, with a throughput loss of about 20%."
+    "fr": "Un MoE 30B à 3B actifs, validé à 100 000 tokens de contexte sur 12 Go de VRAM, avec une perte de débit d’environ 20 %. Bon sur des fonctions courtes, il échoue sur le code long : 2 réussites sur 23 au benchmark difficile.",
+    "en": "A 30B MoE with 3B active, validated at 100,000 tokens of context on 12 GB of VRAM, with a throughput loss of about 20%. Good on short functions, it fails on longer code: 2 passes out of 23 on the hard benchmark."
   },
   "model": {
     "publisher": {

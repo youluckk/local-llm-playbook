@@ -11,7 +11,7 @@ Départager les meilleurs modèles de notre [benchmark commun](test:examen-commu
 ## Protocole
 
 - **Huit fonctions Python, trois runs chacune** : évaluateur d'expressions, moteur de regex, planificateur cron, parseur JSON, affectation optimale, pavage par dominos, mini-tableur et application d'un patch.
-- **Réglages** : température 1, raisonnement actif, `max_tokens` à 24 000.
+- **Réglages** : température 1, `top_p` 0,95, `top_k` 20, raisonnement actif, `max_tokens` à 24 000.
 - **Durée** : 60 minutes au plus par modèle. Gemma 4 26B a rendu 20 réponses et Nemotron 23.
 - **En complément** : cinq textes en français, un run chacun, relus à la main.
 
@@ -42,4 +42,4 @@ Un mail de réclamation, une explication pour enfant, un résumé, un récit et 
 - Trois runs par fonction. L'écart entre Qwen4 et Gemma 4 26B n'est pas significatif. Celui entre Mistral et les autres l'est.
 - Ministral 3 14B Reasoning a été arrêté par l'heure limite après 7 réponses, dont 3 réussies. Nous ne le classons pas.
 - Un seul run par texte en français : c'est une lecture, pas un score.
-- Nemotron est une version « Heretic », modifiée pour moins refuser. Ses résultats peuvent différer de l'original.
+- Nemotron est une version « Heretic », modifiée pour moins refuser. Ses résultats peuvent différer de l'original. NVIDIA conseille aussi de désactiver `top_k`, ce que nous n'avons pas fait.
